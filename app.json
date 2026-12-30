@@ -16,7 +16,8 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.ilayhome.anamnesis"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -37,6 +38,18 @@
     "backgroundColor": "#0B1730",
     "experiments": {
       "typedRoutes": true
+    },
+    "owner": "ilayhome",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "a8fe9543-91ee-4c0b-b417-0edf4af5b0df"
+      }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/a8fe9543-91ee-4c0b-b417-0edf4af5b0df"
     }
   }
 }
