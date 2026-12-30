@@ -3,7 +3,7 @@
 Each phase ends with a stop for the owner's approval.
 
 - [x] **1. Foundation:** navigation, RTL, theme, menu, case selection, conversation, one draft case
-- [ ] **2. Examination:** vital signs and physical examination screens
+- [x] **2. Examination:** vital signs and physical examination screens
 - [ ] **3. Assessment:** diagnosis, management by training level, scoring, debriefing
 - [ ] **4. Progress:** statistics, settings, more cases, saved progress
 - [ ] **5. Backend:** Supabase, sign-in, hidden case data moved to the server
@@ -14,4 +14,5 @@ Each phase ends with a stop for the owner's approval.
 
 - Medical review of `abdominal-pain-01`, including its scoring and scope of practice.
 - Replace the template app icon.
-- Check RTL, keyboard and Hebrew font rendering on a real Android phone.
+- Confirm the keyboard fix on a real Android phone (RTL and fonts were confirmed in phase 1).
+- Findings are fixed: the case's `conditionChanges` are not applied yet.
