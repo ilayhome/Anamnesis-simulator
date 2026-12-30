@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Header } from '@/components/Header';
 import { IconButton } from '@/components/IconButton';
@@ -20,6 +21,7 @@ export default function Simulation() {
   const [question, setQuestion] = useState('');
   const [confirmingRestart, setConfirmingRestart] = useState(false);
   const list = useRef<FlatList<Message>>(null);
+  const insets = useSafeAreaInsets();
 
   if (!patient) {
     return (
@@ -38,7 +40,8 @@ export default function Simulation() {
 
   return (
     <Screen>
-      <KeyboardAvoidingView style={styles.fill} behavior="padding">
+      {/* The view measures itself below the status bar; the keyboard position is measured from the screen top. */}
+      <KeyboardAvoidingView style={styles.fill} behavior="padding" keyboardVerticalOffset={insets.top}>
         <Header
           title={patient.patientName}
           subtitle={he.cases.age(patient.age)}
