@@ -2,18 +2,19 @@
 
 No computer is needed. Claude runs the commands from the cloud session.
 
-## Installable APK (planned method)
+## Installable APK
 
-1. Owner: create a free account at <https://expo.dev/signup>.
-2. Owner: create an access token at <https://expo.dev/settings/access-tokens>. Enter it only in the
-   secure form Claude opens. Never put it in the chat or in this repository.
-3. Claude: configure Expo Build and start an Android `preview` build, which produces an APK.
-4. Owner: open the build link on the phone, tap **Install**, and allow installation from the browser.
+Builds: <https://expo.dev/accounts/ilayhome/projects/anamnesis-simulator/builds>
 
-Later code changes can be delivered with Expo Update, without reinstalling, once it is configured.
-Native changes and Expo SDK upgrades need a new APK.
+1. Open the latest finished build on the phone and tap **Install**.
+2. Allow installation from the browser if Android asks, then open the app.
 
-This has not been set up yet: it needs the owner's account. The free plan has a monthly quota.
+Claude starts a build with `eas build -p android --profile preview`. The Expo token is stored as a
+network secret in the cloud environment, never in this repository. The free plan has a monthly quota,
+and build downloads expire.
+
+Expo Update is configured on the `preview` channel, so most code changes should not need a new APK.
+This has not been tried yet. Native changes and Expo SDK upgrades always need a new APK.
 
 ## Limits of the cloud environment
 
