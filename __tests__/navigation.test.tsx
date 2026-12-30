@@ -1,0 +1,32 @@
+import { fireEvent, screen } from '@testing-library/react-native';
+import { renderRouter } from 'expo-router/testing-library';
+
+import { he } from '@/i18n/he';
+
+const answer = 'עכשיו זה בעיקר למטה בצד ימין של הבטן.';
+
+test('player goes from the menu to a case, asks, and restarts', async () => {
+  await renderRouter('./src/app');
+  expect(screen.getByText(he.disclaimer)).toBeTruthy();
+
+  await fireEvent.press(screen.getByText(he.menu.start));
+  expect(screen).toHavePathname('/cases');
+  expect(screen.getByText(he.review.draft)).toBeTruthy();
+
+  await fireEvent.press(screen.getByLabelText(/פתיחת המקרה של נועם/));
+  expect(screen).toHavePathname('/simulation/abdominal-pain-01');
+  expect(screen.queryByText(answer)).toBeNull();
+
+  await fireEvent.changeText(screen.getByPlaceholderText(he.simulation.inputPlaceholder), 'איפה כואב?');
+  await fireEvent.press(screen.getByLabelText(he.simulation.send));
+  expect(await screen.findByText(answer)).toBeTruthy();
+
+  await fireEvent.press(screen.getByLabelText(he.simulation.restart));
+  await fireEvent.press(screen.getByText(he.simulation.confirm));
+  expect(screen.queryByText(answer)).toBeNull();
+});
+
+test('an unknown case shows a message instead of crashing', async () => {
+  await renderRouter('./src/app', { initialUrl: '/simulation/nope' });
+  expect(screen.getByText(he.simulation.notFound)).toBeTruthy();
+});
