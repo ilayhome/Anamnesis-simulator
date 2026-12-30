@@ -26,6 +26,30 @@ test('player goes from the menu to a case, asks, and restarts', async () => {
   expect(screen.queryByText(answer)).toBeNull();
 });
 
+test('measurements and findings appear only after the action, and survive switching', async () => {
+  const finding = 'אישונים שווים ומגיבים לאור.';
+  await renderRouter('./src/app', { initialUrl: '/simulation/abdominal-pain-01' });
+
+  await fireEvent.press(screen.getByRole('tab', { name: he.simulation.vitals }));
+  expect(screen.queryByText('122/76')).toBeNull();
+  await fireEvent.press(screen.getByLabelText(/^לחץ דם/));
+  expect(await screen.findByText('122/76')).toBeTruthy();
+  expect(screen.queryByText('37.9')).toBeNull();
+
+  await fireEvent.press(screen.getByRole('tab', { name: he.simulation.examination }));
+  expect(screen.queryByText(finding)).toBeNull();
+  await fireEvent.press(screen.getByText('אישונים'));
+  expect(await screen.findByText(finding)).toBeTruthy();
+
+  await fireEvent.press(screen.getByRole('tab', { name: he.simulation.vitals }));
+  expect(screen.getByText('122/76')).toBeTruthy();
+
+  await fireEvent.press(screen.getByLabelText(he.simulation.restart));
+  await fireEvent.press(screen.getByText(he.simulation.confirm));
+  await fireEvent.press(screen.getByRole('tab', { name: he.simulation.vitals }));
+  expect(screen.queryByText('122/76')).toBeNull();
+});
+
 test('an unknown case shows a message instead of crashing', async () => {
   await renderRouter('./src/app', { initialUrl: '/simulation/nope' });
   expect(screen.getByText(he.simulation.notFound)).toBeTruthy();

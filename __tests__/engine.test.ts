@@ -1,10 +1,12 @@
 import { abdominalPain01 } from '@/data/cases/abdominalPain01';
 import { getCase, listCases } from '@/data/caseRepository';
 import { matchTopics } from '@/engine/matchTopics';
+import { examinationIds, vitalIds } from '@/engine/clinicalActions';
 import { createLocalResponder } from '@/engine/patientResponder';
-import type { TopicId } from '@/engine/topics';
+import { topicIds, type TopicId } from '@/engine/topics';
+import { createVirtualPatient } from '@/engine/virtualPatient';
 
-const { answers, scoring } = abdominalPain01.hidden;
+const { answers, scoring, examination, management } = abdominalPain01.hidden;
 
 describe('matchTopics', () => {
   test.each<[string, TopicId[]]>([
@@ -74,7 +76,29 @@ describe('local responder', () => {
   });
 });
 
+describe('virtual patient', () => {
+  const patient = createVirtualPatient(abdominalPain01.hidden);
+
+  test('reports vital signs from the case', async () => {
+    const values = await Promise.all(vitalIds.map((id) => patient.measure(id)));
+    expect(values).toEqual(['98', '122/76', '99', '18', '37.9', '92']);
+  });
+
+  test('reports only the requested examination', async () => {
+    expect(await patient.examine('exam.pupils')).toBe(examination['exam.pupils']);
+  });
+});
+
 describe('case data', () => {
+  test('scoring refers only to actions that exist', () => {
+    const known = new Set<string>([...topicIds, ...vitalIds, ...examinationIds, ...management.map(({ id }) => id)]);
+    const unknown = scoring
+      .filter(({ category }) => category !== 'diagnosis')
+      .flatMap(({ satisfiedByAny }) => satisfiedByAny)
+      .filter((id) => !known.has(id));
+    expect(unknown).toEqual([]);
+  });
+
   test('screens get no hidden data', () => {
     expect(JSON.stringify([listCases(), getCase('abdominal-pain-01')])).not.toContain('תוספתן');
     expect(listCases()[0]).not.toHaveProperty('hidden');

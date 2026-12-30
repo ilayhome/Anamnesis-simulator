@@ -1,3 +1,4 @@
+import type { ExaminationId } from '@/engine/clinicalActions';
 import type { TopicId } from '@/engine/topics';
 
 export type ReviewStatus = 'draft' | 'reviewed' | 'approved';
@@ -25,13 +26,6 @@ export interface VitalSigns {
   respiratoryRatePerMinute: number;
   temperatureCelsius: number;
   bloodGlucoseMgDl: number;
-}
-
-export interface ExaminationFinding {
-  id: string;
-  category: 'general' | 'inspection' | 'palpation' | 'auscultation' | 'neurological' | 'orthopedic';
-  label: string;
-  finding: string;
 }
 
 export interface ManagementOption {
@@ -71,7 +65,8 @@ export interface HiddenProfile {
   previousSurgeries: string[];
   relevantInjuries: string[];
   vitalSigns: VitalSigns;
-  examination: ExaminationFinding[];
+  /** One finding per examination, normal findings included; none may be missing. */
+  examination: Record<ExaminationId, string>;
   expectedDiagnosis: string;
   differentialDiagnoses: string[];
   redFlags: string[];

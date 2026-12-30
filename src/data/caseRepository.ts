@@ -1,11 +1,11 @@
-import { createLocalResponder, type PatientResponder } from '@/engine/patientResponder';
+import { createVirtualPatient, type VirtualPatient } from '@/engine/virtualPatient';
 import type { MedicalCase, PublicCase } from '@/types/medicalCase';
 
 import { abdominalPain01 } from './cases/abdominalPain01';
 
 /**
  * Single access point to case data. Screens receive only `PublicCase` and a
- * responder, never the hidden profile. A server will replace this module later.
+ * `VirtualPatient`, never the hidden profile. A server will replace this module later.
  */
 const cases: readonly MedicalCase[] = [abdominalPain01];
 
@@ -17,7 +17,7 @@ export function getCase(id: string): PublicCase | undefined {
   return listCases().find((publicCase) => publicCase.id === id);
 }
 
-export function createResponder(id: string): PatientResponder | undefined {
+export function createPatient(id: string): VirtualPatient | undefined {
   const medicalCase = cases.find((candidate) => candidate.public.id === id);
-  return medicalCase && createLocalResponder(medicalCase.hidden.answers);
+  return medicalCase && createVirtualPatient(medicalCase.hidden);
 }
