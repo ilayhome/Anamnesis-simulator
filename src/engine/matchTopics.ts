@@ -73,6 +73,17 @@ function findTopics(words: string[], phrases: Phrase[], matches = wordMatches): 
   return [...new Set(found.sort((a, b) => a.position - b.position).map(({ topic }) => topic))];
 }
 
+/** True if the text contains any of the phrases, allowing small typos. */
+export function containsPhrase(text: string, phrases: readonly string[]): boolean {
+  const words = tokenize(text);
+  return phrases.some((phrase) => {
+    const phraseWords = tokenize(phrase);
+    return words.some((_, start) =>
+      phraseWords.every((keyword, i) => start + i < words.length && wordResembles(words[start + i], keyword)),
+    );
+  });
+}
+
 /** Returns the topics a question asks about, in the order they appear. */
 export function matchTopics(question: string): TopicId[] {
   const words = tokenize(question);

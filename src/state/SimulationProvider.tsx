@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState, type
 import { createPatient } from '@/data/caseRepository';
 import type { ExaminationId, VitalId } from '@/engine/clinicalActions';
 import type { TopicId } from '@/engine/topics';
-import type { VirtualPatient } from '@/engine/virtualPatient';
+import type { CaseSolution, DiagnosisResult, VirtualPatient } from '@/engine/virtualPatient';
 
 export interface Message {
   id: number;
@@ -17,6 +17,9 @@ export interface Session {
   messages: Message[];
   vitals: Partial<Record<VitalId, string>>;
   examinations: Partial<Record<ExaminationId, string>>;
+  diagnosisAttempts: { text: string; result: DiagnosisResult }[];
+  /** Present only once the correct diagnosis has ended the case. */
+  solution?: CaseSolution;
 }
 
 interface SimulationContextValue {
@@ -24,11 +27,12 @@ interface SimulationContextValue {
   ask(caseId: string, question: string): Promise<void>;
   measure(caseId: string, vital: VitalId): Promise<void>;
   examine(caseId: string, examination: ExaminationId): Promise<void>;
+  diagnose(caseId: string, diagnosis: string): Promise<void>;
   restart(caseId: string): void;
 }
 
 const SimulationContext = createContext<SimulationContextValue | null>(null);
-const EMPTY_SESSION: Session = { messages: [], vitals: {}, examinations: {} };
+const EMPTY_SESSION: Session = { messages: [], vitals: {}, examinations: {}, diagnosisAttempts: [] };
 
 /** Keeps sessions in memory, so leaving a screen does not lose progress. */
 export function SimulationProvider({ children }: { children: ReactNode }) {
@@ -99,14 +103,30 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
     [perform],
   );
 
+  const diagnose = useCallback(
+    async (caseId: string, diagnosis: string) => {
+      const text = diagnosis.trim();
+      if (!text) return;
+      await perform(
+        caseId,
+        (patient) => patient.diagnose(text),
+        (session, { result, solution }) => ({
+          diagnosisAttempts: [...session.diagnosisAttempts, { text, result }],
+          solution,
+        }),
+      );
+    },
+    [perform],
+  );
+
   const restart = useCallback((caseId: string) => {
     delete patients.current[caseId];
     setSessions((all) => ({ ...all, [caseId]: EMPTY_SESSION }));
   }, []);
 
   const value = useMemo(
-    () => ({ sessions, ask, measure, examine, restart }),
-    [sessions, ask, measure, examine, restart],
+    () => ({ sessions, ask, measure, examine, diagnose, restart }),
+    [sessions, ask, measure, examine, diagnose, restart],
   );
   return <SimulationContext.Provider value={value}>{children}</SimulationContext.Provider>;
 }
@@ -120,10 +140,12 @@ export function useSimulation(caseId: string) {
     hasProgress:
       session.messages.length > 0 ||
       Object.keys(session.vitals).length > 0 ||
-      Object.keys(session.examinations).length > 0,
+      Object.keys(session.examinations).length > 0 ||
+      session.diagnosisAttempts.length > 0,
     ask: (question: string) => context.ask(caseId, question),
     measure: (vital: VitalId) => context.measure(caseId, vital),
     examine: (examination: ExaminationId) => context.examine(caseId, examination),
+    diagnose: (diagnosis: string) => context.diagnose(caseId, diagnosis),
     restart: () => context.restart(caseId),
   };
 }

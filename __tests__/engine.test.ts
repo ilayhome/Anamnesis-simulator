@@ -6,7 +6,7 @@ import { createLocalResponder } from '@/engine/patientResponder';
 import { topicIds, type TopicId } from '@/engine/topics';
 import { createVirtualPatient } from '@/engine/virtualPatient';
 
-const { answers, scoring, examination, management } = abdominalPain01.hidden;
+const { answers, answersAfterVitals, scoring, examination, management } = abdominalPain01.hidden;
 
 describe('matchTopics', () => {
   test.each<[string, TopicId[]]>([
@@ -59,18 +59,18 @@ describe('matchTopics', () => {
 
 describe('local responder', () => {
   test('answers only what was asked', async () => {
-    const reply = await createLocalResponder(answers).reply('איפה כואב?');
+    const reply = await createLocalResponder((topic) => answers[topic]).reply('איפה כואב?');
     expect(reply).toEqual({ text: answers.location, topics: ['location'] });
   });
 
   test('reveals at most two topics per question', async () => {
-    const reply = await createLocalResponder(answers).reply('יש חום, בחילה, שלשול או אלרגיות?');
+    const reply = await createLocalResponder((topic) => answers[topic]).reply('יש חום, בחילה, שלשול או אלרגיות?');
     expect(reply.topics).toEqual(['fever', 'nauseaVomiting']);
     expect(reply.text).not.toContain(answers.allergies);
   });
 
   test('reveals nothing for an unclear question', async () => {
-    const reply = await createLocalResponder(answers).reply('בלה בלה');
+    const reply = await createLocalResponder((topic) => answers[topic]).reply('בלה בלה');
     expect(reply.topics).toEqual([]);
     expect(Object.values(answers)).not.toContain(reply.text);
   });
@@ -86,6 +86,36 @@ describe('virtual patient', () => {
 
   test('reports only the requested examination', async () => {
     expect(await patient.examine('exam.pupils')).toBe(examination['exam.pupils']);
+  });
+});
+
+describe('answers after measuring', () => {
+  test('the patient refers to a result only once it was measured', async () => {
+    const patient = createVirtualPatient(abdominalPain01.hidden);
+    expect((await patient.reply('יש לך חום?')).text).toBe(answers.fever);
+    await patient.measure('vital.heartRate');
+    expect((await patient.reply('יש לך חום?')).text).toBe(answers.fever);
+    await patient.measure('vital.temperature');
+    expect((await patient.reply('יש לך חום?')).text).toContain('37.9');
+  });
+});
+
+describe('diagnosis', () => {
+  test.each([
+    ['אפנדציטיס', 'correct'],
+    ['יש אפנדציטיז', 'correct'],
+    ['חשד לדלקת התוספתן', 'correct'],
+    ['Appendicitis', 'correct'],
+    ['בטן חריפה', 'partial'],
+    ['גסטרואנטריטיס', 'incorrect'],
+    ['דלקת', 'incorrect'],
+    ['דלקת ריאות', 'incorrect'],
+    ['לא אפנדציטיס', 'incorrect'],
+    ['כאב בטן', 'incorrect'],
+  ])('%s is %s', async (text, expected) => {
+    const { result, solution } = await createVirtualPatient(abdominalPain01.hidden).diagnose(text);
+    expect(result).toBe(expected);
+    expect(solution !== undefined).toBe(expected === 'correct');
   });
 });
 
@@ -105,7 +135,8 @@ describe('case data', () => {
   });
 
   test('the patient never names the diagnosis', () => {
-    expect(Object.values(answers).join(' ')).not.toMatch(/תוספתן|אפנדי/);
+    const updated = Object.values(answersAfterVitals).map(({ text }) => text);
+    expect([...Object.values(answers), ...updated].join(' ')).not.toMatch(/תוספתן|אפנדי/);
   });
 
   test('scoring follows the category weights', () => {

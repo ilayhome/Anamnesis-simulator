@@ -1,4 +1,4 @@
-import type { ExaminationId } from '@/engine/clinicalActions';
+import type { ExaminationId, VitalId } from '@/engine/clinicalActions';
 import type { TopicId } from '@/engine/topics';
 
 export type ReviewStatus = 'draft' | 'reviewed' | 'approved';
@@ -49,6 +49,13 @@ export interface ScoringCriterion {
   critical?: boolean;
 }
 
+/** Replaces a scripted answer once the player has measured a vital sign. */
+export interface AnswerAfterVital {
+  after: VitalId;
+  /** `{value}` becomes the measured value. */
+  text: string;
+}
+
 export interface ConditionChange {
   afterMinutes: number;
   description: string;
@@ -59,6 +66,7 @@ export interface ConditionChange {
 export interface HiddenProfile {
   /** One scripted answer per topic; the compiler enforces that none is missing. */
   answers: Record<TopicId, string>;
+  answersAfterVitals: Partial<Record<TopicId, AnswerAfterVital>>;
   medicalHistory: string[];
   medications: string[];
   allergies: string[];
@@ -68,6 +76,10 @@ export interface HiddenProfile {
   /** One finding per examination, normal findings included; none may be missing. */
   examination: Record<ExaminationId, string>;
   expectedDiagnosis: string;
+  /** Phrases that count as finding the diagnosis and end the case. */
+  acceptedDiagnoses: string[];
+  /** Correct but too general: the player is asked to be more specific. */
+  partialDiagnoses: string[];
   differentialDiagnoses: string[];
   redFlags: string[];
   management: ManagementOption[];

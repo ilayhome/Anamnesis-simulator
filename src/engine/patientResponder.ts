@@ -1,5 +1,3 @@
-import type { HiddenProfile } from '@/types/medicalCase';
-
 import { matchTopics } from './matchTopics';
 import type { TopicId } from './topics';
 
@@ -26,7 +24,7 @@ const UNCLEAR_REPLIES = [
   'אני לא בטוח שהבנתי את השאלה.',
 ];
 
-export function createLocalResponder(answers: HiddenProfile['answers']): PatientResponder {
+export function createLocalResponder(answerFor: (topic: TopicId) => string): PatientResponder {
   let unclearCount = 0;
 
   return {
@@ -37,7 +35,7 @@ export function createLocalResponder(answers: HiddenProfile['answers']): Patient
       }
 
       const answered = matched.slice(0, MAX_TOPICS_PER_REPLY);
-      const parts = answered.map((topic) => answers[topic]);
+      const parts = answered.map(answerFor);
       if (matched.length > answered.length) parts.push('רגע, זה הרבה שאלות בבת אחת. מה עוד שאלת?');
       return { text: parts.join(' '), topics: answered };
     },

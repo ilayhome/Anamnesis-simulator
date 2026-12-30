@@ -49,6 +49,12 @@ export const abdominalPain01: MedicalCase = {
       diagnosisGuess: 'אני לא יודע מה זה, בשביל זה באתי להיבדק.',
       substances: 'אני לא מעשן. שותה בירה לפעמים בסוף שבוע.',
     },
+    answersAfterVitals: {
+      fever: { after: 'vital.temperature', text: 'הרגשתי קצת חם בבוקר, ועכשיו יצא לך {value} במדידה, אז כנראה שכן.' },
+      chestBreathing: { after: 'vital.oxygenSaturation', text: 'לא, בחזה ובנשימה הכול בסדר. ראיתי שיצא {value} במכשיר על האצבע, זה טוב?' },
+      generalSymptoms: { after: 'vital.bloodPressure', text: 'אני קצת חלש, אבל אין סחרחורת, לא התעלפתי, ואין לי כאב ראש או פריחה. לחץ הדם יצא {value}, זה בסדר?' },
+      medicalHistory: { after: 'vital.bloodGlucose', text: 'אני בריא בדרך כלל, אין לי מחלות וגם לא סוכרת. למה, יש בעיה עם הסוכר שיצא, {value}?' },
+    },
     medicalHistory: [],
     medications: [],
     allergies: ['פניצילין (פריחה בילדות)'],
@@ -86,6 +92,8 @@ export const abdominalPain01: MedicalCase = {
       'exam.jointRange': 'טווחי תנועה מלאים.',
     },
     expectedDiagnosis: 'חשד לדלקת התוספתן',
+    acceptedDiagnoses: ['אפנדציטיס', 'אפנדיציטיס', 'אפנדיקס', 'דלקת התוספתן', 'דלקת בתוספתן', 'דלקת תוספתן', 'דלקת של התוספתן', 'דלקת חריפה של התוספתן', 'דלקת במעי העיוור', 'appendicitis'],
+    partialDiagnoses: ['בטן חריפה', 'בטן כירורגית', 'תוספתן'],
     differentialDiagnoses: ['גסטרואנטריטיס', 'אבן בדרכי השתן', 'לימפאדניטיס מזנטרית', 'תסביב אשך', 'מחלת מעי דלקתית'],
     redFlags: ['כאב שנדד לרביע ימני תחתון', 'התנגדות מקומית במישוש', 'חום', 'החמרה בתנועה'],
     management: [

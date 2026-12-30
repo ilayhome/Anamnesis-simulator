@@ -50,6 +50,26 @@ test('measurements and findings appear only after the action, and survive switch
   expect(screen.queryByText('122/76')).toBeNull();
 });
 
+test('only the correct diagnosis ends the case, without moving to another one', async () => {
+  const t = he.simulation;
+  await renderRouter('./src/app', { initialUrl: '/simulation/abdominal-pain-01' });
+  await fireEvent.press(screen.getByRole('tab', { name: t.diagnosis }));
+
+  await fireEvent.changeText(screen.getByPlaceholderText(t.diagnosisPlaceholder), 'גסטרו');
+  await fireEvent.press(screen.getByText(t.submitDiagnosis));
+  expect(await screen.findByText(t.diagnosisResult.incorrect)).toBeTruthy();
+  expect(screen.queryByText(t.completed.title)).toBeNull();
+
+  await fireEvent.changeText(screen.getByPlaceholderText(t.diagnosisPlaceholder), 'אפנדציטיס');
+  await fireEvent.press(screen.getByText(t.submitDiagnosis));
+  expect(await screen.findByText(t.completed.title)).toBeTruthy();
+  expect(screen).toHavePathname('/simulation/abdominal-pain-01');
+
+  await fireEvent.press(screen.getByText(t.completed.playAgain));
+  expect(screen.queryByText(t.completed.title)).toBeNull();
+  expect(screen.getByPlaceholderText(t.inputPlaceholder)).toBeTruthy();
+});
+
 test('an unknown case shows a message instead of crashing', async () => {
   await renderRouter('./src/app', { initialUrl: '/simulation/nope' });
   expect(screen.getByText(he.simulation.notFound)).toBeTruthy();

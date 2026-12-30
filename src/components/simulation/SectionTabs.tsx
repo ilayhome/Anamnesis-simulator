@@ -7,11 +7,11 @@ const t = he.simulation;
 
 export type Section = 'conversation' | 'vitals' | 'examination' | 'diagnosis';
 
-const sections: { id: Section; label: string; available: boolean }[] = [
-  { id: 'conversation', label: t.conversation, available: true },
-  { id: 'vitals', label: t.vitals, available: true },
-  { id: 'examination', label: t.examination, available: true },
-  { id: 'diagnosis', label: t.diagnosis, available: false },
+const sections: { id: Section; label: string }[] = [
+  { id: 'conversation', label: t.conversation },
+  { id: 'vitals', label: t.vitals },
+  { id: 'examination', label: t.examination },
+  { id: 'diagnosis', label: t.diagnosis },
 ];
 
 interface Props {
@@ -22,20 +22,18 @@ interface Props {
 export function SectionTabs({ active, onChange }: Props) {
   return (
     <View accessibilityRole="tablist" style={styles.tabs}>
-      {sections.map(({ id, label, available }) => {
+      {sections.map(({ id, label }) => {
         const selected = id === active;
         return (
           <Pressable
             key={id}
             accessibilityRole="tab"
-            accessibilityLabel={available ? label : `${label}, ${he.comingSoon}`}
-            accessibilityState={{ selected, disabled: !available }}
-            disabled={!available}
+            accessibilityLabel={label}
+            accessibilityState={{ selected }}
             onPress={() => onChange(id)}
             style={[styles.tab, selected && styles.selectedTab]}
           >
-            <Text style={[styles.label, available && styles.available, selected && styles.selected]}>{label}</Text>
-            {!available && <Text style={styles.comingSoon}>{he.comingSoon}</Text>}
+            <Text style={[styles.label, selected && styles.selected]}>{label}</Text>
           </Pressable>
         );
       })}
@@ -54,8 +52,6 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   selectedTab: { borderBottomColor: colors.accent },
-  label: { fontSize: 15, color: colors.textMuted },
-  available: { color: colors.text },
+  label: { fontSize: 15, color: colors.text },
   selected: { color: colors.accent, fontWeight: '700' },
-  comingSoon: { fontSize: 12, color: colors.textMuted },
 });

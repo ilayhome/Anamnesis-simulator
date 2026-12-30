@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Fragment, useRef, useState, type ComponentRef } from 'react';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { IconButton } from '@/components/IconButton';
 import { he } from '@/i18n/he';
@@ -16,7 +16,7 @@ interface Props {
 
 export function ConversationPanel({ openingComplaint, messages, onAsk }: Props) {
   const [question, setQuestion] = useState('');
-  const list = useRef<FlatList<Message>>(null);
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
 
   const canSend = question.trim().length > 0;
   const send = () => {
@@ -24,27 +24,30 @@ export function ConversationPanel({ openingComplaint, messages, onAsk }: Props) 
     onAsk(question);
     setQuestion('');
   };
-  const scrollToEnd = () => list.current?.scrollToEnd({ animated: true });
+  const scrollToEnd = () => scroll.current?.scrollToEnd({ animated: false });
 
   return (
     <>
-      <FlatList
-        ref={list}
+      {/* A plain ScrollView: conversations are short, and scrollToEnd is unreliable in virtualized lists. */}
+      <ScrollView
+        ref={scroll}
         style={styles.fill}
-        data={messages}
-        keyExtractor={(message) => String(message.id)}
         contentContainerStyle={styles.messages}
         keyboardShouldPersistTaps="handled"
         onContentSizeChange={scrollToEnd}
         onLayout={scrollToEnd}
-        ListHeaderComponent={
-          <>
-            <Bubble author="patient" text={openingComplaint} />
-            {messages.length === 0 && <Text style={[typography.caption, styles.hint]}>{t.empty}</Text>}
-          </>
-        }
-        renderItem={({ item }) => <Bubble author={item.author} text={item.text} />}
-      />
+      >
+        <Bubble author="patient" text={openingComplaint} />
+        {messages.length === 0 && <Text style={[typography.caption, styles.hint]}>{t.empty}</Text>}
+        {messages.map(({ id, author, text, topics }) => (
+          <Fragment key={id}>
+            <Bubble author={author} text={text} />
+            {topics.includes('diagnosisGuess') && (
+              <Text style={[typography.caption, styles.hint]}>{t.guessInChat}</Text>
+            )}
+          </Fragment>
+        ))}
+      </ScrollView>
 
       <View style={styles.inputRow}>
         <TextInput
@@ -81,7 +84,7 @@ function Bubble({ author, text }: Pick<Message, 'author' | 'text'>) {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   messages: { gap: spacing.sm, paddingVertical: spacing.md },
-  hint: { marginTop: spacing.md, textAlign: 'center' },
+  hint: { marginVertical: spacing.sm, textAlign: 'center' },
   bubble: { maxWidth: '85%', paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.md },
   patientBubble: { alignSelf: 'flex-start', backgroundColor: colors.surfaceRaised },
   playerBubble: { alignSelf: 'flex-end', backgroundColor: colors.accent },

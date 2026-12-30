@@ -8,8 +8,9 @@ fictional patient, and in later phases will also examine, diagnose and treat the
 
 ## Status
 
-Phases 1–2: main menu, case selection, Hebrew patient conversation, vital signs, physical
-examination, and one draft case. See [docs/ROADMAP.md](docs/ROADMAP.md). To try it on a phone, see
+Phases 1–2 plus the diagnosis part of phase 3: main menu, case selection, Hebrew patient
+conversation, vital signs, physical examination, diagnosis, and one draft case. The correct
+diagnosis ends the case. See [docs/ROADMAP.md](docs/ROADMAP.md). To try it on a phone, see
 [docs/PREVIEW.md](docs/PREVIEW.md).
 
 ## Stack
@@ -43,6 +44,7 @@ React Native, Expo SDK 58, TypeScript, Expo Router. No backend, accounts, paid s
   profile is never passed to a screen.
 - The local responder matches Hebrew key phrases to topics, then returns the scripted answer. A
   server-side AI can later implement the same interface.
+- Measuring a vital sign changes some later answers (`answersAfterVitals` in the case).
 - Every case offers the same measurements and examinations, so the list never hints at the diagnosis.
 - **Limitation:** cases are bundled in the app and visible in this repository. Real secrecy needs
   the server planned for a later phase.

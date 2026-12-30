@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,7 +7,9 @@ import { Header } from '@/components/Header';
 import { IconButton } from '@/components/IconButton';
 import { ReviewBadge } from '@/components/ReviewBadge';
 import { Screen } from '@/components/Screen';
+import { CompletedPanel } from '@/components/simulation/CompletedPanel';
 import { ConversationPanel } from '@/components/simulation/ConversationPanel';
+import { DiagnosisPanel } from '@/components/simulation/DiagnosisPanel';
 import { ExaminationPanel } from '@/components/simulation/ExaminationPanel';
 import { SectionTabs, type Section } from '@/components/simulation/SectionTabs';
 import { VitalsPanel } from '@/components/simulation/VitalsPanel';
@@ -39,6 +41,21 @@ export default function Simulation() {
     setConfirmingRestart(false);
     setSection('conversation');
   };
+
+  if (simulation.solution) {
+    return (
+      <Screen>
+        <Header title={patient.patientName} subtitle={he.cases.age(patient.age)} />
+        <ReviewBadge status={patient.reviewStatus} />
+        <CompletedPanel
+          session={simulation}
+          solution={simulation.solution}
+          onPlayAgain={restart}
+          onBackToCases={() => router.dismissTo('/cases')}
+        />
+      </Screen>
+    );
+  }
 
   return (
     <Screen>
@@ -83,6 +100,9 @@ export default function Simulation() {
         {section === 'vitals' && <VitalsPanel results={simulation.vitals} onMeasure={simulation.measure} />}
         {section === 'examination' && (
           <ExaminationPanel results={simulation.examinations} onExamine={simulation.examine} />
+        )}
+        {section === 'diagnosis' && (
+          <DiagnosisPanel attempts={simulation.diagnosisAttempts} onSubmit={simulation.diagnose} />
         )}
       </KeyboardAvoidingView>
     </Screen>
