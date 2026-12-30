@@ -1,6 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 
+import { dispositions, treatments } from '@/engine/managementActions';
 import { he } from '@/i18n/he';
 
 const answer = 'עכשיו זה בעיקר למטה בצד ימין של הבטן.';
@@ -50,23 +51,33 @@ test('measurements and findings appear only after the action, and survive switch
   expect(screen.queryByText('122/76')).toBeNull();
 });
 
-test('only the correct diagnosis ends the case, without moving to another one', async () => {
+test('diagnosis, then treatment, then a scored debriefing', async () => {
   const t = he.simulation;
   await renderRouter('./src/app', { initialUrl: '/simulation/abdominal-pain-01' });
-  await fireEvent.press(screen.getByRole('tab', { name: t.diagnosis }));
 
+  await fireEvent.press(screen.getByRole('tab', { name: t.treatment }));
+  expect(screen.getByText(t.finishNeedsDiagnosis)).toBeTruthy();
+
+  await fireEvent.press(screen.getByRole('tab', { name: t.diagnosis }));
   await fireEvent.changeText(screen.getByPlaceholderText(t.diagnosisPlaceholder), 'גסטרו');
   await fireEvent.press(screen.getByText(t.submitDiagnosis));
   expect(await screen.findByText(t.diagnosisResult.incorrect)).toBeTruthy();
-  expect(screen.queryByText(t.completed.title)).toBeNull();
-
   await fireEvent.changeText(screen.getByPlaceholderText(t.diagnosisPlaceholder), 'אפנדציטיס');
   await fireEvent.press(screen.getByText(t.submitDiagnosis));
-  expect(await screen.findByText(t.completed.title)).toBeTruthy();
+  expect(await screen.findByText(t.diagnosisResult.correct)).toBeTruthy();
+
+  await fireEvent.press(screen.getByText(t.toTreatment));
+  expect(screen.getByText(t.finishNeedsDisposition)).toBeTruthy();
+  await fireEvent.press(screen.getByLabelText(treatments['treat.nilByMouth']));
+  await fireEvent.press(screen.getByLabelText(dispositions['refer.urgent']));
+  await fireEvent.press(screen.getByText(t.finish));
+
+  // Diagnosis 14 - 2, management 15 + 5; no history or examination, so no victory.
+  expect(await screen.findByText(he.debriefing.points(32, 100))).toBeTruthy();
+  expect(screen.getByText(he.debriefing.outcome.solvedWithErrors)).toBeTruthy();
   expect(screen).toHavePathname('/simulation/abdominal-pain-01');
 
-  await fireEvent.press(screen.getByText(t.completed.playAgain));
-  expect(screen.queryByText(t.completed.title)).toBeNull();
+  await fireEvent.press(screen.getByText(he.debriefing.playAgain));
   expect(screen.getByPlaceholderText(t.inputPlaceholder)).toBeTruthy();
 });
 

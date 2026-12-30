@@ -1,10 +1,9 @@
 import type { ExaminationId, VitalId } from '@/engine/clinicalActions';
+import type { DispositionId, TreatmentId } from '@/engine/managementActions';
 import type { TopicId } from '@/engine/topics';
 
 export type ReviewStatus = 'draft' | 'reviewed' | 'approved';
 export type Difficulty = 'beginner' | 'intermediate' | 'advanced';
-export type TrainingLevel = 'basicMedic' | 'advancedMedic' | 'medicalStudent' | 'physician';
-export type Urgency = 'routine' | 'sameDay' | 'urgent' | 'immediate';
 
 /** The only case data a screen may show before the player performs an action. */
 export interface PublicCase {
@@ -28,13 +27,19 @@ export interface VitalSigns {
   bloodGlucoseMgDl: number;
 }
 
-export interface ManagementOption {
-  id: string;
-  label: string;
-  /** Levels whose scope of practice may include this action. Must be medically reviewed. */
-  allowedLevels: TrainingLevel[];
-  assessment: 'appropriate' | 'acceptable' | 'unsafe';
+/**
+ * `acceptable` is a reasonable choice that earns no points; `unnecessary` does
+ * not help; `unsafe` may harm the patient and is a critical error.
+ */
+export interface ActionAssessment {
+  verdict: 'appropriate' | 'acceptable' | 'unnecessary' | 'unsafe';
   rationale: string;
+}
+
+export interface DifferentialDiagnosis {
+  label: string;
+  /** Phrases a player may use for it. */
+  phrases: string[];
 }
 
 export type ScoreCategory = 'history' | 'vitals' | 'examination' | 'diagnosis' | 'management';
@@ -46,6 +51,9 @@ export interface ScoringCriterion {
   description: string;
   /** Any one of these recorded action ids satisfies the criterion. */
   satisfiedByAny: string[];
+  /** Weaker alternatives that earn some of the points. */
+  partial?: { satisfiedByAny: string[]; points: number };
+  /** Missing it is reported as a critical error. */
   critical?: boolean;
 }
 
@@ -80,10 +88,10 @@ export interface HiddenProfile {
   acceptedDiagnoses: string[];
   /** Correct but too general: the player is asked to be more specific. */
   partialDiagnoses: string[];
-  differentialDiagnoses: string[];
+  differentialDiagnoses: DifferentialDiagnosis[];
   redFlags: string[];
-  management: ManagementOption[];
-  referral: { destination: string; urgency: Urgency };
+  treatments: Record<TreatmentId, ActionAssessment>;
+  dispositions: Record<DispositionId, ActionAssessment>;
   scoring: ScoringCriterion[];
   conditionChanges: ConditionChange[];
   learningPoints: string[];

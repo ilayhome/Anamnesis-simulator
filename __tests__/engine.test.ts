@@ -1,12 +1,13 @@
 import { abdominalPain01 } from '@/data/cases/abdominalPain01';
 import { getCase, listCases } from '@/data/caseRepository';
+import { dispositionIds, treatmentIds } from '@/engine/managementActions';
 import { matchTopics } from '@/engine/matchTopics';
 import { examinationIds, vitalIds } from '@/engine/clinicalActions';
 import { createLocalResponder } from '@/engine/patientResponder';
 import { topicIds, type TopicId } from '@/engine/topics';
 import { createVirtualPatient } from '@/engine/virtualPatient';
 
-const { answers, answersAfterVitals, scoring, examination, management } = abdominalPain01.hidden;
+const { answers, answersAfterVitals, scoring, examination } = abdominalPain01.hidden;
 
 describe('matchTopics', () => {
   test.each<[string, TopicId[]]>([
@@ -142,18 +143,16 @@ describe('diagnosis', () => {
     ['לא אפנדציטיס', 'incorrect'],
     ['כאב בטן', 'incorrect'],
   ])('%s is %s', async (text, expected) => {
-    const { result, solution } = await createVirtualPatient(abdominalPain01.hidden).diagnose(text);
-    expect(result).toBe(expected);
-    expect(solution !== undefined).toBe(expected === 'correct');
+    expect(await createVirtualPatient(abdominalPain01.hidden).diagnose(text)).toBe(expected);
   });
 });
 
 describe('case data', () => {
   test('scoring refers only to actions that exist', () => {
-    const known = new Set<string>([...topicIds, ...vitalIds, ...examinationIds, ...management.map(({ id }) => id)]);
+    const known = new Set<string>([...topicIds, ...vitalIds, ...examinationIds, ...treatmentIds, ...dispositionIds]);
     const unknown = scoring
       .filter(({ category }) => category !== 'diagnosis')
-      .flatMap(({ satisfiedByAny }) => satisfiedByAny)
+      .flatMap(({ satisfiedByAny, partial }) => [...satisfiedByAny, ...(partial?.satisfiedByAny ?? [])])
       .filter((id) => !known.has(id));
     expect(unknown).toEqual([]);
   });

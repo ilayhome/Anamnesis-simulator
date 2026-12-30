@@ -2,8 +2,10 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState, type
 
 import { createPatient } from '@/data/caseRepository';
 import type { ExaminationId, VitalId } from '@/engine/clinicalActions';
+import type { DispositionId, TrainingLevel, TreatmentId } from '@/engine/managementActions';
+import type { Debriefing } from '@/engine/scoring';
 import type { TopicId } from '@/engine/topics';
-import type { CaseSolution, DiagnosisResult, VirtualPatient } from '@/engine/virtualPatient';
+import type { DiagnosisResult, VirtualPatient } from '@/engine/virtualPatient';
 
 export interface Message {
   id: number;
@@ -12,31 +14,50 @@ export interface Message {
   topics: TopicId[];
 }
 
+/** Choices the player can still change before finishing. */
+export interface Plan {
+  alternativeDiagnoses: string[];
+  treatments: TreatmentId[];
+  disposition?: DispositionId;
+}
+
 /** What the player has done and discovered so far in one case. */
-export interface Session {
+export interface Session extends Plan {
   messages: Message[];
   vitals: Partial<Record<VitalId, string>>;
   examinations: Partial<Record<ExaminationId, string>>;
   diagnosisAttempts: { text: string; result: DiagnosisResult }[];
-  /** Present only once the correct diagnosis has ended the case. */
-  solution?: CaseSolution;
+  /** Present only once the case has been finished. */
+  debriefing?: Debriefing;
 }
 
 interface SimulationContextValue {
   sessions: Record<string, Session>;
+  trainingLevel: TrainingLevel;
+  setTrainingLevel(level: TrainingLevel): void;
   ask(caseId: string, question: string): Promise<void>;
   measure(caseId: string, vital: VitalId): Promise<void>;
   examine(caseId: string, examination: ExaminationId): Promise<void>;
   diagnose(caseId: string, diagnosis: string): Promise<void>;
+  changePlan(caseId: string, change: Partial<Plan>): void;
+  finish(caseId: string): Promise<void>;
   restart(caseId: string): void;
 }
 
 const SimulationContext = createContext<SimulationContextValue | null>(null);
-const EMPTY_SESSION: Session = { messages: [], vitals: {}, examinations: {}, diagnosisAttempts: [] };
+const EMPTY_SESSION: Session = {
+  messages: [],
+  vitals: {},
+  examinations: {},
+  diagnosisAttempts: [],
+  alternativeDiagnoses: [],
+  treatments: [],
+};
 
 /** Keeps sessions in memory, so leaving a screen does not lose progress. */
 export function SimulationProvider({ children }: { children: ReactNode }) {
   const [sessions, setSessions] = useState<Record<string, Session>>({});
+  const [trainingLevel, setTrainingLevel] = useState<TrainingLevel>('basicMedic');
   const patients = useRef<Record<string, VirtualPatient>>({});
   const nextId = useRef(1);
 
@@ -110,13 +131,29 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
       await perform(
         caseId,
         (patient) => patient.diagnose(text),
-        (session, { result, solution }) => ({
-          diagnosisAttempts: [...session.diagnosisAttempts, { text, result }],
-          solution,
-        }),
+        (session, result) => ({ diagnosisAttempts: [...session.diagnosisAttempts, { text, result }] }),
       );
     },
     [perform],
+  );
+
+  const changePlan = useCallback(
+    (caseId: string, change: Partial<Plan>) => update(caseId, () => change),
+    [update],
+  );
+
+  const finish = useCallback(
+    async (caseId: string) => {
+      const session = sessions[caseId];
+      if (!session?.disposition) return;
+      const { alternativeDiagnoses, treatments, disposition } = session;
+      await perform(
+        caseId,
+        (patient) => patient.finish({ level: trainingLevel, alternativeDiagnoses, treatments, disposition }),
+        (_, debriefing) => ({ debriefing }),
+      );
+    },
+    [perform, sessions, trainingLevel],
   );
 
   const restart = useCallback((caseId: string) => {
@@ -125,8 +162,19 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ sessions, ask, measure, examine, diagnose, restart }),
-    [sessions, ask, measure, examine, diagnose, restart],
+    () => ({
+      sessions,
+      trainingLevel,
+      setTrainingLevel,
+      ask,
+      measure,
+      examine,
+      diagnose,
+      changePlan,
+      finish,
+      restart,
+    }),
+    [sessions, trainingLevel, ask, measure, examine, diagnose, changePlan, finish, restart],
   );
   return <SimulationContext.Provider value={value}>{children}</SimulationContext.Provider>;
 }
@@ -137,15 +185,16 @@ export function useSimulation(caseId: string) {
   const session = context.sessions[caseId] ?? EMPTY_SESSION;
   return {
     ...session,
-    hasProgress:
-      session.messages.length > 0 ||
-      Object.keys(session.vitals).length > 0 ||
-      Object.keys(session.examinations).length > 0 ||
-      session.diagnosisAttempts.length > 0,
+    hasProgress: session !== EMPTY_SESSION,
+    solved: session.diagnosisAttempts.some(({ result }) => result === 'correct'),
+    trainingLevel: context.trainingLevel,
+    setTrainingLevel: context.setTrainingLevel,
     ask: (question: string) => context.ask(caseId, question),
     measure: (vital: VitalId) => context.measure(caseId, vital),
     examine: (examination: ExaminationId) => context.examine(caseId, examination),
     diagnose: (diagnosis: string) => context.diagnose(caseId, diagnosis),
+    changePlan: (change: Partial<Plan>) => context.changePlan(caseId, change),
+    finish: () => context.finish(caseId),
     restart: () => context.restart(caseId),
   };
 }

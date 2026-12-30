@@ -7,11 +7,12 @@ import { Header } from '@/components/Header';
 import { IconButton } from '@/components/IconButton';
 import { ReviewBadge } from '@/components/ReviewBadge';
 import { Screen } from '@/components/Screen';
-import { CompletedPanel } from '@/components/simulation/CompletedPanel';
 import { ConversationPanel } from '@/components/simulation/ConversationPanel';
+import { DebriefingPanel } from '@/components/simulation/DebriefingPanel';
 import { DiagnosisPanel } from '@/components/simulation/DiagnosisPanel';
 import { ExaminationPanel } from '@/components/simulation/ExaminationPanel';
 import { SectionTabs, type Section } from '@/components/simulation/SectionTabs';
+import { TreatmentPanel } from '@/components/simulation/TreatmentPanel';
 import { VitalsPanel } from '@/components/simulation/VitalsPanel';
 import { getCase } from '@/data/caseRepository';
 import { he } from '@/i18n/he';
@@ -42,14 +43,13 @@ export default function Simulation() {
     setSection('conversation');
   };
 
-  if (simulation.solution) {
+  if (simulation.debriefing) {
     return (
       <Screen>
         <Header title={patient.patientName} subtitle={he.cases.age(patient.age)} />
         <ReviewBadge status={patient.reviewStatus} />
-        <CompletedPanel
-          session={simulation}
-          solution={simulation.solution}
+        <DebriefingPanel
+          debriefing={simulation.debriefing}
           onPlayAgain={restart}
           onBackToCases={() => router.dismissTo('/cases')}
         />
@@ -102,7 +102,26 @@ export default function Simulation() {
           <ExaminationPanel results={simulation.examinations} onExamine={simulation.examine} />
         )}
         {section === 'diagnosis' && (
-          <DiagnosisPanel attempts={simulation.diagnosisAttempts} onSubmit={simulation.diagnose} />
+          <DiagnosisPanel
+            attempts={simulation.diagnosisAttempts}
+            solved={simulation.solved}
+            alternatives={simulation.alternativeDiagnoses}
+            onSubmit={simulation.diagnose}
+            onChangeAlternatives={(alternativeDiagnoses) => simulation.changePlan({ alternativeDiagnoses })}
+            onContinue={() => setSection('treatment')}
+          />
+        )}
+        {section === 'treatment' && (
+          <TreatmentPanel
+            level={simulation.trainingLevel}
+            treatments={simulation.treatments}
+            disposition={simulation.disposition}
+            diagnosed={simulation.diagnosisAttempts.length > 0}
+            solved={simulation.solved}
+            onChangeLevel={simulation.setTrainingLevel}
+            onChange={simulation.changePlan}
+            onFinish={simulation.finish}
+          />
         )}
       </KeyboardAvoidingView>
     </Screen>

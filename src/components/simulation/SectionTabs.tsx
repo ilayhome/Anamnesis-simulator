@@ -5,13 +5,14 @@ import { colors, minTouchSize, spacing } from '@/theme';
 
 const t = he.simulation;
 
-export type Section = 'conversation' | 'vitals' | 'examination' | 'diagnosis';
+export type Section = 'conversation' | 'vitals' | 'examination' | 'diagnosis' | 'treatment';
 
 const sections: { id: Section; label: string }[] = [
   { id: 'conversation', label: t.conversation },
   { id: 'vitals', label: t.vitals },
   { id: 'examination', label: t.examination },
   { id: 'diagnosis', label: t.diagnosis },
+  { id: 'treatment', label: t.treatment },
 ];
 
 interface Props {
@@ -42,7 +43,7 @@ export function SectionTabs({ active, onChange }: Props) {
 }
 
 const styles = StyleSheet.create({
-  tabs: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
+  tabs: { flexDirection: 'row', gap: spacing.xs, marginTop: spacing.sm },
   tab: {
     flex: 1,
     minHeight: minTouchSize,

@@ -8,12 +8,14 @@ import { colors, radius, spacing, typography } from '@/theme';
 interface Props {
   icon: ComponentProps<typeof Ionicons>['name'];
   label: string;
-  /** Without a handler the button is disabled and labelled "coming soon". */
+  /** Without a handler the button is disabled and shows `disabledNote`. */
   onPress?(): void;
+  disabledNote?: string;
   primary?: boolean;
 }
 
-export function MenuButton({ icon, label, onPress, primary }: Props) {
+export function MenuButton({ icon, label, onPress, disabledNote = he.comingSoon, primary: isPrimary }: Props) {
+  const primary = isPrimary && onPress !== undefined;
   const color = primary ? colors.onAccent : onPress ? colors.text : colors.textMuted;
   return (
     <Pressable
@@ -25,7 +27,7 @@ export function MenuButton({ icon, label, onPress, primary }: Props) {
     >
       <Ionicons name={icon} size={26} color={color} />
       <Text style={[typography.heading, styles.label, { color }]}>{label}</Text>
-      {!onPress && <Text style={typography.caption}>{he.comingSoon}</Text>}
+      {!onPress && <Text style={typography.caption}>{disabledNote}</Text>}
     </Pressable>
   );
 }
