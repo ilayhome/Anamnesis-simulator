@@ -37,6 +37,17 @@ describe('matchTopics', () => {
     ['תדרג את הכאב מ-1 ל-10', ['severity']],
     ['היית במגע עם חולים?', ['exposure']],
     ['איך קוראים לך ובן כמה אתה?', ['name', 'age']],
+    // Reported from a phone test.
+    ['אתה משלשל', ['bowel']],
+    ['יש לך שילשולים?', ['bowel']],
+    ['כואב במגע', ['touchPain']],
+    ['יש אפנדציטיז', ['diagnosisGuess']],
+    ['מה אתה מרגיש?', ['chiefComplaint']],
+    ['אתה רגיש למשהו?', ['allergies']],
+    ['יש לך סחרחורת?', ['generalSymptoms']],
+    ['הבטן נפוחה?', ['bloating']],
+    ['זה כאב חד או עמום?', ['character']],
+    ['הכאב מתגבר?', ['onset']],
     ['מה מצב הרוח במאדים?', []],
     ['', []],
   ])('%s', (question, expected) => {

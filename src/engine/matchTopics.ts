@@ -21,6 +21,25 @@ function wordMatches(word: string, keyword: string): boolean {
   return /^[ושהבלמכ]{1,2}$/.test(word.slice(0, word.length - keyword.length));
 }
 
+/** Shortest word that may contain a typo; shorter words are too easily confused. */
+const MIN_FUZZY_LENGTH = 5;
+
+/** True if one added, missing or replaced letter separates the words, e.g. "שילשולים". */
+function differsByOneLetter(a: string, b: string): boolean {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let start = 0;
+  while (start < a.length && start < b.length && a[start] === b[start]) start++;
+  const skipA = a.length >= b.length ? 1 : 0;
+  const skipB = b.length >= a.length ? 1 : 0;
+  return a.slice(start + skipA) === b.slice(start + skipB);
+}
+
+function wordResembles(word: string, keyword: string): boolean {
+  if (wordMatches(word, keyword)) return true;
+  if (Math.min(word.length, keyword.length) < MIN_FUZZY_LENGTH) return false;
+  return differsByOneLetter(word, keyword);
+}
+
 interface Phrase {
   topic: TopicId;
   words: string[];
@@ -37,17 +56,15 @@ function buildPhrases(strength: 'strong' | 'weak'): Phrase[] {
 const strongPhrases = buildPhrases('strong');
 const weakPhrases = buildPhrases('weak');
 
-function findTopics(words: string[], phrases: Phrase[]): TopicId[] {
+function findTopics(words: string[], phrases: Phrase[], matches = wordMatches): TopicId[] {
   const used = new Array<boolean>(words.length).fill(false);
   const found: { topic: TopicId; position: number }[] = [];
 
   // Longest phrases claim their words first, so specific questions beat generic ones.
   for (const { topic, words: phrase } of phrases) {
     for (let start = 0; start + phrase.length <= words.length; start++) {
-      const matches = phrase.every(
-        (keyword, i) => !used[start + i] && wordMatches(words[start + i], keyword),
-      );
-      if (!matches) continue;
+      const isMatch = phrase.every((keyword, i) => !used[start + i] && matches(words[start + i], keyword));
+      if (!isMatch) continue;
       used.fill(true, start, start + phrase.length);
       found.push({ topic, position: start });
     }
@@ -59,6 +76,14 @@ function findTopics(words: string[], phrases: Phrase[]): TopicId[] {
 /** Returns the topics a question asks about, in the order they appear. */
 export function matchTopics(question: string): TopicId[] {
   const words = tokenize(question);
-  const strong = findTopics(words, strongPhrases);
-  return strong.length > 0 ? strong : findTopics(words, weakPhrases);
+  const attempts = [
+    () => findTopics(words, strongPhrases),
+    () => findTopics(words, strongPhrases, wordResembles),
+    () => findTopics(words, weakPhrases),
+  ];
+  for (const attempt of attempts) {
+    const found = attempt();
+    if (found.length > 0) return found;
+  }
+  return [];
 }
