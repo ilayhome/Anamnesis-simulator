@@ -8,9 +8,9 @@ fictional patient, and in later phases will also examine, diagnose and treat the
 
 ## Status
 
-Phases 1–2 plus the diagnosis part of phase 3: main menu, case selection, Hebrew patient
-conversation, vital signs, physical examination, diagnosis, and one draft case. The correct
-diagnosis ends the case. See [docs/ROADMAP.md](docs/ROADMAP.md). To try it on a phone, see
+Phases 1–3: Hebrew patient conversation, vital signs, physical examination, diagnosis, treatment
+and referral, then a score with a full debriefing. There is one draft case.
+See [docs/ROADMAP.md](docs/ROADMAP.md). To try it on a phone, see
 [docs/PREVIEW.md](docs/PREVIEW.md).
 
 ## Stack
@@ -33,9 +33,9 @@ React Native, Expo SDK 58, TypeScript, Expo Router. No backend, accounts, paid s
 | `src/app/` | Screens (each file is a route) |
 | `src/components/`, `src/theme/` | Reusable UI and design values |
 | `src/i18n/he.ts` | Interface text |
-| `src/engine/` | Question matching, patient replies, list of examinations; no UI code |
+| `src/engine/` | Question matching, patient replies, action lists, scoring; no UI code |
 | `src/data/` | Cases and the repository that guards them |
-| `src/state/` | Session state: messages, measurements, findings |
+| `src/state/` | Session state: everything done in a case |
 | `src/types/` | The medical case model |
 
 ## How it works
@@ -45,7 +45,10 @@ React Native, Expo SDK 58, TypeScript, Expo Router. No backend, accounts, paid s
 - The local responder matches Hebrew key phrases to topics, then returns the scripted answer. A
   server-side AI can later implement the same interface.
 - Measuring a vital sign changes some later answers (`answersAfterVitals` in the case).
-- Every case offers the same measurements and examinations, so the list never hints at the diagnosis.
+- The player finishes the case after submitting a diagnosis and choosing a referral. `scoring.ts`
+  then applies the case's own criteria (100 points) plus the fixed `PENALTIES`. Victory needs the
+  correct diagnosis, at least `VICTORY_SCORE` points and no critical error.
+- Every case offers the same examinations and treatments, so the list never hints at the diagnosis.
 - **Limitation:** cases are bundled in the app and visible in this repository. Real secrecy needs
   the server planned for a later phase.
 

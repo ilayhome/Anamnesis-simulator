@@ -4,8 +4,7 @@ Each phase ends with a stop for the owner's approval.
 
 - [x] **1. Foundation:** navigation, RTL, theme, menu, case selection, conversation, one draft case
 - [x] **2. Examination:** vital signs and physical examination screens
-- [ ] **3. Assessment:** management by training level, scoring, full debriefing
-  (done early: diagnosis, and completing the case when it is correct)
+- [x] **3. Assessment:** diagnosis, management by training level, scoring, debriefing
 - [ ] **4. Progress:** statistics, settings, more cases, saved progress
 - [ ] **5. Backend:** Supabase, sign-in, hidden case data moved to the server
 - [ ] **6. AI patient:** server-side Claude API (paid; needs explicit approval)
@@ -13,7 +12,8 @@ Each phase ends with a stop for the owner's approval.
 
 ## Open items
 
-- Medical review of `abdominal-pain-01`, including its scoring and scope of practice.
+- Medical review of `abdominal-pain-01`, including its scoring, penalties and
+  scope of practice (`restrictedTo` in `managementActions.ts`).
 - Replace the template app icon.
 - Confirm the keyboard fix on a real Android phone (RTL and fonts were confirmed in phase 1).
 - Findings are fixed: the case's `conditionChanges` are not applied yet.
