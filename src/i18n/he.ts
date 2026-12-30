@@ -30,7 +30,7 @@ export const he = {
     examination: 'בדיקה',
     diagnosis: 'אבחנה',
     treatment: 'טיפול',
-    inputPlaceholder: 'מה לשאול את המטופל?',
+    inputPlaceholder: 'מה לשאול?',
     send: 'שליחת השאלה',
     empty: 'אפשר להתחיל בהצגה עצמית ובשאלה פתוחה.',
     restart: 'התחלה מחדש',
@@ -53,7 +53,7 @@ export const he = {
       partial: 'הכיוון נכון, אפשר לדייק',
       correct: 'האבחנה נכונה! עכשיו בוחרים טיפול והפניה.',
     },
-    guessInChat: 'המטופל לא יכול לאשר אבחנה. להגשה, עוברים ללשונית ״אבחנה״.',
+    guessInChat: 'בשיחה אי אפשר לאשר אבחנה. להגשה, עוברים ללשונית ״אבחנה״.',
     toTreatment: 'מעבר לטיפול',
     alternativesTitle: 'אבחנות מבדלות',
     alternativesHint: 'מה עוד יכול להתאים? שתי אבחנות סבירות מזכות בניקוד מלא. הבדיקה תהיה בסיום.',
@@ -70,7 +70,6 @@ export const he = {
     finishNeedsDiagnosis: 'קודם מגישים אבחנה',
     finishNeedsDisposition: 'קודם בוחרים הפניה',
     you: 'השאלה שלך',
-    patient: 'המטופל',
   },
   debriefing: {
     outcome: {

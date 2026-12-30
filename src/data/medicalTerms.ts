@@ -53,4 +53,32 @@ export const medicalTerms = {
     names: ['מחלת מעי דלקתית', 'מחלת קרוהן', 'קוליטיס כיבית', 'IBD'],
     variants: ['מחלות מעי דלקתיות', 'קרוהן', 'קוליטיס', 'crohn', 'crohns', 'colitis'],
   },
+  asthmaAttack: {
+    names: ['התקף אסתמה', 'אסתמה', 'החמרה של אסתמה', 'Asthma exacerbation'],
+    variants: ['אסטמה', 'אסמה', 'קצרת', 'גנחת', 'החמרת אסתמה', 'אסתמה חריפה', 'אסטמה חריפה', 'asthma', 'asthma attack'],
+  },
+  pneumonia: {
+    names: ['דלקת ריאות', 'Pneumonia'],
+    variants: ['דלקת בריאות', 'דלקת של הריאות', 'זיהום ריאתי', 'זיהום בריאות', 'פנאומוניה', 'פניאומוניה', 'פנימוניה'],
+  },
+  anaphylaxis: {
+    names: ['אנפילקסיס', 'תגובה אלרגית קשה', 'Anaphylaxis'],
+    variants: ['אנאפילקסיס', 'אנפילקטי', 'הלם אנפילקטי', 'שוק אנפילקטי', 'תגובה אלרגית', 'תגובה אנפילקטית', 'אלרגיה קשה', 'allergic reaction'],
+  },
+  pulmonaryEmbolism: {
+    names: ['תסחיף ריאתי', 'Pulmonary embolism'],
+    variants: ['תסחיף', 'תסחיף ריאות', 'תסחיף לריאות', 'קריש בריאות', 'קריש דם בריאות', 'אמבוליה', 'אמבוליזם', 'PE', 'embolism'],
+  },
+  pneumothorax: {
+    names: ['חזה אוויר', 'Pneumothorax'],
+    variants: ['אוויר בחזה', 'פנאומוטורקס', 'פנאומותורקס', 'פנומוטורקס', 'ריאה ממוטטת', 'תמט ריאה'],
+  },
+  bronchitis: {
+    names: ['ברונכיטיס', 'דלקת הסימפונות', 'Bronchitis'],
+    variants: ['ברונכיט', 'דלקת בסימפונות', 'דלקת סימפונות'],
+  },
+  panicAttack: {
+    names: ['התקף חרדה', 'התקף פאניקה', 'Panic attack'],
+    variants: ['חרדה', 'פאניקה', 'היפרוונטילציה', 'anxiety', 'hyperventilation'],
+  },
 } as const satisfies Record<string, MedicalTerm>;

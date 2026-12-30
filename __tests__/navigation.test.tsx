@@ -1,6 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 
+import { examinations } from '@/engine/clinicalActions';
 import { dispositions, treatments } from '@/engine/managementActions';
 import { he } from '@/i18n/he';
 
@@ -12,7 +13,7 @@ test('player goes from the menu to a case, asks, and restarts', async () => {
 
   await fireEvent.press(screen.getByText(he.menu.start));
   expect(screen).toHavePathname('/cases');
-  expect(screen.getByText(he.review.draft)).toBeTruthy();
+  expect(screen.getAllByText(he.review.draft)).toHaveLength(2);
 
   await fireEvent.press(screen.getByLabelText(/פתיחת המקרה של נועם/));
   expect(screen).toHavePathname('/simulation/abdominal-pain-01');
@@ -81,6 +82,13 @@ test('diagnosis, then treatment, then a scored debriefing', async () => {
 
   await fireEvent.press(screen.getByText(he.debriefing.playAgain));
   expect(screen.getByPlaceholderText(t.inputPlaceholder)).toBeTruthy();
+});
+
+test('a female patient is not offered a testicular examination', async () => {
+  await renderRouter('./src/app', { initialUrl: '/simulation/breathlessness-01' });
+  await fireEvent.press(screen.getByRole('tab', { name: he.simulation.examination }));
+  expect(screen.getByText(examinations['exam.lungAuscultation'].label)).toBeTruthy();
+  expect(screen.queryByText(examinations['exam.testicular'].label)).toBeNull();
 });
 
 test('an unknown case shows a message instead of crashing', async () => {

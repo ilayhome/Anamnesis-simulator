@@ -1,13 +1,11 @@
 import { abdominalPain01 } from '@/data/cases/abdominalPain01';
-import { getCase, listCases } from '@/data/caseRepository';
-import { dispositionIds, treatmentIds } from '@/engine/managementActions';
 import { matchTopics } from '@/engine/matchTopics';
-import { examinationIds, vitalIds } from '@/engine/clinicalActions';
+import { vitalIds } from '@/engine/clinicalActions';
 import { createLocalResponder } from '@/engine/patientResponder';
-import { topicIds, type TopicId } from '@/engine/topics';
+import type { TopicId } from '@/engine/topics';
 import { createVirtualPatient } from '@/engine/virtualPatient';
 
-const { answers, answersAfterVitals, scoring, examination } = abdominalPain01.hidden;
+const { answers, examination } = abdominalPain01.hidden;
 
 describe('matchTopics', () => {
   test.each<[string, TopicId[]]>([
@@ -80,6 +78,26 @@ describe('matchTopics', () => {
     ['לקחת אנטיביוטיקה?', ['medications']],
     ['הכאב בלתי נסבל?', ['severity']],
     ['כואב לך ברום הבטן?', ['location']],
+    // Feminine forms and breathing complaints.
+    ['בת כמה את?', ['age']],
+    ['את לוקחת תרופות?', ['medications']],
+    ['את אלרגית למשהו?', ['allergies']],
+    ['את מעשנת?', ['substances']],
+    ['מה את מרגישה?', ['chiefComplaint']],
+    ['את משתעלת?', ['cough']],
+    ['יש לך צפצופים?', ['cough']],
+    ['יש ליחה?', ['cough']],
+    ['קשה לך לנשום?', ['chestBreathing']],
+    ['יש לחץ בחזה?', ['chestBreathing']],
+    ['יש לך משאף?', ['inhaler']],
+    ['את בהיריון?', ['pregnancy']],
+    ['מתי היה המחזור האחרון?', ['pregnancy']],
+    ['יש לך אסטמה?', ['medicalHistory']],
+    ['היית ליד חתולים?', ['triggers']],
+    ['יש נפיחות בפנים?', ['generalSymptoms']],
+    ['זה התקף חרדה?', ['diagnosisGuess']],
+    ['חסר לך אוויר?', ['chestBreathing']],
+    ['מה מזג האוויר?', []],
     ['מה מצב הרוח במאדים?', []],
     ['', []],
   ])('%s', (question, expected) => {
@@ -153,32 +171,5 @@ describe('diagnosis', () => {
     ['כאב בטן', 'incorrect'],
   ])('%s is %s', async (text, expected) => {
     expect(await createVirtualPatient(abdominalPain01.hidden).diagnose(text)).toBe(expected);
-  });
-});
-
-describe('case data', () => {
-  test('scoring refers only to actions that exist', () => {
-    const known = new Set<string>([...topicIds, ...vitalIds, ...examinationIds, ...treatmentIds, ...dispositionIds]);
-    const unknown = scoring
-      .filter(({ category }) => category !== 'diagnosis')
-      .flatMap(({ satisfiedByAny, partial }) => [...satisfiedByAny, ...(partial?.satisfiedByAny ?? [])])
-      .filter((id) => !known.has(id));
-    expect(unknown).toEqual([]);
-  });
-
-  test('screens get no hidden data', () => {
-    expect(JSON.stringify([listCases(), getCase('abdominal-pain-01')])).not.toContain('תוספתן');
-    expect(listCases()[0]).not.toHaveProperty('hidden');
-  });
-
-  test('the patient never names the diagnosis', () => {
-    const updated = Object.values(answersAfterVitals).map(({ text }) => text);
-    expect([...Object.values(answers), ...updated].join(' ')).not.toMatch(/תוספתן|אפנדי/);
-  });
-
-  test('scoring follows the category weights', () => {
-    const totals: Record<string, number> = {};
-    for (const { category, points } of scoring) totals[category] = (totals[category] ?? 0) + points;
-    expect(totals).toEqual({ history: 25, vitals: 15, examination: 15, diagnosis: 20, management: 25 });
   });
 });

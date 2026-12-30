@@ -1,4 +1,4 @@
-import type { VitalSigns } from '@/types/medicalCase';
+import type { PublicCase, VitalSigns } from '@/types/medicalCase';
 
 /**
  * Every measurement and examination a player can perform. The same list is
@@ -34,13 +34,20 @@ export const examinationCategories = {
 export type ExaminationCategory = keyof typeof examinationCategories;
 export const examinationCategoryIds = Object.keys(examinationCategories) as ExaminationCategory[];
 
+interface ExaminationDefinition {
+  category: ExaminationCategory;
+  label: string;
+  /** Offered only to patients of this sex; omitted means everyone. */
+  sex?: PublicCase['sex'];
+}
+
 export const examinations = {
   'exam.general': { category: 'general', label: 'התרשמות כללית' },
   'exam.consciousness': { category: 'general', label: 'הכרה והתמצאות' },
   'exam.skin': { category: 'inspection', label: 'עור וצבע' },
   'exam.throat': { category: 'inspection', label: 'פה ולוע' },
   'exam.abdomenInspection': { category: 'inspection', label: 'הסתכלות על הבטן' },
-  'exam.testicular': { category: 'inspection', label: 'בדיקת אשכים' },
+  'exam.testicular': { category: 'inspection', label: 'בדיקת אשכים', sex: 'male' },
   'exam.abdomenPalpation': { category: 'palpation', label: 'מישוש הבטן' },
   'exam.flankPercussion': { category: 'palpation', label: 'הקשה על המותניים' },
   'exam.peripheralPulses': { category: 'palpation', label: 'דפקים היקפיים ומילוי קפילרי' },
@@ -55,7 +62,14 @@ export const examinations = {
   'exam.spine': { category: 'orthopedic', label: 'עמוד שדרה' },
   'exam.limbInjury': { category: 'orthopedic', label: 'גפיים: נפיחות, עיוות ורגישות' },
   'exam.jointRange': { category: 'orthopedic', label: 'טווחי תנועה במפרקים' },
-} as const satisfies Record<string, { category: ExaminationCategory; label: string }>;
+} as const satisfies Record<string, ExaminationDefinition>;
 
 export type ExaminationId = keyof typeof examinations;
 export const examinationIds = Object.keys(examinations) as ExaminationId[];
+
+export function examinationsFor(sex: PublicCase['sex']): ExaminationId[] {
+  return examinationIds.filter((id) => {
+    const examination: ExaminationDefinition = examinations[id];
+    return !examination.sex || examination.sex === sex;
+  });
+}

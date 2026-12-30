@@ -7,20 +7,22 @@ import { PressableScale } from '@/components/motion/PressableScale';
 import {
   examinationCategories,
   examinationCategoryIds,
-  examinationIds,
+  examinationsFor,
   examinations,
   type ExaminationId,
 } from '@/engine/clinicalActions';
 import { he } from '@/i18n/he';
 import type { Session } from '@/state/SimulationProvider';
+import type { PublicCase } from '@/types/medicalCase';
 import { colors, minTouchSize, radius, spacing, typography } from '@/theme';
 
 interface Props {
+  sex: PublicCase['sex'];
   results: Session['examinations'];
   onExamine(examination: ExaminationId): void;
 }
 
-export function ExaminationPanel({ results, onExamine }: Props) {
+export function ExaminationPanel({ sex, results, onExamine }: Props) {
   const { active, start, stop } = useEquipmentRun<ExaminationId>();
   const examine = (id: ExaminationId) => {
     onExamine(id);
@@ -34,7 +36,7 @@ export function ExaminationPanel({ results, onExamine }: Props) {
         {examinationCategoryIds.map((category) => (
           <View key={category} style={styles.category}>
             <Text accessibilityRole="header" style={typography.heading}>{examinationCategories[category]}</Text>
-            {examinationIds
+            {examinationsFor(sex)
               .filter((id) => examinations[id].category === category)
               .map((id) => {
                 const { label } = examinations[id];

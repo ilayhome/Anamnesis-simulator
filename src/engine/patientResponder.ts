@@ -21,7 +21,7 @@ const MAX_TOPICS_PER_REPLY = 2;
 const UNCLEAR_REPLIES = [
   'לא כל כך הבנתי, אפשר לשאול אחרת?',
   'סליחה, למה הכוונה?',
-  'אני לא בטוח שהבנתי את השאלה.',
+  'לא הבנתי את השאלה.',
 ];
 
 export function createLocalResponder(answerFor: (topic: TopicId) => string): PatientResponder {

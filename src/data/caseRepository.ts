@@ -2,12 +2,13 @@ import { createVirtualPatient, type VirtualPatient } from '@/engine/virtualPatie
 import type { MedicalCase, PublicCase } from '@/types/medicalCase';
 
 import { abdominalPain01 } from './cases/abdominalPain01';
+import { breathlessness01 } from './cases/breathlessness01';
 
 /**
  * Single access point to case data. Screens receive only `PublicCase` and a
  * `VirtualPatient`, never the hidden profile. A server will replace this module later.
  */
-const cases: readonly MedicalCase[] = [abdominalPain01];
+const cases: readonly MedicalCase[] = [abdominalPain01, breathlessness01];
 
 export function listCases(): PublicCase[] {
   return cases.map((medicalCase) => medicalCase.public);
