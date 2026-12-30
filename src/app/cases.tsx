@@ -1,16 +1,20 @@
-import { router } from 'expo-router';
-import { FlatList, StyleSheet, Text } from 'react-native';
+import { router, useIsFocused } from 'expo-router';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 
 import { Header } from '@/components/Header';
 import { FadeInItem } from '@/components/motion/FadeInItem';
 import { PressableScale } from '@/components/motion/PressableScale';
+import { PatientAvatar } from '@/components/patient/PatientAvatar';
 import { ReviewBadge } from '@/components/ReviewBadge';
 import { Screen } from '@/components/Screen';
 import { listCases } from '@/data/caseRepository';
 import { he } from '@/i18n/he';
+import { appearanceOf } from '@/presentation/patientAppearance';
 import { colors, radius, spacing, typography } from '@/theme';
 
 export default function CaseSelection() {
+  const isFocused = useIsFocused();
+
   return (
     <Screen>
       <Header title={he.cases.title} />
@@ -26,10 +30,15 @@ export default function CaseSelection() {
               onPress={() => router.push({ pathname: '/simulation/[caseId]', params: { caseId: item.id } })}
               style={styles.card}
             >
-              <Text style={typography.heading}>{item.patientName}</Text>
-              <Text style={typography.caption}>
-                {he.cases.age(item.age)} · {he.difficulty[item.difficulty]}
-              </Text>
+              <View style={styles.identity}>
+                <PatientAvatar appearance={appearanceOf(item.id)} size={72} paused={!isFocused} />
+                <View style={styles.details}>
+                  <Text style={typography.heading}>{item.patientName}</Text>
+                  <Text style={typography.caption}>
+                    {he.cases.age(item.age)} · {he.difficulty[item.difficulty]}
+                  </Text>
+                </View>
+              </View>
               <Text style={typography.body}>״{item.openingComplaint}״</Text>
               <ReviewBadge status={item.reviewStatus} />
             </PressableScale>
@@ -42,6 +51,8 @@ export default function CaseSelection() {
 
 const styles = StyleSheet.create({
   list: { gap: spacing.md, paddingVertical: spacing.md },
+  identity: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  details: { flex: 1 },
   card: {
     gap: spacing.sm,
     padding: spacing.md,

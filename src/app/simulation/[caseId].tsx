@@ -96,14 +96,14 @@ export default function Simulation() {
         <Animated.View key={section} entering={FadeIn.duration(duration.normal)} style={styles.fill}>
           {section === 'conversation' && (
             <ConversationPanel
-              openingComplaint={patient.openingComplaint}
+              patient={patient}
               messages={simulation.messages}
               onAsk={simulation.ask}
             />
           )}
           {section === 'vitals' && <VitalsPanel results={simulation.vitals} onMeasure={simulation.measure} />}
           {section === 'examination' && (
-            <ExaminationPanel results={simulation.examinations} onExamine={simulation.examine} />
+            <ExaminationPanel sex={patient.sex} results={simulation.examinations} onExamine={simulation.examine} />
           )}
           {section === 'diagnosis' && (
             <DiagnosisPanel

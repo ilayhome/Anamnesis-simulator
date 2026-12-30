@@ -8,7 +8,7 @@ Each phase ends with a stop for the owner's approval.
 - [ ] **Visual upgrade** (presentation only; no gameplay or case data changes)
   - [x] Step 1: motion components, transitions, buttons, score reveal
   - [x] Step 2: vital signs monitor and equipment animations
-  - [ ] Step 3: animated patient and expressions
+  - [x] Step 3: animated patient and expressions
   - [ ] Step 4: body map
   - [ ] Step 5: XP and levels, stored on the device
 - [ ] **4. Progress:** statistics, settings, more cases, saved progress
@@ -18,7 +18,8 @@ Each phase ends with a stop for the owner's approval.
 
 ## Open items
 
-- Medical review of `abdominal-pain-01`, including its scoring, penalties and
+- Medical review of `abdominal-pain-01` and `breathlessness-01`, including scoring, penalties,
+  accepted names (`medicalTerms.ts`) and
   scope of practice (`restrictedTo` in `managementActions.ts`).
 - Replace the template app icon.
 - Confirm the keyboard fix on a real Android phone (RTL and fonts were confirmed in phase 1).

@@ -9,7 +9,7 @@ fictional patient, and in later phases will also examine, diagnose and treat the
 ## Status
 
 Phases 1–3: Hebrew patient conversation, vital signs, physical examination, diagnosis, treatment
-and referral, then a score with a full debriefing. There is one draft case.
+and referral, then a score with a full debriefing. There are two draft cases.
 See [docs/ROADMAP.md](docs/ROADMAP.md). To try it on a phone, see
 [docs/PREVIEW.md](docs/PREVIEW.md).
 
@@ -33,6 +33,7 @@ React Native, Expo SDK 58, TypeScript, Expo Router. No backend, accounts, paid s
 | `src/app/` | Screens (each file is a route) |
 | `src/components/`, `src/theme/` | Reusable UI and design values |
 | `src/data/medicalTerms.ts` | Accepted names of every condition, shared by all cases |
+| `src/components/patient/`, `src/presentation/` | Animated patient, expressions and the look of each case |
 | `src/components/monitor/`, `equipment/` | Vital signs monitor and device animations (SVG) |
 | `src/components/motion/` | Reusable animations (Reanimated); timing is in `src/theme/motion.ts` |
 | `src/i18n/he.ts` | Interface text |
