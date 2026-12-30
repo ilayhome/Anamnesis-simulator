@@ -36,10 +36,11 @@ export interface ActionAssessment {
   rationale: string;
 }
 
-export interface DifferentialDiagnosis {
-  label: string;
-  /** Phrases a player may use for it. */
-  phrases: string[];
+export interface MedicalTerm {
+  /** Proper names, shown in the debriefing; the first is the main one. */
+  names: readonly [string, ...string[]];
+  /** Slang and other wordings that are accepted but not shown. */
+  variants: readonly string[];
 }
 
 export type ScoreCategory = 'history' | 'vitals' | 'examination' | 'diagnosis' | 'management';
@@ -84,11 +85,11 @@ export interface HiddenProfile {
   /** One finding per examination, normal findings included; none may be missing. */
   examination: Record<ExaminationId, string>;
   expectedDiagnosis: string;
-  /** Phrases that count as finding the diagnosis and end the case. */
-  acceptedDiagnoses: string[];
+  /** Any of its names or variants counts as the correct diagnosis. */
+  diagnosisTerm: MedicalTerm;
   /** Correct but too general: the player is asked to be more specific. */
   partialDiagnoses: string[];
-  differentialDiagnoses: DifferentialDiagnosis[];
+  differentialDiagnoses: MedicalTerm[];
   redFlags: string[];
   treatments: Record<TreatmentId, ActionAssessment>;
   dispositions: Record<DispositionId, ActionAssessment>;

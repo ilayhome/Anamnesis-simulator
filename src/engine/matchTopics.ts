@@ -1,3 +1,5 @@
+import type { MedicalTerm } from '@/types/medicalCase';
+
 import { keywordsOf, topicIds, type TopicId } from './topics';
 
 const FINAL_LETTERS: Record<string, string> = { ך: 'כ', ם: 'מ', ן: 'נ', ף: 'פ', ץ: 'צ' };
@@ -82,6 +84,11 @@ export function containsPhrase(text: string, phrases: readonly string[]): boolea
       phraseWords.every((keyword, i) => start + i < words.length && wordResembles(words[start + i], keyword)),
     );
   });
+}
+
+/** True if the text mentions the condition under any of its names. */
+export function mentionsTerm(text: string, { names, variants }: MedicalTerm): boolean {
+  return containsPhrase(text, [...names, ...variants]);
 }
 
 /** Returns the topics a question asks about, in the order they appear. */

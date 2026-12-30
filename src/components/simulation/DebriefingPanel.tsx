@@ -58,6 +58,7 @@ export function DebriefingPanel({ debriefing: d, onPlayAgain, onBackToCases }: P
 
       <Card title={t.expectedDiagnosis}>
         <Text style={typography.body}>{d.diagnosis}</Text>
+        <Text style={typography.caption}>{t.alsoCalled(d.diagnosisNames)}</Text>
       </Card>
 
       <List
@@ -84,6 +85,7 @@ export function DebriefingPanel({ debriefing: d, onPlayAgain, onBackToCases }: P
         items={[...d.missed.map(withCategory), ...d.partlyMet.map((item) => t.partly(withCategory(item)))]}
       />
       <List title={t.correct} icon="checkmark-circle" color={colors.accent} items={d.met.map(withCategory)} />
+      <List title={t.differentials} icon="git-branch" color={colors.accent} items={d.differentials.map((names) => names.join(' · '))} />
       <List title={t.managementExplained} icon="medkit" color={colors.accent} items={d.explainedActions.map(explain)} />
       <List title={t.redFlags} icon="flag" color={colors.warning} items={d.redFlags} />
       <List title={t.learningPoints} icon="bulb" color={colors.accent} items={d.learningPoints} />
@@ -106,7 +108,7 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
 
 interface ListProps {
   title: string;
-  icon: 'alert-circle' | 'close-circle' | 'remove-circle' | 'checkmark-circle' | 'medkit' | 'flag' | 'bulb';
+  icon: 'alert-circle' | 'close-circle' | 'remove-circle' | 'checkmark-circle' | 'medkit' | 'flag' | 'bulb' | 'git-branch';
   color: string;
   items: string[];
 }

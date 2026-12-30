@@ -8,7 +8,7 @@ import {
   type TrainingLevel,
   type TreatmentId,
 } from './managementActions';
-import { containsPhrase } from './matchTopics';
+import { mentionsTerm } from './matchTopics';
 
 /** Points removed from a category; a category never drops below zero. */
 export const PENALTIES = { wrongDiagnosis: 2, unnecessary: 2, outOfScope: 5, unsafe: 10 } as const;
@@ -41,6 +41,10 @@ export interface Debriefing {
   score: number;
   categories: { category: ScoreCategory; points: number; max: number }[];
   diagnosis: string;
+  /** Every proper name of the diagnosis. */
+  diagnosisNames: readonly string[];
+  /** Proper names of each accepted differential diagnosis. */
+  differentials: (readonly string[])[];
   wrongDiagnoses: number;
   met: CriterionResult[];
   partlyMet: CriterionResult[];
@@ -55,11 +59,11 @@ export interface Debriefing {
 
 export function evaluate(profile: HiddenProfile, record: PlayerRecord, plan: ManagementPlan): Debriefing {
   const done = new Set<string>([...record.performed, ...plan.treatments, plan.disposition]);
-  const differentials = profile.differentialDiagnoses.filter(({ phrases }) =>
-    plan.alternativeDiagnoses.some((text) => containsPhrase(text, phrases)),
+  const matchedDifferentials = profile.differentialDiagnoses.filter((term) =>
+    plan.alternativeDiagnoses.some((text) => mentionsTerm(text, term)),
   ).length;
-  if (differentials >= 1) done.add('differential.one');
-  if (differentials >= 2) done.add('differential.two');
+  if (matchedDifferentials >= 1) done.add('differential.one');
+  if (matchedDifferentials >= 2) done.add('differential.two');
 
   const earned: Record<ScoreCategory, number> = { history: 0, vitals: 0, examination: 0, diagnosis: 0, management: 0 };
   const max: Record<ScoreCategory, number> = { ...earned };
@@ -122,6 +126,8 @@ export function evaluate(profile: HiddenProfile, record: PlayerRecord, plan: Man
     score,
     categories,
     diagnosis: profile.expectedDiagnosis,
+    diagnosisNames: profile.diagnosisTerm.names,
+    differentials: profile.differentialDiagnoses.map(({ names }) => names),
     wrongDiagnoses: record.wrongDiagnoses,
     met,
     partlyMet,

@@ -1,0 +1,56 @@
+import type { MedicalTerm } from '@/types/medicalCase';
+
+/**
+ * Names of the conditions used in the cases, shared by all of them.
+ * Matching ignores final letters, attached prefixes and one-letter typos in
+ * words of five letters or more, so only real variants belong here.
+ */
+export const medicalTerms = {
+  appendicitis: {
+    names: ['דלקת התוספתן', 'אפנדציטיס', 'אפנדציט', 'Appendicitis'],
+    variants: [
+      'אפנדיציטיס',
+      'אפנדיציט',
+      'אפנדיסיט',
+      'אפנדיקס',
+      'אפנדיקיטיס',
+      'דלקת בתוספתן',
+      'דלקת תוספתן',
+      'דלקת של התוספתן',
+      'דלקת חריפה בתוספתן',
+      'דלקת חריפה של התוספתן',
+      'דלקת חדה בתוספתן',
+      'דלקת חדה של התוספתן',
+      'תוספתן דלוק',
+      'תוספתן מודלק',
+      'דלקת במעי העיוור',
+      'דלקת המעי העיוור',
+      'דלקת של המעי העיוור',
+      'appendix',
+    ],
+  },
+  gastroenteritis: {
+    names: ['גסטרואנטריטיס', 'דלקת קיבה ומעיים', 'Gastroenteritis'],
+    variants: ['גסטרו', 'דלקת קיבה', 'דלקת בקיבה', 'דלקת מעיים', 'דלקת במעיים', 'הרעלת מזון', 'קלקול קיבה', 'וירוס בטן', 'gastro'],
+  },
+  urinaryStone: {
+    names: ['אבן בדרכי השתן', 'אבן בכליה', 'אורוליתיאזיס', 'Urolithiasis'],
+    variants: ['אבנים בדרכי השתן', 'אבנים בכליה', 'אבנים בכליות', 'אבן בכליות', 'אבני כליה', 'אבן בשופכן', 'אבנים בשופכן', 'עווית כליה', 'קוליק כליתי', 'נפרוליתיאזיס', 'renal colic', 'nephrolithiasis', 'kidney stone', 'kidney stones'],
+  },
+  urinaryTractInfection: {
+    names: ['דלקת בדרכי השתן', 'זיהום בדרכי השתן', 'UTI'],
+    variants: ['דלקת בשתן', 'דלקת שתן', 'זיהום בשתן', 'דלקת שלפוחית השתן', 'דלקת בשלפוחית השתן', 'ציסטיטיס', 'פיאלונפריטיס', 'דלקת בכליות', 'דלקת בכליה', 'cystitis', 'pyelonephritis', 'urinary tract infection'],
+  },
+  mesentericAdenitis: {
+    names: ['לימפאדניטיס מזנטרית', 'דלקת בלוטות הלימפה בבטן', 'Mesenteric adenitis'],
+    variants: ['לימפאדניטיס', 'לימפדניטיס', 'אדניטיס מזנטרית', 'mesenteric lymphadenitis'],
+  },
+  testicularTorsion: {
+    names: ['תסביב אשך', 'טורסיה של האשך', 'Testicular torsion'],
+    variants: ['תסביב', 'טורסיה', 'טורסיית אשך', 'פיתול אשך', 'torsion'],
+  },
+  inflammatoryBowelDisease: {
+    names: ['מחלת מעי דלקתית', 'מחלת קרוהן', 'קוליטיס כיבית', 'IBD'],
+    variants: ['מחלות מעי דלקתיות', 'קרוהן', 'קוליטיס', 'crohn', 'crohns', 'colitis'],
+  },
+} as const satisfies Record<string, MedicalTerm>;

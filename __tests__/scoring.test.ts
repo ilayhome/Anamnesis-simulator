@@ -75,3 +75,16 @@ test('unnecessary treatment costs a few points', async () => {
   const treatments = [...bestPlan.treatments, 'treat.oxygen' as const];
   expect(await play({ plan: { treatments } })).toMatchObject({ outcome: 'victory', score: 98 });
 });
+
+test('every name and variant of the diagnosis and differentials is accepted', async () => {
+  const { diagnosisTerm, differentialDiagnoses } = abdominalPain01.hidden;
+  for (const name of [...diagnosisTerm.names, ...diagnosisTerm.variants]) {
+    expect([name, (await play({ diagnoses: [name] })).pointsIn('diagnosis')]).toEqual([name, 20]);
+  }
+  for (const { names, variants } of differentialDiagnoses) {
+    for (const name of [...names, ...variants]) {
+      const result = await play({ diagnoses: [name], plan: { alternativeDiagnoses: [name] } });
+      expect([name, result.outcome, result.partlyMet.length]).toEqual([name, 'unsolved', 1]);
+    }
+  }
+});

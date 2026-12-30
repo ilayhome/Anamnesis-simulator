@@ -1,3 +1,4 @@
+import { medicalTerms } from '@/data/medicalTerms';
 import type { MedicalCase } from '@/types/medicalCase';
 
 /**
@@ -97,15 +98,15 @@ export const abdominalPain01: MedicalCase = {
       'exam.jointRange': 'טווחי תנועה מלאים.',
     },
     expectedDiagnosis: 'חשד לדלקת התוספתן',
-    acceptedDiagnoses: ['אפנדציטיס', 'אפנדיציטיס', 'אפנדיקס', 'דלקת התוספתן', 'דלקת בתוספתן', 'דלקת תוספתן', 'דלקת של התוספתן', 'דלקת חריפה של התוספתן', 'דלקת במעי העיוור', 'appendicitis'],
-    partialDiagnoses: ['בטן חריפה', 'בטן כירורגית', 'תוספתן'],
+    diagnosisTerm: medicalTerms.appendicitis,
+    partialDiagnoses: ['בטן חריפה', 'בטן כירורגית', 'תוספתן', 'acute abdomen'],
     differentialDiagnoses: [
-      { label: 'גסטרואנטריטיס', phrases: ['גסטרואנטריטיס', 'גסטרו', 'דלקת קיבה', 'דלקת במעיים', 'הרעלת מזון'] },
-      { label: 'אבן בדרכי השתן', phrases: ['אבן בדרכי השתן', 'אבנים בדרכי השתן', 'אבן בכליה', 'אבנים בכליה', 'אבנים בכליות', 'אבן בשופכן'] },
-      { label: 'דלקת בדרכי השתן', phrases: ['דלקת בדרכי השתן', 'דלקת בשתן', 'זיהום בדרכי השתן'] },
-      { label: 'לימפאדניטיס מזנטרית', phrases: ['לימפאדניטיס', 'לימפדניטיס'] },
-      { label: 'תסביב אשך', phrases: ['תסביב אשך', 'תסביב'] },
-      { label: 'מחלת מעי דלקתית', phrases: ['מחלת מעי דלקתית', 'קרוהן', 'קוליטיס'] },
+      medicalTerms.gastroenteritis,
+      medicalTerms.urinaryStone,
+      medicalTerms.urinaryTractInfection,
+      medicalTerms.mesentericAdenitis,
+      medicalTerms.testicularTorsion,
+      medicalTerms.inflammatoryBowelDisease,
     ],
     redFlags: ['כאב שנדד לרביע ימני תחתון', 'התנגדות מקומית במישוש', 'חום', 'החמרה בתנועה'],
     treatments: {

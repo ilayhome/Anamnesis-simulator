@@ -1,7 +1,7 @@
 import type { HiddenProfile } from '@/types/medicalCase';
 
 import { vitals, type ExaminationId, type VitalId } from './clinicalActions';
-import { containsPhrase, tokenize } from './matchTopics';
+import { containsPhrase, mentionsTerm, tokenize } from './matchTopics';
 import { createLocalResponder, type PatientResponder } from './patientResponder';
 import { evaluate, type Debriefing, type ManagementPlan } from './scoring';
 import type { TopicId } from './topics';
@@ -24,7 +24,7 @@ const NEGATIONS = new Set(['לא', 'אינ', 'שולל', 'שוללת', 'בלי',
 
 function assessDiagnosis(profile: HiddenProfile, diagnosis: string): DiagnosisResult {
   if (tokenize(diagnosis).some((word) => NEGATIONS.has(word))) return 'incorrect';
-  if (containsPhrase(diagnosis, profile.acceptedDiagnoses)) return 'correct';
+  if (mentionsTerm(diagnosis, profile.diagnosisTerm)) return 'correct';
   return containsPhrase(diagnosis, profile.partialDiagnoses) ? 'partial' : 'incorrect';
 }
 
