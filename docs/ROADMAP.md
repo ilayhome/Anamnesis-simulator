@@ -7,7 +7,7 @@ Each phase ends with a stop for the owner's approval.
 - [x] **3. Assessment:** diagnosis, management by training level, scoring, debriefing
 - [ ] **Visual upgrade** (presentation only; no gameplay or case data changes)
   - [x] Step 1: motion components, transitions, buttons, score reveal
-  - [ ] Step 2: vital signs monitor and equipment animations
+  - [x] Step 2: vital signs monitor and equipment animations
   - [ ] Step 3: animated patient and expressions
   - [ ] Step 4: body map
   - [ ] Step 5: XP and levels, stored on the device

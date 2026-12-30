@@ -32,6 +32,8 @@ React Native, Expo SDK 58, TypeScript, Expo Router. No backend, accounts, paid s
 |---|---|
 | `src/app/` | Screens (each file is a route) |
 | `src/components/`, `src/theme/` | Reusable UI and design values |
+| `src/data/medicalTerms.ts` | Accepted names of every condition, shared by all cases |
+| `src/components/monitor/`, `equipment/` | Vital signs monitor and device animations (SVG) |
 | `src/components/motion/` | Reusable animations (Reanimated); timing is in `src/theme/motion.ts` |
 | `src/i18n/he.ts` | Interface text |
 | `src/engine/` | Question matching, patient replies, action lists, scoring; no UI code |

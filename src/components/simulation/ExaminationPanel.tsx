@@ -1,6 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { EquipmentOverlay } from '@/components/equipment/EquipmentOverlay';
+import { useEquipmentRun } from '@/components/equipment/useEquipmentRun';
 import { PressableScale } from '@/components/motion/PressableScale';
 import {
   examinationCategories,
@@ -19,47 +21,58 @@ interface Props {
 }
 
 export function ExaminationPanel({ results, onExamine }: Props) {
+  const { active, start, stop } = useEquipmentRun<ExaminationId>();
+  const examine = (id: ExaminationId) => {
+    onExamine(id);
+    if (examinations[id].category === 'auscultation') start(id);
+  };
+
   return (
-    <ScrollView contentContainerStyle={styles.content}>
-      <Text style={typography.caption}>{he.simulation.examinationHint}</Text>
-      {examinationCategoryIds.map((category) => (
-        <View key={category} style={styles.category}>
-          <Text accessibilityRole="header" style={typography.heading}>{examinationCategories[category]}</Text>
-          {examinationIds
-            .filter((id) => examinations[id].category === category)
-            .map((id) => {
-              const { label } = examinations[id];
-              const finding = results[id];
-              const examined = finding !== undefined;
-              return (
-                <PressableScale
-                  key={id}
-                  accessibilityRole="button"
-                  accessibilityLabel={examined ? `${label}: ${finding}` : label}
-                  accessibilityState={{ disabled: examined }}
-                  disabled={examined}
-                  onPress={() => onExamine(id)}
-                  style={[styles.row, examined && styles.examined]}
-                >
-                  <View style={styles.texts}>
-                    <Text style={[typography.body, examined && styles.examinedLabel]}>{label}</Text>
-                    {examined && <Text style={typography.body}>{finding}</Text>}
-                  </View>
-                  <Ionicons
-                    name={examined ? 'checkmark-circle' : 'add-circle-outline'}
-                    size={24}
-                    color={colors.accent}
-                  />
-                </PressableScale>
-              );
-            })}
-        </View>
-      ))}
-    </ScrollView>
+    <View style={styles.panel}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <Text style={typography.caption}>{he.simulation.examinationHint}</Text>
+        {examinationCategoryIds.map((category) => (
+          <View key={category} style={styles.category}>
+            <Text accessibilityRole="header" style={typography.heading}>{examinationCategories[category]}</Text>
+            {examinationIds
+              .filter((id) => examinations[id].category === category)
+              .map((id) => {
+                const { label } = examinations[id];
+                // A finding stays hidden until the stethoscope has finished.
+                const finding = id === active ? undefined : results[id];
+                const examined = finding !== undefined;
+                return (
+                  <PressableScale
+                    key={id}
+                    accessibilityRole="button"
+                    accessibilityLabel={examined ? `${label}: ${finding}` : label}
+                    accessibilityState={{ disabled: examined }}
+                    disabled={examined}
+                    onPress={() => examine(id)}
+                    style={[styles.row, examined && styles.examined]}
+                  >
+                    <View style={styles.texts}>
+                      <Text style={[typography.body, examined && styles.examinedLabel]}>{label}</Text>
+                      {examined && <Text style={typography.body}>{finding}</Text>}
+                    </View>
+                    <Ionicons
+                      name={examined ? 'checkmark-circle' : 'add-circle-outline'}
+                      size={24}
+                      color={colors.accent}
+                    />
+                  </PressableScale>
+                );
+              })}
+          </View>
+        ))}
+      </ScrollView>
+      {active && <EquipmentOverlay key={active} device="stethoscope" label={examinations[active].label} onSkip={stop} />}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  panel: { flex: 1 },
   content: { gap: spacing.lg, paddingVertical: spacing.md },
   category: { gap: spacing.sm },
   row: {

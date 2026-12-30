@@ -2,6 +2,9 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { EquipmentOverlay } from '@/components/equipment/EquipmentOverlay';
+import { useEquipmentRun } from '@/components/equipment/useEquipmentRun';
+import { VitalsMonitor } from '@/components/monitor/VitalsMonitor';
 import { PressableScale } from '@/components/motion/PressableScale';
 import { vitalIds, vitals, type VitalId } from '@/engine/clinicalActions';
 import { he } from '@/i18n/he';
@@ -23,40 +26,55 @@ interface Props {
 }
 
 export function VitalsPanel({ results, onMeasure }: Props) {
+  const { active, start, stop } = useEquipmentRun<VitalId>();
+  // A result stays hidden until its device has finished.
+  const shown = active ? { ...results, [active]: undefined } : results;
+  const measure = (id: VitalId) => {
+    onMeasure(id);
+    start(id);
+  };
+
   return (
-    <ScrollView contentContainerStyle={styles.content}>
-      <Text style={typography.caption}>{he.simulation.vitalsHint}</Text>
-      <View style={styles.grid}>
-        {vitalIds.map((id) => {
-          const { label, unit } = vitals[id];
-          const value = results[id];
-          const measured = value !== undefined;
-          return (
-            <PressableScale
-              key={id}
-              accessibilityRole="button"
-              accessibilityLabel={measured ? `${label}: ${value} ${unit}` : `${label}, ${he.simulation.measure}`}
-              accessibilityState={{ disabled: measured }}
-              disabled={measured}
-              onPress={() => onMeasure(id)}
-              style={[styles.card, measured && styles.measured]}
-            >
-              <View style={styles.title}>
-                <Ionicons name={icons[id]} size={20} color={colors.accent} />
-                <Text style={typography.body}>{label}</Text>
-              </View>
-              {/* Numbers such as 120/80 must stay left-to-right inside the RTL layout. */}
-              {measured ? <Text style={styles.value}>{value}</Text> : <Text style={styles.action}>{he.simulation.measure}</Text>}
-              <Text style={typography.caption}>{unit}</Text>
-            </PressableScale>
-          );
-        })}
-      </View>
-    </ScrollView>
+    <View style={styles.panel}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <VitalsMonitor results={shown} />
+        <Text style={typography.caption}>{he.simulation.vitalsHint}</Text>
+        <View style={styles.grid}>
+          {vitalIds.map((id) => {
+            const { label, unit } = vitals[id];
+            const value = shown[id];
+            const measured = value !== undefined;
+            return (
+              <PressableScale
+                key={id}
+                accessibilityRole="button"
+                accessibilityLabel={measured ? `${label}: ${value} ${unit}` : `${label}, ${he.simulation.measure}`}
+                accessibilityState={{ disabled: measured }}
+                disabled={measured}
+                onPress={() => measure(id)}
+                style={[styles.card, measured && styles.measured]}
+              >
+                <View style={styles.title}>
+                  <Ionicons name={icons[id]} size={20} color={colors.accent} />
+                  <Text style={typography.body}>{label}</Text>
+                </View>
+                {/* Numbers such as 120/80 must stay left-to-right inside the RTL layout. */}
+                {measured ? <Text style={styles.value}>{value}</Text> : <Text style={styles.action}>{he.simulation.measure}</Text>}
+                <Text style={typography.caption}>{unit}</Text>
+              </PressableScale>
+            );
+          })}
+        </View>
+      </ScrollView>
+      {active && (
+        <EquipmentOverlay key={active} device={active} label={he.simulation.measuring(vitals[active].label)} onSkip={stop} />
+      )}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  panel: { flex: 1 },
   content: { gap: spacing.md, paddingVertical: spacing.md },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   card: {

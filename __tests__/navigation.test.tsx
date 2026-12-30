@@ -34,6 +34,8 @@ test('measurements and findings appear only after the action, and survive switch
   await fireEvent.press(screen.getByRole('tab', { name: he.simulation.vitals }));
   expect(screen.queryByText('122/76')).toBeNull();
   await fireEvent.press(screen.getByLabelText(/^לחץ דם/));
+  expect(screen.queryByText('122/76')).toBeNull();
+  await fireEvent.press(screen.getByText(he.simulation.skipAnimation));
   expect(await screen.findByText('122/76')).toBeTruthy();
   expect(screen.queryByText('37.9')).toBeNull();
 

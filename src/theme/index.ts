@@ -9,6 +9,13 @@ export const colors = {
   onAccent: '#06231F',
   text: '#F1F5FB',
   textMuted: '#B4C2DC',
+  /** Traces on the vital signs monitor. */
+  monitorScreen: '#060D1D',
+  heartTrace: '#2DD4BF',
+  oxygenTrace: '#7DD3FC',
+  breathingTrace: '#C4B5FD',
+  blood: '#F87171',
+  skin: '#E8B48E',
   warning: '#FBBF24',
   warningSurface: '#3A2E10',
 } as const;
