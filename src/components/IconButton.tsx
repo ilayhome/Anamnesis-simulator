@@ -1,7 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
+import { PressableScale } from '@/components/motion/PressableScale';
 import { colors, minTouchSize, radius } from '@/theme';
 
 interface Props {
@@ -15,16 +16,16 @@ interface Props {
 export function IconButton({ icon, label, onPress, variant = 'plain', disabled }: Props) {
   const accent = variant === 'accent';
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, accent && styles.accent, (pressed || disabled) && styles.dimmed]}
+      style={[styles.button, accent && styles.accent, disabled && styles.dimmed]}
     >
       <Ionicons name={icon} size={24} color={accent ? colors.onAccent : colors.text} />
-    </Pressable>
+    </PressableScale>
   );
 }
 

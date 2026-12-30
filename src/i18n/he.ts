@@ -75,6 +75,7 @@ export const he = {
       unsolved: 'המקרה הסתיים',
     },
     points: (points: number, max: number) => `${points} מתוך ${max}`,
+    outOf: (max: number) => `מתוך ${max}`,
     breakdown: 'חלוקת הניקוד',
     categories: {
       history: 'תשאול',

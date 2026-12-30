@@ -1,7 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { PressableScale } from '@/components/motion/PressableScale';
 import { vitalIds, vitals, type VitalId } from '@/engine/clinicalActions';
 import { he } from '@/i18n/he';
 import type { Session } from '@/state/SimulationProvider';
@@ -31,14 +32,14 @@ export function VitalsPanel({ results, onMeasure }: Props) {
           const value = results[id];
           const measured = value !== undefined;
           return (
-            <Pressable
+            <PressableScale
               key={id}
               accessibilityRole="button"
               accessibilityLabel={measured ? `${label}: ${value} ${unit}` : `${label}, ${he.simulation.measure}`}
               accessibilityState={{ disabled: measured }}
               disabled={measured}
               onPress={() => onMeasure(id)}
-              style={({ pressed }) => [styles.card, measured && styles.measured, pressed && styles.pressed]}
+              style={[styles.card, measured && styles.measured]}
             >
               <View style={styles.title}>
                 <Ionicons name={icons[id]} size={20} color={colors.accent} />
@@ -47,7 +48,7 @@ export function VitalsPanel({ results, onMeasure }: Props) {
               {/* Numbers such as 120/80 must stay left-to-right inside the RTL layout. */}
               {measured ? <Text style={styles.value}>{value}</Text> : <Text style={styles.action}>{he.simulation.measure}</Text>}
               <Text style={typography.caption}>{unit}</Text>
-            </Pressable>
+            </PressableScale>
           );
         })}
       </View>
@@ -69,7 +70,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   measured: { borderColor: colors.accent },
-  pressed: { backgroundColor: colors.surfaceRaised },
   title: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   value: { ...typography.title, lineHeight: 36, writingDirection: 'ltr' },
   action: { ...typography.heading, lineHeight: 36, color: colors.accent },

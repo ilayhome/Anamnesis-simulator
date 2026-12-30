@@ -14,7 +14,14 @@ export default function RootLayout() {
   return (
     <SimulationProvider>
       <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.background },
+          // The direction is absolute: in a right-to-left app, new screens come from the left.
+          animation: 'slide_from_left',
+        }}
+      />
     </SimulationProvider>
   );
 }

@@ -1,10 +1,12 @@
 import { Fragment, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import Animated, { FadeIn, LayoutAnimationConfig } from 'react-native-reanimated';
 
 import { IconButton } from '@/components/IconButton';
 import { he } from '@/i18n/he';
 import type { Message } from '@/state/SimulationProvider';
 import { colors, minTouchSize, radius, rtlText, spacing, typography } from '@/theme';
+import { duration } from '@/theme/motion';
 
 const t = he.simulation;
 
@@ -37,16 +39,19 @@ export function ConversationPanel({ openingComplaint, messages, onAsk }: Props) 
         onContentSizeChange={scrollToEnd}
         onLayout={scrollToEnd}
       >
-        <Bubble author="patient" text={openingComplaint} />
-        {messages.length === 0 && <Text style={[typography.caption, styles.hint]}>{t.empty}</Text>}
-        {messages.map(({ id, author, text, topics }) => (
-          <Fragment key={id}>
-            <Bubble author={author} text={text} />
-            {topics.includes('diagnosisGuess') && (
-              <Text style={[typography.caption, styles.hint]}>{t.guessInChat}</Text>
-            )}
-          </Fragment>
-        ))}
+        {/* Only new messages animate, not the ones already there when the section opens. */}
+        <LayoutAnimationConfig skipEntering>
+          <Bubble author="patient" text={openingComplaint} />
+          {messages.length === 0 && <Text style={[typography.caption, styles.hint]}>{t.empty}</Text>}
+          {messages.map(({ id, author, text, topics }) => (
+            <Fragment key={id}>
+              <Bubble author={author} text={text} />
+              {topics.includes('diagnosisGuess') && (
+                <Text style={[typography.caption, styles.hint]}>{t.guessInChat}</Text>
+              )}
+            </Fragment>
+          ))}
+        </LayoutAnimationConfig>
       </ScrollView>
 
       <View style={styles.inputRow}>
@@ -71,13 +76,14 @@ export function ConversationPanel({ openingComplaint, messages, onAsk }: Props) 
 function Bubble({ author, text }: Pick<Message, 'author' | 'text'>) {
   const fromPlayer = author === 'player';
   return (
-    <View
+    <Animated.View
+      entering={FadeIn.duration(duration.normal)}
       accessible
       accessibilityLabel={`${fromPlayer ? t.you : t.patient}: ${text}`}
       style={[styles.bubble, fromPlayer ? styles.playerBubble : styles.patientBubble]}
     >
       <Text style={[typography.body, fromPlayer && styles.playerText]}>{text}</Text>
-    </View>
+    </Animated.View>
   );
 }
 

@@ -1,8 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { MenuButton } from '@/components/MenuButton';
+import { PressableScale } from '@/components/motion/PressableScale';
 import {
   dispositionIds,
   dispositions,
@@ -90,12 +91,12 @@ const choiceIcons = {
 
 function Choice({ kind, label, selected, onPress }: ChoiceProps) {
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole={kind}
       accessibilityLabel={label}
       accessibilityState={{ checked: selected }}
       onPress={onPress}
-      style={({ pressed }) => [styles.choice, selected && styles.selected, pressed && styles.pressed]}
+      style={[styles.choice, selected && styles.selected]}
     >
       <Ionicons
         name={choiceIcons[kind][selected ? 'on' : 'off']}
@@ -103,7 +104,7 @@ function Choice({ kind, label, selected, onPress }: ChoiceProps) {
         color={selected ? colors.accent : colors.textMuted}
       />
       <Text style={[typography.body, styles.choiceLabel]}>{label}</Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -122,6 +123,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   selected: { borderColor: colors.accent },
-  pressed: { backgroundColor: colors.surfaceRaised },
   choiceLabel: { flex: 1 },
 });

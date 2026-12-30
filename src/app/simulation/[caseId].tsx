@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Header } from '@/components/Header';
@@ -18,6 +19,7 @@ import { getCase } from '@/data/caseRepository';
 import { he } from '@/i18n/he';
 import { useSimulation } from '@/state/SimulationProvider';
 import { colors, minTouchSize, radius, spacing, typography } from '@/theme';
+import { duration } from '@/theme/motion';
 
 const t = he.simulation;
 
@@ -90,39 +92,42 @@ export default function Simulation() {
           </View>
         )}
 
-        {section === 'conversation' && (
-          <ConversationPanel
-            openingComplaint={patient.openingComplaint}
-            messages={simulation.messages}
-            onAsk={simulation.ask}
-          />
-        )}
-        {section === 'vitals' && <VitalsPanel results={simulation.vitals} onMeasure={simulation.measure} />}
-        {section === 'examination' && (
-          <ExaminationPanel results={simulation.examinations} onExamine={simulation.examine} />
-        )}
-        {section === 'diagnosis' && (
-          <DiagnosisPanel
-            attempts={simulation.diagnosisAttempts}
-            solved={simulation.solved}
-            alternatives={simulation.alternativeDiagnoses}
-            onSubmit={simulation.diagnose}
-            onChangeAlternatives={(alternativeDiagnoses) => simulation.changePlan({ alternativeDiagnoses })}
-            onContinue={() => setSection('treatment')}
-          />
-        )}
-        {section === 'treatment' && (
-          <TreatmentPanel
-            level={simulation.trainingLevel}
-            treatments={simulation.treatments}
-            disposition={simulation.disposition}
-            diagnosed={simulation.diagnosisAttempts.length > 0}
-            solved={simulation.solved}
-            onChangeLevel={simulation.setTrainingLevel}
-            onChange={simulation.changePlan}
-            onFinish={simulation.finish}
-          />
-        )}
+        {/* A new key remounts the section, which plays the fade. */}
+        <Animated.View key={section} entering={FadeIn.duration(duration.normal)} style={styles.fill}>
+          {section === 'conversation' && (
+            <ConversationPanel
+              openingComplaint={patient.openingComplaint}
+              messages={simulation.messages}
+              onAsk={simulation.ask}
+            />
+          )}
+          {section === 'vitals' && <VitalsPanel results={simulation.vitals} onMeasure={simulation.measure} />}
+          {section === 'examination' && (
+            <ExaminationPanel results={simulation.examinations} onExamine={simulation.examine} />
+          )}
+          {section === 'diagnosis' && (
+            <DiagnosisPanel
+              attempts={simulation.diagnosisAttempts}
+              solved={simulation.solved}
+              alternatives={simulation.alternativeDiagnoses}
+              onSubmit={simulation.diagnose}
+              onChangeAlternatives={(alternativeDiagnoses) => simulation.changePlan({ alternativeDiagnoses })}
+              onContinue={() => setSection('treatment')}
+            />
+          )}
+          {section === 'treatment' && (
+            <TreatmentPanel
+              level={simulation.trainingLevel}
+              treatments={simulation.treatments}
+              disposition={simulation.disposition}
+              diagnosed={simulation.diagnosisAttempts.length > 0}
+              solved={simulation.solved}
+              onChangeLevel={simulation.setTrainingLevel}
+              onChange={simulation.changePlan}
+              onFinish={simulation.finish}
+            />
+          )}
+        </Animated.View>
       </KeyboardAvoidingView>
     </Screen>
   );

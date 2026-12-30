@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { MenuButton } from '@/components/MenuButton';
+import { FadeInItem } from '@/components/motion/FadeInItem';
 import { Screen } from '@/components/Screen';
 import { he } from '@/i18n/he';
 import { colors, radius, spacing, typography } from '@/theme';
@@ -20,9 +21,15 @@ export default function MainMenu() {
         </View>
 
         <View style={styles.menu}>
-          <MenuButton primary icon="people" label={he.menu.start} onPress={() => router.push('/cases')} />
-          <MenuButton icon="stats-chart" label={he.menu.statistics} />
-          <MenuButton icon="settings" label={he.menu.settings} />
+          <FadeInItem index={0}>
+            <MenuButton primary icon="people" label={he.menu.start} onPress={() => router.push('/cases')} />
+          </FadeInItem>
+          <FadeInItem index={1}>
+            <MenuButton icon="stats-chart" label={he.menu.statistics} />
+          </FadeInItem>
+          <FadeInItem index={2}>
+            <MenuButton icon="settings" label={he.menu.settings} />
+          </FadeInItem>
         </View>
 
         <View style={styles.disclaimer}>

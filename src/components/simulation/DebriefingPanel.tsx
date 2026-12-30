@@ -1,11 +1,16 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useEffect, useRef, type ReactNode } from 'react';
-import { Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, type ReactNode } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { MenuButton } from '@/components/MenuButton';
+import { CountUp } from '@/components/motion/CountUp';
+import { FadeInItem } from '@/components/motion/FadeInItem';
+import { ProgressBar } from '@/components/motion/ProgressBar';
 import type { Debriefing } from '@/engine/scoring';
 import { he } from '@/i18n/he';
 import { colors, radius, spacing, typography } from '@/theme';
+import { celebrateSpring, duration } from '@/theme/motion';
 
 const t = he.debriefing;
 
@@ -18,10 +23,9 @@ interface Props {
 }
 
 export function DebriefingPanel({ debriefing: d, onPlayAgain, onBackToCases }: Props) {
-  const scale = useRef(new Animated.Value(0.4)).current;
-  useEffect(() => {
-    Animated.spring(scale, { toValue: 1, friction: 4, useNativeDriver: true }).start();
-  }, [scale]);
+  const scale = useSharedValue(0.4);
+  useEffect(() => scale.set(withSpring(1, celebrateSpring)), [scale]);
+  const iconStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
 
   const heroColor = d.outcome === 'victory' ? colors.accent : colors.warning;
   const explain = ({ label, rationale }: { label: string; rationale: string }) => `${label}: ${rationale}`;
@@ -31,24 +35,23 @@ export function DebriefingPanel({ debriefing: d, onPlayAgain, onBackToCases }: P
   return (
     <ScrollView contentContainerStyle={styles.content}>
       <View style={styles.hero}>
-        <Animated.View style={{ transform: [{ scale }] }}>
+        <Animated.View style={iconStyle}>
           <Ionicons name={outcomeIcons[d.outcome]} size={72} color={heroColor} />
         </Animated.View>
         <Text accessibilityRole="header" style={[typography.title, styles.centered]}>{t.outcome[d.outcome]}</Text>
-        <Text style={[styles.score, { color: heroColor }]}>{d.score}</Text>
-        <Text style={[typography.caption, styles.centered]}>{t.points(d.score, 100)}</Text>
+        <CountUp value={d.score} style={[styles.score, { color: heroColor }]} />
+        <Text style={[typography.caption, styles.centered]}>{t.outOf(100)}</Text>
       </View>
 
       <Card title={t.breakdown}>
-        {d.categories.map(({ category, points, max }) => (
+        {d.categories.map(({ category, points, max }, index) => (
           <View key={category} accessible style={styles.category}>
             <View style={styles.categoryRow}>
               <Text style={[typography.body, styles.fill]}>{t.categories[category]}</Text>
               <Text style={typography.body}>{t.points(points, max)}</Text>
             </View>
-            <View style={styles.track}>
-              <View style={[styles.bar, { width: `${(points / max) * 100}%` }]} />
-            </View>
+            {/* The bars fill one after another, once the total has been counted. */}
+            <ProgressBar progress={points / max} delay={duration.reveal + index * 250} />
           </View>
         ))}
       </Card>
@@ -94,10 +97,10 @@ export function DebriefingPanel({ debriefing: d, onPlayAgain, onBackToCases }: P
 
 function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <View style={styles.card}>
+    <FadeInItem style={styles.card}>
       <Text accessibilityRole="header" style={typography.heading}>{title}</Text>
       {children}
-    </View>
+    </FadeInItem>
   );
 }
 
@@ -131,8 +134,6 @@ const styles = StyleSheet.create({
   card: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface },
   category: { gap: spacing.xs },
   categoryRow: { flexDirection: 'row' },
-  track: { flexDirection: 'row', height: 8, borderRadius: radius.pill, backgroundColor: colors.surfaceRaised },
-  bar: { borderRadius: radius.pill, backgroundColor: colors.accent },
   item: { flexDirection: 'row', gap: spacing.sm },
   itemIcon: { marginTop: 2 },
 });

@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { PressableScale } from '@/components/motion/PressableScale';
 import {
   examinationCategories,
   examinationCategoryIds,
@@ -31,14 +32,14 @@ export function ExaminationPanel({ results, onExamine }: Props) {
               const finding = results[id];
               const examined = finding !== undefined;
               return (
-                <Pressable
+                <PressableScale
                   key={id}
                   accessibilityRole="button"
                   accessibilityLabel={examined ? `${label}: ${finding}` : label}
                   accessibilityState={{ disabled: examined }}
                   disabled={examined}
                   onPress={() => onExamine(id)}
-                  style={({ pressed }) => [styles.row, examined && styles.examined, pressed && styles.pressed]}
+                  style={[styles.row, examined && styles.examined]}
                 >
                   <View style={styles.texts}>
                     <Text style={[typography.body, examined && styles.examinedLabel]}>{label}</Text>
@@ -49,7 +50,7 @@ export function ExaminationPanel({ results, onExamine }: Props) {
                     size={24}
                     color={colors.accent}
                   />
-                </Pressable>
+                </PressableScale>
               );
             })}
         </View>
@@ -74,7 +75,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   examined: { borderColor: colors.accent },
-  pressed: { backgroundColor: colors.surfaceRaised },
   texts: { flex: 1 },
   examinedLabel: { color: colors.accent, fontWeight: '700' },
 });
