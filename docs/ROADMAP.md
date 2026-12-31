@@ -11,6 +11,7 @@ Each phase ends with a stop for the owner's approval.
   - [x] Step 3: animated patient and expressions
   - [x] Step 4: body map
   - [x] Step 5: XP and levels, stored on the device
+  - [x] Step 6: patient pane in every section, an animation for every examination
 - [x] **4. Progress:** statistics, settings, eight cases, saved records, changing condition, hints,
   timed mode, sound and vibration, saved unfinished cases, patient record, guide, achievements,
   summary sharing, app icon
@@ -20,7 +21,7 @@ Each phase ends with a stop for the owner's approval.
 
 ## Open items
 
-- Medical review of all eight cases, including scoring, penalties, condition changes and their
+- Medical review of all eight cases (`scripts/medical-review.js` writes the document), including scoring, penalties, condition changes and their
   timing, body sounds,
   accepted names (`medicalTerms.ts`) and
   scope of practice (`restrictedTo` in `managementActions.ts`).
