@@ -1,12 +1,11 @@
-import { router, useIsFocused } from 'expo-router';
-import { useState } from 'react';
+import { router } from 'expo-router';
+import { memo, useState } from 'react';
 import { SectionList, StyleSheet, Text, View } from 'react-native';
 
 import { Header } from '@/components/Header';
 import { ModePicker } from '@/components/ModePicker';
-import { FadeInItem } from '@/components/motion/FadeInItem';
 import { PressableScale } from '@/components/motion/PressableScale';
-import { PatientAvatar } from '@/components/patient/PatientAvatar';
+import { PatientPortrait } from '@/components/patient/PatientAvatar';
 import { ReviewBadge } from '@/components/ReviewBadge';
 import { Screen } from '@/components/Screen';
 import { listCases, listPractice } from '@/data/caseRepository';
@@ -25,8 +24,9 @@ const sections = [
 ] as const;
 
 export default function CaseSelection() {
-  const isFocused = useIsFocused();
   const [subject, setSubject] = useState<Subject>();
+  const { bestScores } = usePlayer().progress;
+  const startedCases = useStartedCases();
   const shown = sections
     .map(({ all, ...section }) => ({ ...section, data: all.filter((item) => !subject || item.subject === subject) }))
     .filter(({ data }) => data.length > 0);
@@ -39,9 +39,10 @@ export default function CaseSelection() {
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
         stickySectionHeadersEnabled={false}
-        // There are dozens of animated patients; only those near the screen are drawn.
+        // Dozens of drawn patients: only those near the screen are kept, and few are added at a time.
         initialNumToRender={10}
-        windowSize={5}
+        maxToRenderPerBatch={2}
+        windowSize={7}
         ListHeaderComponent={
           <View style={styles.header}>
             <ModePicker />
@@ -72,48 +73,54 @@ export default function CaseSelection() {
             <Text style={typography.caption}>{section.hint}</Text>
           </View>
         )}
-        renderItem={({ item, index }) => <CaseCard patient={item} index={index} paused={!isFocused} />}
+        renderItem={({ item }) => (
+          // The same problem in the sick parade shares its best score.
+          <CaseCard patient={item} best={bestScores[recordKeyOf(item.id)]} startedMinutes={startedCases[item.id]} />
+        )}
       />
     </Screen>
   );
 }
 
-function CaseCard({ patient, index, paused }: { patient: PublicCase; index: number; paused: boolean }) {
-  const { id, patientName, openingComplaint, reviewStatus } = patient;
-  const { bestScores } = usePlayer().progress;
-  const startedCases = useStartedCases();
-  // The same problem in the sick parade shares its best score.
-  const best = bestScores[recordKeyOf(id)] as number | undefined;
-  return (
-    <FadeInItem index={index}>
-      <PressableScale
-        accessibilityRole="button"
-        accessibilityLabel={`${t.open(patientName)}, ${openingComplaint} ${he.review[reviewStatus]}`}
-        onPress={() => router.push({ pathname: '/simulation/[caseId]', params: { caseId: id } })}
-        style={styles.card}
-      >
-        <View style={styles.identity}>
-          <PatientAvatar appearance={appearanceOf(id)} size={72} paused={paused} />
-          <View style={styles.details}>
-            <Text style={typography.heading}>{patientName}</Text>
-            <Text style={typography.caption}>
-              {t.age(patient.age)} · {he.difficulty[patient.difficulty]} · {t.subject[patient.subject]}
-            </Text>
-          </View>
-        </View>
-        {id in startedCases && <Text style={styles.started}>{t.inProgress(startedCases[id])}</Text>}
-        {best !== undefined && <Text style={styles.best}>{t.best(best)}</Text>}
-        <Text style={typography.body}>״{openingComplaint}״</Text>
-        <ReviewBadge status={reviewStatus} />
-      </PressableScale>
-    </FadeInItem>
-  );
+interface CaseCardProps {
+  patient: PublicCase;
+  best?: number;
+  /** Minutes that passed in a case that was started. */
+  startedMinutes?: number;
 }
 
+/** Cards come and go while scrolling, so they are light: no entrance and no moving patient. */
+const CaseCard = memo(function CaseCard({ patient, best, startedMinutes }: CaseCardProps) {
+  const { id, patientName, openingComplaint, reviewStatus } = patient;
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={`${t.open(patientName)}, ${openingComplaint} ${he.review[reviewStatus]}`}
+      onPress={() => router.push({ pathname: '/simulation/[caseId]', params: { caseId: id } })}
+      style={styles.card}
+    >
+      <View style={styles.identity}>
+        <PatientPortrait appearance={appearanceOf(id)} size={72} />
+        <View style={styles.details}>
+          <Text style={typography.heading}>{patientName}</Text>
+          <Text style={typography.caption}>
+            {t.age(patient.age)} · {he.difficulty[patient.difficulty]} · {t.subject[patient.subject]}
+          </Text>
+        </View>
+      </View>
+      {startedMinutes !== undefined && <Text style={styles.started}>{t.inProgress(startedMinutes)}</Text>}
+      {best !== undefined && <Text style={styles.best}>{t.best(best)}</Text>}
+      <Text style={typography.body}>״{openingComplaint}״</Text>
+      <ReviewBadge status={reviewStatus} />
+    </PressableScale>
+  );
+});
+
 const styles = StyleSheet.create({
-  list: { gap: spacing.md, paddingVertical: spacing.md },
+  // Margins instead of a gap: a gap makes a virtualized list jump when cards are removed above.
+  list: { paddingVertical: spacing.md },
   header: { gap: spacing.sm },
-  sectionHeader: { marginTop: spacing.md },
+  sectionHeader: { marginTop: 2 * spacing.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: {
     justifyContent: 'center',
@@ -131,6 +138,7 @@ const styles = StyleSheet.create({
   identity: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   details: { flex: 1 },
   card: {
+    marginTop: spacing.md,
     gap: spacing.sm,
     padding: spacing.md,
     borderRadius: radius.md,

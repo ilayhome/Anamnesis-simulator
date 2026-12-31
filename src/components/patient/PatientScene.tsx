@@ -32,6 +32,12 @@ const HEIGHT = 190;
 /** Height of the scene for each unit of its width. */
 export const SCENE_RATIO = HEIGHT / WIDTH;
 /** Places the 200 x 200 head above the shoulders. */
+/**
+ * Android redraws a whole picture for every moving part, so the face and the
+ * arms have pictures no larger than they need. Each is [x, y, width, height].
+ */
+const HEAD_AREA = [178, -6, 124, 124] as const;
+const ARMS_AREA = [126, 0, 236, HEIGHT] as const;
 const HEAD_POSITION = 'translate(182 -2) scale(0.58)';
 /** The dim wall, also shown beside the scene on wide screens. */
 export const WALL = '#1D3A4E';
@@ -79,6 +85,12 @@ export function PatientScene({ appearance, condition, talking, given, heartRate,
 
   const has = (treatment: TreatmentId) => given.includes(treatment);
   const layer = { width: WIDTH * scale, height, viewBox: `0 0 ${WIDTH} ${HEIGHT}` };
+  const area = ([x, y, width, height]: typeof HEAD_AREA | typeof ARMS_AREA) => ({
+    width: width * scale,
+    height: height * scale,
+    viewBox: `${x} ${y} ${width} ${height}`,
+    style: { position: 'absolute', left: x * scale, top: y * scale } as const,
+  });
   const arm = { sway, skin, shirt: appearance.shirt, rash: appearance.rash };
   return (
     <View style={{ width: layer.width, height }}>
@@ -113,7 +125,7 @@ export function PatientScene({ appearance, condition, talking, given, heartRate,
       </Animated.View>
 
       <Animated.View style={[StyleSheet.absoluteFill, headStyle]}>
-        <Svg {...layer}>
+        <Svg {...area(HEAD_AREA)}>
           <G transform={HEAD_POSITION}>
             <Face
               appearance={appearance}
@@ -127,7 +139,7 @@ export function PatientScene({ appearance, condition, talking, given, heartRate,
       </Animated.View>
 
       <View style={StyleSheet.absoluteFill}>
-        <Svg {...layer}>
+        <Svg {...area(ARMS_AREA)}>
           {/* Knees, over the front edge of the bed. */}
           <Rect x={136} y={180} width={208} height={20} rx={6} fill={tone(BED, -0.4)} {...inked} strokeWidth={2} />
           <Shading color={appearance.trousers} />

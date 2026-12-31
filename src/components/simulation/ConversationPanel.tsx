@@ -4,7 +4,7 @@ import Animated, { FadeIn, LayoutAnimationConfig } from 'react-native-reanimated
 
 import { IconButton } from '@/components/IconButton';
 import type { ExaminationId } from '@/engine/clinicalActions';
-import { PatientAvatar } from '@/components/patient/PatientAvatar';
+import { PatientPortrait } from '@/components/patient/PatientAvatar';
 import { he } from '@/i18n/he';
 import { appearanceOf } from '@/presentation/patientAppearance';
 import type { Message } from '@/state/SimulationProvider';
@@ -103,7 +103,7 @@ const Bubble = memo(function Bubble({ caseId, author, name, text, minute }: Bubb
       accessibilityLabel={`${fromPlayer ? t.you : name}: ${text}`}
       style={[styles.turn, fromPlayer && styles.playerTurn]}
     >
-      {!fromPlayer && <PatientAvatar appearance={appearanceOf(caseId)} size={36} paused />}
+      {!fromPlayer && <PatientPortrait appearance={appearanceOf(caseId)} size={36} />}
       <View style={[styles.bubble, fromPlayer ? styles.playerBubble : styles.patientBubble]}>
         <Text style={[typography.body, fromPlayer && styles.playerText]}>{text}</Text>
         {minute !== undefined && <Text style={[styles.time, fromPlayer && styles.playerTime]}>{t.minute(minute)}</Text>}

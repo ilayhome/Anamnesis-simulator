@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import Svg, { G, Path, Rect } from 'react-native-svg';
@@ -19,7 +20,7 @@ interface Props {
   paused?: boolean;
 }
 
-/** Decorative portrait on the case list, drawn in a 200 x 200 box. */
+/** A living portrait, drawn in a 200 x 200 box. Lists use `PatientPortrait`. */
 export function PatientAvatar({ appearance, size, paused = false }: Props) {
   const expression: Expression = expressions[appearance.expression.stable];
   const { depth } = expression.breath;
@@ -46,10 +47,7 @@ export function PatientAvatar({ appearance, size, paused = false }: Props) {
       </Animated.View>
       <Animated.View style={[StyleSheet.absoluteFill, bodyStyle]}>
         <Svg {...layer}>
-          <Shading color={appearance.shirt} />
-          <Rect x={84} y={126} width={32} height={44} fill={tone(skinOf(appearance, expression), -0.18)} />
-          <Path d="M20 224c0-46 26-62 62-68q18 22 36 0c36 6 62 22 62 68z" fill={shaded(appearance.shirt)} {...inked} />
-          <G transform="translate(0 160)"><ShirtFront appearance={appearance} /></G>
+          <Shoulders appearance={appearance} expression={expression} />
         </Svg>
       </Animated.View>
       <Animated.View style={[StyleSheet.absoluteFill, headStyle]}>
@@ -58,6 +56,39 @@ export function PatientAvatar({ appearance, size, paused = false }: Props) {
         </Svg>
       </Animated.View>
     </View>
+  );
+}
+
+/**
+ * The same portrait without movement, as one drawing. On Android every moving
+ * part redraws its whole picture, which is too much for a scrolling list.
+ */
+export const PatientPortrait = memo(function PatientPortrait({ appearance, size }: Omit<Props, 'paused'>) {
+  const expression: Expression = expressions[appearance.expression.stable];
+  const { depth } = expression.breath;
+  return (
+    <View
+      style={[styles.frame, { width: size, height: size, borderRadius: size / 2 }]}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <Svg width={size} height={size} viewBox="0 0 200 200">
+        <G transform={`translate(0 ${depth * 0.5})`}><HairBehind appearance={appearance} /></G>
+        <G transform={`translate(0 ${depth})`}><Shoulders appearance={appearance} expression={expression} /></G>
+        <G transform={`translate(0 ${depth * 0.5})`}><Face appearance={appearance} expression={expression} /></G>
+      </Svg>
+    </View>
+  );
+});
+
+function Shoulders({ appearance, expression }: { appearance: PatientAppearance; expression: Expression }) {
+  return (
+    <>
+      <Shading color={appearance.shirt} />
+      <Rect x={84} y={126} width={32} height={44} fill={tone(skinOf(appearance, expression), -0.18)} />
+      <Path d="M20 224c0-46 26-62 62-68q18 22 36 0c36 6 62 22 62 68z" fill={shaded(appearance.shirt)} {...inked} />
+      <G transform="translate(0 160)"><ShirtFront appearance={appearance} /></G>
+    </>
   );
 }
 

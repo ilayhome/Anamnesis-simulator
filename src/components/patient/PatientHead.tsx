@@ -75,7 +75,8 @@ export function HairBehind({ appearance: { hairstyle, hair } }: { appearance: Pa
 interface Props {
   appearance: PatientAppearance;
   expression: Expression;
-  motion: PatientMotion;
+  /** Without it the face is still, and costs nothing while a list scrolls. */
+  motion?: PatientMotion;
   talking?: boolean;
   oxygenMask?: boolean;
 }
@@ -112,12 +113,17 @@ export function Face({ appearance, expression, motion, talking = false, oxygenMa
       {appearance.feature && features[appearance.feature]}
       <Path d={front} fill={shaded(hair)} {...inked} stroke={tone(hair, -0.6)} />
       <Path d={strands} {...detail} stroke={tone(hair, 0.4)} strokeOpacity={0.7} />
-      <Eye cx={81} opening={expression.eyeOpening} motion={motion} />
-      <Eye cx={119} opening={expression.eyeOpening} motion={motion} />
+      {[81, 119].map((cx) =>
+        motion ? (
+          <Eye key={cx} cx={cx} opening={expression.eyeOpening} motion={motion} />
+        ) : (
+          <StillEye key={cx} cx={cx} opening={expression.eyeOpening} />
+        ),
+      )}
       <Eyebrows lift={expression.browLift} color={tone(hair, -0.35)} />
       <Path d="M92 108q3 4 8 3t8-3" {...detail} stroke={tone(skin, -0.55)} />
       {talking || expression.openMouth ? (
-        <OpenMouth movement={talking ? motion.speech : motion.breath} />
+        motion ? <OpenMouth movement={talking ? motion.speech : motion.breath} /> : <Ellipse cx={100} cy={123} rx={12} ry={5} fill="#7A1F2B" {...inked} strokeWidth={3} />
       ) : (
         <>
           <Path d={expression.mouth} {...detail} stroke={tone(skin, -0.6)} strokeWidth={3} />
@@ -127,8 +133,8 @@ export function Face({ appearance, expression, motion, talking = false, oxygenMa
       {appearance.feature === 'glasses' && (
         <Path d="M64 90a17 17 0 1 0 34 0 17 17 0 1 0-34 0M102 90a17 17 0 1 0 34 0 17 17 0 1 0-34 0M98 88h4M64 88h-6M136 88h6" {...detail} strokeWidth={3} />
       )}
-      {expression.sweating && <SweatDrop fall={motion.sweat} />}
-      {oxygenMask && <OxygenMask breath={motion.breath} />}
+      {expression.sweating && (motion ? <SweatDrop fall={motion.sweat} /> : <Path d={sweatDrop(74)} {...sweat} />)}
+      {oxygenMask && motion && <OxygenMask breath={motion.breath} />}
     </>
   );
 }
@@ -167,6 +173,19 @@ function Eye({ cx, opening, motion: { blink, gaze } }: { cx: number; opening: nu
   );
 }
 
+/** Open eyes that look ahead. */
+function StillEye({ cx, opening }: { cx: number; opening: number }) {
+  return (
+    <>
+      <Ellipse cx={cx} cy={90} rx={9.5} ry={0.4 + 7.6 * opening} fill="#F6F8FA" stroke={INK} strokeOpacity={0.55} strokeWidth={1.2} />
+      <Ellipse cx={cx} cy={90} rx={5.2} ry={Math.min(5.4, 7.6 * opening)} fill="#5B3A22" />
+      <Ellipse cx={cx} cy={90} rx={2.6} ry={Math.min(2.6, 7 * opening)} fill="#0E0B10" />
+      <Circle cx={cx + 1.8} cy={87.8} r={1.5} fill="#FFFFFF" />
+      <Path d={`M${cx - 11} 91Q${cx} ${90 - 14.5 * opening} ${cx + 11} 91`} {...detail} strokeWidth={3} />
+    </>
+  );
+}
+
 function OpenMouth({ movement }: { movement: SharedValue<number> }) {
   const mouth = useAnimatedProps(() => ({ ry: 3 + movement.get() * 7 }));
   const tongue = useAnimatedProps(() => ({ ry: movement.get() * 3.5 }));
@@ -178,15 +197,18 @@ function OpenMouth({ movement }: { movement: SharedValue<number> }) {
   );
 }
 
+const sweat = { fill: '#9FE0FF', fillOpacity: 0.85, stroke: '#3E8DB8', strokeWidth: 1.5 } as const;
+const sweatDrop = (y: number) => {
+  'worklet';
+  return `M137 ${y}c3 5 5 8 5 11a5 5 0 0 1-10 0c0-3 2-6 5-11z`;
+};
+
 function SweatDrop({ fall }: { fall: SharedValue<number> }) {
-  const drop = useAnimatedProps(() => {
-    const y = 56 + fall.get() * 44;
-    return {
-      d: `M137 ${y}c3 5 5 8 5 11a5 5 0 0 1-10 0c0-3 2-6 5-11z`,
-      opacity: Math.min(1, fall.get() * 6, (1 - fall.get()) * 4),
-    };
-  });
-  return <AnimatedPath fill="#9FE0FF" fillOpacity={0.85} stroke="#3E8DB8" strokeWidth={1.5} animatedProps={drop} />;
+  const drop = useAnimatedProps(() => ({
+    d: sweatDrop(56 + fall.get() * 44),
+    opacity: Math.min(1, fall.get() * 6, (1 - fall.get()) * 4),
+  }));
+  return <AnimatedPath {...sweat} animatedProps={drop} />;
 }
 
 export function OxygenMask({ breath }: { breath: SharedValue<number> }) {

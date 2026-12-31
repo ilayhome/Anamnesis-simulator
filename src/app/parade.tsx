@@ -8,7 +8,7 @@ import { Header } from '@/components/Header';
 import { MenuButton } from '@/components/MenuButton';
 import { WaitingLine } from '@/components/parade/WaitingLine';
 import { PressableScale } from '@/components/motion/PressableScale';
-import { PatientAvatar } from '@/components/patient/PatientAvatar';
+import { PatientAvatar, PatientPortrait } from '@/components/patient/PatientAvatar';
 import { ReviewBadge } from '@/components/ReviewBadge';
 import { Screen } from '@/components/Screen';
 import { ModePicker } from '@/components/ModePicker';
@@ -143,7 +143,7 @@ function Results({ title, parade: { caseIds, results } }: { title: string; parad
           onPress={() => router.push({ pathname: '/parade-result/[caseId]', params: { caseId: caseIds[index] } })}
           style={styles.result}
         >
-          <PatientAvatar appearance={appearanceOf(caseIds[index])} size={44} paused />
+          <PatientPortrait appearance={appearanceOf(caseIds[index])} size={44} />
           <View style={styles.fill}>
             <Text style={typography.body}>{t.result(getCase(caseIds[index])?.patientName ?? '', diagnosis, score)}</Text>
             {criticalErrors > 0 && <Text style={styles.critical}>{t.critical(criticalErrors)}</Text>}
