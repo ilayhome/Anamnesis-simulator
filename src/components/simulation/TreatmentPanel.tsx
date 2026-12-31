@@ -13,7 +13,7 @@ import {
   needsConsultation,
   trainingLevelIds,
   trainingLevels,
-  treatmentIds,
+  treatmentGroups,
   treatments as treatmentLabels,
   type DispositionId,
   type TrainingLevel,
@@ -73,16 +73,21 @@ export function TreatmentPanel(props: Props) {
           ))}
         </Section>
         <Section title={t.treatmentsTitle} hint={t.treatmentsHint}>
-          {treatmentIds.map((id) => (
-            <Choice
-              key={id}
-              kind="checkbox"
-              label={treatmentLabels[id]}
-              selected={treatments.includes(id)}
-              note={given.includes(id) ? t.given : undefined}
-              hint={needsConsultation(id, level) ? (consulted ? t.approved : t.needsConsultation) : undefined}
-              onPress={() => toggle(id)}
-            />
+          {treatmentGroups.map(({ label, treatments: ids }) => (
+            <View key={label} style={styles.group}>
+              <Text accessibilityRole="header" style={styles.groupTitle}>{label}</Text>
+              {ids.map((id) => (
+                <Choice
+                  key={id}
+                  kind="checkbox"
+                  label={treatmentLabels[id]}
+                  selected={treatments.includes(id)}
+                  note={given.includes(id) ? t.given : undefined}
+                  hint={needsConsultation(id, level) ? (consulted ? t.approved : t.needsConsultation) : undefined}
+                  onPress={() => toggle(id)}
+                />
+              ))}
+            </View>
           ))}
           <MenuButton icon="call" label={t.consult} onPress={consulted ? undefined : onConsult} disabledNote={t.consultDone} />
           {consulted && <Text accessibilityLiveRegion="polite" style={typography.caption}>{t.consultAnswer}</Text>}
@@ -172,6 +177,8 @@ const styles = StyleSheet.create({
   panel: { flex: 1 },
   content: { gap: spacing.lg, paddingVertical: spacing.md },
   section: { gap: spacing.sm },
+  group: { gap: spacing.sm, marginTop: spacing.xs },
+  groupTitle: { ...typography.caption, color: colors.accent },
   choice: {
     flexDirection: 'row',
     alignItems: 'center',

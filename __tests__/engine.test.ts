@@ -1,3 +1,4 @@
+import { treatmentGroups, treatmentIds } from '@/engine/managementActions';
 import { abdominalPain01 } from '@/data/cases/abdominalPain01';
 import { matchTopics } from '@/engine/matchTopics';
 import { vitalIds } from '@/engine/clinicalActions';
@@ -9,6 +10,20 @@ const { answers, examination } = abdominalPain01.hidden;
 
 describe('matchTopics', () => {
   test.each<[string, TopicId[]]>([
+    ['איך השמיעה?', ['ears']],
+    ['יש הפרשה?', ['discharge']],
+    ['מתי קיבלת חיסון טטנוס?', ['vaccinations']],
+    ['יש עוד משהו שמפריע לך?', ['otherComplaints']],
+    ['מה הפרופיל הרפואי שלך?', ['medicalProfile']],
+    ['אתה מרכיב עדשות מגע?', ['eyes']],
+    ['האף סתום?', ['nose']],
+    ['כואבות לך השיניים?', ['teeth']],
+    ['מה צבע השתן?', ['hydration']],
+    ['אתה יכול לדרוך על הרגל?', ['aggravating']],
+    ['הכאב מחמיר כשאתה מתכופף?', ['aggravating']],
+    ['הכאב מעיר אותך משינה?', ['severity']],
+    ['הברך נפוחה?', ['chiefComplaint']],
+    ['החלפת נעליים?', ['triggers']],
     ['שלום, מה הביא אותך אלינו?', ['chiefComplaint']],
     ['מתי התחיל הכאב?', ['onset']],
     ['איפה כואב לך?', ['location']],
@@ -183,4 +198,8 @@ describe('diagnosis', () => {
   ])('%s is %s', async (text, expected) => {
     expect(await createVirtualPatient(abdominalPain01.hidden).diagnose(text)).toBe(expected);
   });
+});
+
+test('every treatment appears in exactly one group', () => {
+  expect(treatmentGroups.flatMap(({ treatments }) => treatments).sort()).toEqual([...treatmentIds].sort());
 });

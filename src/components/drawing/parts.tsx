@@ -245,3 +245,15 @@ const styles = StyleSheet.create({
   // Fixed coordinates: never mirrored by the RTL layout. Parts may leave the box, but are not drawn outside it.
   stage: { width: SIZE, height: SIZE, overflow: 'hidden', borderRadius: 28, backgroundColor: clinic.wall, direction: 'ltr' },
 });
+
+/** A bare foot and ankle, seen from the side. */
+export function Foot({ appearance }: { appearance: PatientAppearance }) {
+  return (
+    <>
+      <Path d="M20 176h170v30H20z" fill={clinic.bed} {...inked} />
+      <Path d="M72 -10v110c0 20-4 30-4 46 0 18 10 26 28 26h72c18 0 20-20 4-26l-40-18c-8-6-8-18-8-30V-10z" fill={appearance.skin} {...inked} />
+      <Path d="M62 -10h72v52H62z" fill={appearance.trousers} {...inked} />
+      <Path d="M158 158l4 10M170 160l2 8M104 126q8 4 4 12" {...detail} />
+    </>
+  );
+}

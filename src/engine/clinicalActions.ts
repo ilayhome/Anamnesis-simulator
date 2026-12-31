@@ -49,8 +49,11 @@ interface ExaminationDefinition {
 export const examinations = {
   'exam.general': { category: 'general', label: 'התרשמות כללית' },
   'exam.consciousness': { category: 'general', label: 'הכרה והתמצאות' },
+  'exam.urineDipstick': { category: 'general', label: 'בדיקת שתן במקלון' },
   'exam.skin': { category: 'inspection', label: 'עור וצבע' },
-  'exam.throat': { category: 'inspection', label: 'פה ולוע' },
+  'exam.throat': { category: 'inspection', label: 'פה, שיניים ולוע' },
+  'exam.eyes': { category: 'inspection', label: 'עיניים וראייה' },
+  'exam.ears': { category: 'inspection', label: 'אוזניים: הסתכלות מבחוץ' },
   'exam.abdomenInspection': { category: 'inspection', label: 'הסתכלות על הבטן' },
   'exam.testicular': { category: 'inspection', label: 'בדיקת אשכים', sex: 'male' },
   'exam.abdomenPalpation': { category: 'palpation', label: 'מישוש הבטן' },

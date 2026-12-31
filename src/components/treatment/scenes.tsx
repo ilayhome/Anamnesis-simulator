@@ -3,7 +3,7 @@ import Animated, { interpolate, useAnimatedProps, type SharedValue } from 'react
 import { Circle, Ellipse, G, Line, Path, Rect } from 'react-native-svg';
 
 import { clinic, detail, INK, INK_EDGE, inked, SHADOW_OPACITY } from '@/components/drawing/comic';
-import { Drawing, Forearm, GLOVE, GloveHand, Moving, Portrait, Stage } from '@/components/drawing/parts';
+import { Drawing, Foot, Forearm, GLOVE, GloveHand, Moving, Portrait, Stage } from '@/components/drawing/parts';
 import { OxygenMask } from '@/components/patient/PatientHead';
 import type { TreatmentId } from '@/engine/managementActions';
 import type { PatientAppearance } from '@/presentation/patientAppearance';
@@ -355,10 +355,7 @@ function AnkleWrap({ progress, appearance }: SceneProps) {
   return (
     <Stage>
       <Drawing>
-        <Path d="M20 176h170v30H20z" fill={clinic.bed} {...inked} />
-        <Path d="M72 -10v110c0 20-4 30-4 46 0 18 10 26 28 26h72c18 0 20-20 4-26l-40-18c-8-6-8-18-8-30V-10z" fill={appearance.skin} {...inked} />
-        <Path d="M62 -10h72v52H62z" fill={appearance.trousers} {...inked} />
-        <Path d="M158 158l4 10M170 160l2 8M104 126q8 4 4 12" {...detail} />
+        <Foot appearance={appearance} />
         {wraps.map((animatedProps, index) => (
           <G key={index}>
             <AnimatedPath d={paths[index]} stroke={INK} strokeWidth={18 + INK_EDGE} strokeDasharray={80} fill="none" animatedProps={animatedProps} />
@@ -412,6 +409,190 @@ function Activity({ progress, appearance }: SceneProps) {
   );
 }
 
+/** Clean water or saline over a basin. Used for eyes, burns, cuts and teeth, so no body part is shown. */
+function Rinsing({ progress }: SceneProps) {
+  const stream = useAnimatedProps(() => {
+    const p = progress.get();
+    return { opacity: p > 0.3 && p < 0.85 ? 1 : 0, strokeDashoffset: -p * 160 };
+  });
+  const level = useAnimatedProps(() => ({ ry: interpolate(progress.get(), [0.35, 0.85], [2, 13], 'clamp') }));
+  return (
+    <Stage>
+      <Drawing>
+        <Path d="M22 142h156c-4 34-28 48-78 48s-74-14-78-48z" fill={clinic.metal} {...inked} />
+        <Ellipse cx={100} cy={142} rx={78} ry={18} fill="#FFFFFF" {...inked} />
+        <AnimatedEllipse cx={100} cy={144} rx={62} fill={WATER} animatedProps={level} />
+        <AnimatedPath d="M98 78v64" stroke={INK} strokeWidth={13} strokeLinecap="round" animatedProps={stream} />
+        <AnimatedPath d="M98 78v64" stroke={WATER} strokeWidth={8} strokeLinecap="round" animatedProps={stream} />
+        <AnimatedPath d="M98 78v64" stroke="#FFFFFF" strokeWidth={3} strokeDasharray="10 14" animatedProps={stream} />
+      </Drawing>
+      <Moving progress={progress} at={[0, 0.25, 0.85, 1]} x={[210, 100, 100, 210]} y={[-20, 76, 76, -20]}>
+        <G transform="rotate(-125 100 100)">
+          <Path d="M94 100h12v-14H94z" fill="#FFFFFF" {...inked} strokeWidth={3} />
+          <Path d="M82 32h36v40q0 14-14 14h-8q-14 0-14-14z" fill="#FFFFFF" {...inked} />
+          <Path d="M82 44h36v20H82z" fill={WATER} {...inked} strokeWidth={3} />
+        </G>
+      </Moving>
+    </Stage>
+  );
+}
+
+/** The part being treated: the injured limb, or a forearm. */
+const limbOf = (appearance: PatientAppearance) =>
+  appearance.injuredLimb === 'leg'
+    ? { limb: <Foot appearance={appearance} />, x: 104, y: 136 }
+    : { limb: <Forearm appearance={appearance} />, x: 104, y: 118 };
+
+/** Gauze is laid on and taped down. */
+function WoundCare({ progress, appearance }: SceneProps) {
+  const { limb, x, y } = limbOf(appearance);
+  const tape = useAnimatedProps(() => ({ opacity: progress.get() > 0.72 ? 1 : 0 }));
+  return (
+    <Stage>
+      <Drawing>{limb}</Drawing>
+      {/* Wipe first, then cover. */}
+      <Moving progress={progress} at={[0, 0.12, 0.2, 0.28, 0.36, 0.48, 1]} x={[-40, x - 16, x + 16, x - 16, x + 16, -60, -60]} y={[60, y, y, y, y, 60, 60]}>
+        <Path d="M84 88q16-12 32 0v22q-16 10-32 0z" fill={clinic.paper} {...inked} strokeWidth={3} />
+      </Moving>
+      <Moving progress={progress} at={[0, 0.45, 0.65, 1]} x={[230, 230, x, x]} y={[40, 40, y, y]}>
+        <Rect x={78} y={84} width={44} height={32} rx={5} fill="#FFFFFF" {...inked} />
+        <Path d="M86 93h28M86 100h28M86 107h28M93 88v24M100 88v24M107 88v24" {...detail} strokeWidth={1.5} strokeOpacity={0.4} />
+      </Moving>
+      <Drawing>
+        <AnimatedPath d={`M${x - 30} ${y - 14}h14v28h-14zM${x + 16} ${y - 14}h14v28h-14z`} fill={clinic.paper} {...inked} strokeWidth={3} animatedProps={tape} />
+      </Drawing>
+      <Moving progress={progress} at={[0, 0.45, 0.65, 0.72, 0.8, 1]} x={[230, 230, x, x - 22, x + 22, 220]} y={[60, 60, y + 14, y + 10, y + 10, 200]}><GloveHand /></Moving>
+    </Stage>
+  );
+}
+
+/** A cool pack over a cloth, so it never touches bare skin. */
+function LocalCooling({ progress, appearance }: SceneProps) {
+  const { limb, x, y } = limbOf(appearance);
+  return (
+    <Stage>
+      <Drawing>{limb}</Drawing>
+      <Moving progress={progress} at={[0, 0.3, 1]} x={[-60, x, x]} y={[40, y, y]}>
+        <Path d="M60 84q40-10 80 0v32q-40 10-80 0z" fill="#FFFFFF" {...inked} />
+        <Path d="M68 90v24M132 90v24" {...detail} stroke={clinic.highlight} strokeWidth={3} />
+      </Moving>
+      <Moving progress={progress} at={[0, 0.35, 0.6, 1]} x={[x, x, x, x]} y={[-40, -40, y - 4, y - 4]}><CoolPack wide /></Moving>
+      <Moving progress={progress} at={[0, 0.35, 0.6, 0.8, 1]} x={[x + 20, x + 20, x + 20, x + 20, 230]} y={[-20, -20, y + 8, y + 8, 200]}><GloveHand /></Moving>
+    </Stage>
+  );
+}
+
+/** Something from a tube that is spread on the skin. */
+function cream(tube: string, color: string): Scene {
+  return function Cream({ progress, appearance }) {
+    const { limb, x, y } = limbOf(appearance);
+    const blob = useAnimatedProps(() => {
+      const p = progress.get();
+      return {
+        rx: interpolate(p, [0.2, 0.35, 0.45, 0.9], [0, 8, 8, 34], 'clamp'),
+        ry: interpolate(p, [0.2, 0.35, 0.45, 0.9], [0, 6, 6, 12], 'clamp'),
+        opacity: interpolate(p, [0.2, 0.45, 0.95], [1, 1, 0.45], 'clamp'),
+      };
+    });
+    return (
+      <Stage>
+        <Drawing>
+          {limb}
+          <AnimatedEllipse cx={x} cy={y} fill={color} {...inked} strokeWidth={2} animatedProps={blob} />
+        </Drawing>
+        <Moving progress={progress} at={[0, 0.18, 0.36, 0.5, 1]} x={[190, x + 6, x + 6, 230, 230]} y={[-20, y - 10, y - 10, -30, -30]}>
+          <G transform="rotate(35 100 100)">
+            <Path d="M93 86h14v14H93z" fill="#FFFFFF" {...inked} strokeWidth={3} />
+            <Path d="M86 86h28l8-58H78z" fill={tube} {...inked} />
+            <Path d="M76 20h48v10H76z" fill="#FFFFFF" {...inked} strokeWidth={3} />
+            <Path d="M89 46h22M90 56h18" {...detail} stroke="#FFFFFF" strokeWidth={4} />
+          </G>
+        </Moving>
+        <Moving progress={progress} at={[0, 0.42, 0.5, 0.6, 0.7, 0.8, 0.9, 1]} x={[-60, -60, x, x + 22, x - 20, x + 22, x - 18, x]} y={[200, 200, y, y - 4, y + 4, y + 4, y - 4, y]}><GloveHand /></Moving>
+      </Stage>
+    );
+  };
+}
+
+function NasalDrops({ progress, appearance }: SceneProps) {
+  return (
+    <Stage>
+      <Drawing><Portrait appearance={appearance} /></Drawing>
+      <Moving progress={progress} at={[0, 0.3, 0.55, 0.7, 1]} x={[190, 94, 94, 108, 108]} y={[190, 112, 112, 112, 112]}>
+        <G transform="translate(0 6)">
+          <Path d="M96 100h8l4 22H92z" fill="#FFFFFF" {...inked} strokeWidth={3} />
+          <Path d="M84 122h32v44a6 6 0 0 1-6 6H90a6 6 0 0 1-6-6z" fill="#4A90D9" {...inked} />
+          <Path d="M84 134h32v18H84z" fill="#FFFFFF" {...inked} strokeWidth={3} />
+        </G>
+      </Moving>
+    </Stage>
+  );
+}
+
+/** Hands being washed with soap. */
+function HandWashing({ progress, appearance }: SceneProps) {
+  const bubble = (delay: number) => () => {
+    'worklet';
+    const phase = (progress.get() * 3 + delay) % 1;
+    return { cy: 120 - phase * 50, r: 4 + phase * 6, opacity: progress.get() > 0.2 ? 1 - phase : 0 };
+  };
+  const bubbles = [useAnimatedProps(bubble(0)), useAnimatedProps(bubble(0.35)), useAnimatedProps(bubble(0.7))];
+  const at = [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1];
+  const rub = [0, 8, -8, 8, -8, 8, -8, 0];
+  return (
+    <Stage>
+      <Drawing>
+        <Path d="M10 158h180c-4 24-30 36-90 36s-86-12-90-36z" fill="#FFFFFF" {...inked} />
+        <Path d="M100 -10v34h-6v16h24V24h-6V-10z" fill={clinic.metal} {...inked} />
+        <Path d="M106 40v116" stroke={WATER} strokeWidth={10} strokeLinecap="round" strokeOpacity={0.8} />
+        <Drip progress={progress} x={106} y={44} fall={100} />
+      </Drawing>
+      <Moving progress={progress} at={at} x={rub.map((by) => 88 + by)} y={rub.map((by) => 118 + by / 2)}>
+        <Path d="M-20 82h72v36h-72z" fill={appearance.shirt} {...inked} />
+        <Path d="M50 88h40c22-6 40-2 42 6s-10 10-20 8c10 2 10 14-2 14H50z" fill={appearance.skin} {...inked} />
+      </Moving>
+      <Moving progress={progress} at={at} x={rub.map((by) => 112 - by)} y={rub.map((by) => 126 - by / 2)}>
+        <Path d="M148 82h72v36h-72z" fill={appearance.shirt} {...inked} />
+        <Path d="M150 88h-40c-22-6-40-2-42 6s10 10 20 8c-10 2-10 14 2 14h60z" fill={appearance.skin} {...inked} />
+      </Moving>
+      <Drawing>
+        {bubbles.map((animatedProps, index) => (
+          <AnimatedCircle key={index} cx={76 + index * 28} fill="#FFFFFF" fillOpacity={0.8} {...inked} strokeWidth={2} animatedProps={animatedProps} />
+        ))}
+      </Drawing>
+    </Stage>
+  );
+}
+
+const crossedOut = 'M62 58L138 122';
+const dumbbell = <Path d="M78 90h44M72 74v32M64 80v20M128 74v32M136 80v20" {...detail} strokeWidth={8} />;
+const boot = <Path d="M82 62h26v34l24 8q8 4 6 14H82zM82 110h56M92 74h16M92 84h16" {...detail} strokeWidth={5} />;
+
+/** A short exemption slip that is stamped. */
+function exemption(icon: ReactElement): Scene {
+  return function Exemption({ progress }) {
+    const cross = useAnimatedProps(() => ({ strokeDashoffset: interpolate(progress.get(), [0.12, 0.35], [102, 0], 'clamp') }));
+    const stamp = useAnimatedProps(() => ({ opacity: progress.get() > 0.62 ? 1 : 0 }));
+    return (
+      <Stage>
+        <Drawing>
+          <Path d="M36 22h128v164H36z" fill="#FFFFFF" {...inked} />
+          <Path d="M76 36h48" {...detail} stroke={clinic.highlight} strokeWidth={6} />
+          {icon}
+          <AnimatedPath d={crossedOut} stroke="#D93636" strokeWidth={9} strokeLinecap="round" strokeDasharray={102} animatedProps={cross} />
+          <Path d="M52 140h40M52 154h28" {...detail} strokeWidth={4} />
+          <AnimatedPath d="M106 154a18 18 0 1 0 36 0 18 18 0 1 0-36 0M116 154l6 7 11-14" {...detail} stroke="#3C9D5D" strokeWidth={5} animatedProps={stamp} />
+        </Drawing>
+        <Moving progress={progress} at={[0, 0.4, 0.58, 0.64, 0.8, 1]} x={[220, 220, 124, 124, 220, 220]} y={[60, 60, 150, 154, 90, 90]}>
+          <Path d="M78 90h44v12H78z" fill="#3C9D5D" {...inked} />
+          <Path d="M92 60h16v30H92z" fill={clinic.wood} {...inked} />
+          <Circle cx={100} cy={52} r={13} fill={clinic.wood} {...inked} />
+        </Moving>
+      </Stage>
+    );
+  };
+}
+
 /** How each treatment is given. It plays the same way whether or not the treatment suits the patient. */
 export const treatmentScenes: Record<TreatmentId, Scene> = {
   'treat.nilByMouth': Fasting,
@@ -431,6 +612,16 @@ export const treatmentScenes: Record<TreatmentId, Scene> = {
   'treat.cooling': Cooling,
   'treat.immobilization': Splinting,
   'treat.activity': Activity,
+  'treat.rinsing': Rinsing,
+  'treat.woundCare': WoundCare,
+  'treat.localCooling': LocalCooling,
+  'treat.painGel': cream('#4A90D9', '#D8F1FB'),
+  'treat.antifungal': cream('#3C9D5D', '#FFFFFF'),
+  'treat.soothingLotion': cream('#F4A6B7', '#F9CBD5'),
+  'treat.nasalDrops': NasalDrops,
+  'treat.hygieneAdvice': HandWashing,
+  'treat.restExemption': exemption(dumbbell),
+  'treat.shoeExemption': exemption(boot),
 };
 
 /** A visit note being written, signed and stamped. */

@@ -88,6 +88,13 @@ export function containsPhrase(text: string, phrases: readonly string[], matches
 
 /** True if the text mentions the condition under any of its names. `others` are conditions it may be confused with. */
 export function mentionsTerm(text: string, term: MedicalTerm, others: readonly MedicalTerm[] = []): boolean {
+  // "Allergic conjunctivitis" is more specific than "conjunctivitis", so it names only the former.
+  const moreSpecific = others.some(
+    (other) =>
+      other !== term &&
+      [...other.names, ...other.variants].some((name) => namesExactly(name, term) && containsPhrase(text, [name], wordMatches)),
+  );
+  if (moreSpecific) return false;
   if (namesExactly(text, term)) return true;
   // Opposite conditions may differ by one letter (hypo- and hyperglycemia), so
   // the exact name of another condition is never treated as a typo.

@@ -184,6 +184,74 @@ function auscultation(Body: typeof Chest, points: readonly (readonly [number, nu
   };
 }
 
+/** Both eyes up close, without pupils. */
+function OpenEyes({ appearance }: Pick<SceneProps, 'appearance'>) {
+  return (
+    <>
+      <Rect width={200} height={200} fill={appearance.skin} />
+      <Path d="M18 58q32-18 62-4M182 58q-32-18-62-4" {...detail} strokeWidth={11} />
+      <Path d="M96 100q-10 34 6 38" {...detail} strokeWidth={4} />
+      <Path d="M170 0c10 60 6 140-30 200h60V0z" fill={INK} opacity={SHADOW_OPACITY} />
+      {[52, 148].map((cx) => (
+        <G key={cx}>
+          <Path d={`M${cx - 36} 100q36-36 72 0-36 32-72 0z`} fill="#FFFFFF" {...inked} strokeWidth={5} />
+          <Circle cx={cx} cy={99} r={19} fill="#9A6A3C" {...inked} strokeWidth={3} />
+        </G>
+      ))}
+    </>
+  );
+}
+
+/** Always two healthy-looking eyes: the finding is only told in words. */
+function Eyes({ progress, appearance }: SceneProps) {
+  return (
+    <Stage>
+      <Drawing>
+        <OpenEyes appearance={appearance} />
+        <Path d="M52 99h.1M148 99h.1" stroke={INK} strokeWidth={22} strokeLinecap="round" />
+        <Path d="M58 93h.1M154 93h.1" stroke="#FFFFFF" strokeWidth={6} strokeLinecap="round" />
+      </Drawing>
+      <Moving progress={progress} at={[0, 0.2, 0.45, 0.65, 0.9, 1]} x={[-40, 52, 52, 148, 148, 148]} y={[170, 100, 100, 100, 100, 100]}><Magnifier /></Moving>
+    </Stage>
+  );
+}
+
+function Ears({ progress, appearance }: SceneProps) {
+  return (
+    <Stage>
+      <Drawing>
+        <Rect width={200} height={200} fill={appearance.skin} />
+        <Path d="M-10-10h150c-20 10-46 24-58 60-8 26-30 34-50 30L-10 90z" fill={appearance.hair} {...inked} />
+        <Path d="M82 104c-6-44 14-66 42-66 30 0 46 24 42 52-4 26-22 32-28 52-4 18-14 26-28 24-16-2-18-16-14-28 4-10-12-18-14-34z" fill={appearance.skin} {...inked} strokeWidth={6} />
+        <Path d="M98 96c-2-28 10-42 28-42 18 0 28 14 24 32-2 14-12 20-18 28M112 96c0-14 6-22 16-20 8 2 8 14 0 20-8 4-8 14-4 22" {...detail} strokeWidth={4.5} />
+        <Ellipse cx={106} cy={112} rx={7} ry={9} fill={INK} />
+      </Drawing>
+      <Moving progress={progress} at={[0, 0.25, 0.5, 0.75, 1]} x={[190, 134, 146, 110, 108]} y={[190, 56, 92, 148, 112]}><Penlight /></Moving>
+    </Stage>
+  );
+}
+
+/** The strip is dipped and lifted. Its pads never change color here: the result is only told in words. */
+function UrineDipstick({ progress }: SceneProps) {
+  return (
+    <Stage>
+      <Drawing>
+        <Path d="M58 84h84l-8 98H66z" fill="#FFFFFF" {...inked} />
+      </Drawing>
+      <Moving progress={progress} at={[0, 0.25, 0.4, 0.6, 0.8, 1]} x={[100, 100, 100, 100, 100, 100]} y={[-30, 40, 96, 96, 36, 36]}>
+        <Path d="M92 20h16v86H92z" fill="#FFFFFF" {...inked} strokeWidth={3.5} />
+        {[52, 64, 76, 88].map((y) => <Rect key={y} x={95} y={y} width={10} height={8} fill={clinic.metal} {...inked} strokeWidth={1.5} />)}
+        <Path d="M84 2c-14 4-18 16-8 22l16 8M116 2c14 4 18 16 8 22l-16 8" fill={GLOVE} {...inked} />
+      </Moving>
+      <Drawing>
+        <Path d="M61 122h78l-5 60H66z" fill="#F7E7A6" fillOpacity={0.85} {...inked} />
+        <Path d="M76 140h48v26H76z" fill="#FFFFFF" {...inked} strokeWidth={3} />
+        <Path d="M84 150h32M84 158h20" {...detail} />
+      </Drawing>
+    </Stage>
+  );
+}
+
 function Pupils({ progress, appearance }: SceneProps) {
   const lit = (from: number, to: number) => () => {
     'worklet';
@@ -194,16 +262,7 @@ function Pupils({ progress, appearance }: SceneProps) {
   return (
     <Stage>
       <Drawing>
-        <Rect width={200} height={200} fill={appearance.skin} />
-        <Path d="M18 58q32-18 62-4M182 58q-32-18-62-4" {...detail} strokeWidth={11} />
-        <Path d="M96 100q-10 34 6 38" {...detail} strokeWidth={4} />
-        <Path d="M170 0c10 60 6 140-30 200h60V0z" fill={INK} opacity={SHADOW_OPACITY} />
-        {[52, 148].map((cx) => (
-          <G key={cx}>
-            <Path d={`M${cx - 36} 100q36-36 72 0-36 32-72 0z`} fill="#FFFFFF" {...inked} strokeWidth={5} />
-            <Circle cx={cx} cy={99} r={19} fill="#9A6A3C" {...inked} strokeWidth={3} />
-          </G>
-        ))}
+        <OpenEyes appearance={appearance} />
         <AnimatedCircle cx={52} cy={99} fill={INK} animatedProps={first} />
         <AnimatedCircle cx={148} cy={99} fill={INK} animatedProps={second} />
         <Path d="M58 93h.1M154 93h.1" stroke="#FFFFFF" strokeWidth={6} strokeLinecap="round" />
@@ -344,6 +403,9 @@ export const examinationScenes: Record<ExaminationId, Scene> = {
   'exam.spine': Spine,
   'exam.limbInjury': LimbInjury,
   'exam.jointRange': JointRange,
+  'exam.eyes': Eyes,
+  'exam.ears': Ears,
+  'exam.urineDipstick': UrineDipstick,
 };
 
 /** Listening takes as long as its sound. */

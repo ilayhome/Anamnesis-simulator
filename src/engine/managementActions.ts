@@ -30,10 +30,37 @@ export const treatments = {
   'treat.cooling': 'קירור הגוף',
   'treat.immobilization': 'קיבוע גפה',
   'treat.activity': 'עידוד פעילות גופנית',
+  'treat.rinsing': 'שטיפה במים או בתמיסת סליין',
+  'treat.woundCare': 'ניקוי, חיטוי וחבישה',
+  'treat.localCooling': 'קירור מקומי',
+  'treat.painGel': 'ג׳ל משכך כאבים למריחה',
+  'treat.antifungal': 'תכשיר נגד פטרייה',
+  'treat.soothingLotion': 'תרחיץ מרגיע לעור',
+  'treat.nasalDrops': 'טיפות לגודש באף',
+  'treat.hygieneAdvice': 'הדרכה להיגיינה ולמניעת הדבקה',
+  'treat.restExemption': 'פטור קצר ממאמץ',
+  'treat.shoeExemption': 'פטור מנעליים סגורות',
 } as const;
 
 export type TreatmentId = keyof typeof treatments;
 export const treatmentIds = Object.keys(treatments) as TreatmentId[];
+
+/** How the treatments are arranged on the screen. Every treatment appears exactly once; a test enforces this. */
+export const treatmentGroups: readonly { label: string; treatments: readonly TreatmentId[] }[] = [
+  {
+    label: 'תמיכה והשגחה',
+    treatments: ['treat.rest', 'treat.monitoring', 'treat.oralFluids', 'treat.nilByMouth', 'treat.cooling', 'treat.oxygen', 'treat.activity'],
+  },
+  { label: 'טיפול מקומי', treatments: ['treat.rinsing', 'treat.woundCare', 'treat.localCooling', 'treat.immobilization'] },
+  {
+    label: 'תרופות',
+    treatments: [
+      'treat.analgesia', 'treat.painGel', 'treat.antifungal', 'treat.soothingLotion', 'treat.nasalDrops', 'treat.antacid', 'treat.laxative',
+      'treat.antidiarrheal', 'treat.oralGlucose', 'treat.inhaler', 'treat.aspirin', 'treat.epinephrine', 'treat.intravenousAccess',
+    ],
+  },
+  { label: 'הדרכה ופטורים', treatments: ['treat.hygieneAdvice', 'treat.restExemption', 'treat.shoeExemption'] },
+];
 
 /**
  * Treatments limited to some levels; all others are open to everyone.

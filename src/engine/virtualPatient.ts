@@ -60,6 +60,8 @@ function assessDiagnosis(profile: HiddenProfile, diagnosis: string): DiagnosisRe
 const EXAMINATION_ANSWERS: Partial<Record<ExaminationId, readonly TopicId[]>> = {
   'exam.abdomenPalpation': ['location', 'touchPain'],
   'exam.throat': ['throat'],
+  'exam.eyes': ['eyes'],
+  'exam.ears': ['ears'],
   'exam.lungAuscultation': ['chestBreathing'],
   'exam.faceAndSpeech': ['neurological'],
   'exam.limbStrength': ['neurological'],
