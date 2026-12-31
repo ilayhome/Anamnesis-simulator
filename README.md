@@ -59,6 +59,7 @@ React Native, Expo SDK 58, TypeScript, Expo Router. No backend, accounts, paid s
 - Time is simulated: each understood question, measurement, examination and treatment takes minutes
   (`ACTION_MINUTES`). A case's `conditionChanges` then change the vital signs and findings, after a
   treatment or when time passes. A deterioration that treatment would have prevented costs points.
+- An examination also earns the credit for questions it already answers (`EXAMINATION_ANSWERS`).
 - A hint names a missing history, vital signs or examination criterion, never the diagnosis or treatment.
 - XP is the sum of the best score in each case, so replaying helps only when it improves the score.
 - Body sounds are synthesized illustrations, not clinical recordings.

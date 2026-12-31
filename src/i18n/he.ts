@@ -41,7 +41,7 @@ export const he = {
     confirm: 'כן, למחוק',
     cancel: 'ביטול',
     vitalsHint: 'לחיצה על מדד תמדוד אותו. המצב משתנה, אז כדאי למדוד שוב.',
-    examinationHint: 'לחיצה על בדיקה תבצע אותה. לחיצה נוספת בודקת שוב.',
+    examinationHint: 'לחיצה על בדיקה תבצע אותה, ולחיצה נוספת בודקת שוב. מה שהתגלה כאן לא חייבים לשאול בתשאול.',
     minute: (minutes: number) => `דקה ${minutes}`,
     measuredAt: (minutes: number) => `נמדד בדקה ${minutes}`,
     again: 'לחיצה תבצע שוב',

@@ -1,3 +1,4 @@
+import { abdominalPain01 } from '@/data/cases/abdominalPain01';
 import { breathlessness01 } from '@/data/cases/breathlessness01';
 import { itching01 } from '@/data/cases/itching01';
 import { EMPTY_PROGRESS, levelOf, parseProgress, recordResult, totalXp } from '@/engine/progress';
@@ -85,4 +86,16 @@ test('XP counts only the best score of each case', () => {
 test('damaged saved progress starts from zero', () => {
   expect(parseProgress(null)).toEqual(EMPTY_PROGRESS);
   expect(parseProgress({ bestScores: { a: 'x', b: 500 }, finished: -1 })).toEqual({ bestScores: { a: 0, b: 100 }, finished: 0, victories: 0 });
+});
+
+test('an examination earns the credit for the questions it answers', async () => {
+  const patient = createVirtualPatient(abdominalPain01.hidden);
+  await patient.examine('exam.abdomenPalpation');
+  const hints: string[] = [];
+  for (let hint = await patient.hint(); hint; hint = await patient.hint()) hints.push(hint);
+  expect(hints).not.toContain('בירור מיקום הכאב');
+  const { categories, missed } = await finish(patient);
+  expect(categories.find(({ category }) => category === 'history')?.points).toBe(5);
+  expect(JSON.stringify(missed)).not.toContain('בירור מיקום הכאב');
+  expect(JSON.stringify(missed)).toContain('בירור אלרגיות');
 });

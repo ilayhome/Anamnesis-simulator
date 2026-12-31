@@ -51,6 +51,16 @@ function assessDiagnosis(profile: HiddenProfile, diagnosis: string): DiagnosisRe
   return containsPhrase(diagnosis, profile.partialDiagnoses) ? 'partial' : 'incorrect';
 }
 
+/**
+ * Questions that an examination already answers, in every case. The player gets
+ * credit for them without asking. Needs medical review, like the scoring.
+ */
+const EXAMINATION_ANSWERS: Partial<Record<ExaminationId, readonly TopicId[]>> = {
+  'exam.abdomenPalpation': ['location', 'touchPain'],
+  'exam.throat': ['throat'],
+  'exam.lungAuscultation': ['chestBreathing'],
+};
+
 export function createVirtualPatient(profile: HiddenProfile): VirtualPatient {
   const performed = new Set<string>();
   const measured: Readings = {};
@@ -115,6 +125,7 @@ export function createVirtualPatient(profile: HiddenProfile): VirtualPatient {
     async examine(examination) {
       advance(ACTION_MINUTES.examination);
       performed.add(examination);
+      EXAMINATION_ANSWERS[examination]?.forEach((topic) => performed.add(topic));
       return findings[examination];
     },
     async treat(treatments) {

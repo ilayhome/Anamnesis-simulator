@@ -105,6 +105,9 @@ describe('matchTopics', () => {
     ['הכאב עובר ליד שמאל?', ['radiation']],
     ['אכלת אגוזים?', ['appetite', 'triggers']],
     ['יש לך גירוד?', ['generalSymptoms']],
+    ['האם היו מקרים דומים לאחרונה', ['previousEpisodes']],
+    ['היה לך משהו כזה לאחרונה?', ['previousEpisodes']],
+    ['היו מקרים דומים סביבך?', ['exposure']],
     ['מה מצב הרוח במאדים?', []],
     ['', []],
   ])('%s', (question, expected) => {
