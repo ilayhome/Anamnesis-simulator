@@ -81,4 +81,56 @@ export const medicalTerms = {
     names: ['התקף חרדה', 'התקף פאניקה', 'Panic attack'],
     variants: ['חרדה', 'פאניקה', 'היפרוונטילציה', 'anxiety', 'hyperventilation'],
   },
+  heartAttack: {
+    names: ['תסמונת כלילית חריפה', 'אוטם שריר הלב', 'התקף לב', 'Acute coronary syndrome'],
+    variants: ['אוטם', 'אוטם בלב', 'אירוע לבבי', 'אירוע לב', 'תעוקת לב', 'תעוקת חזה', 'תעוקה', 'אנגינה פקטוריס', 'אנגינה', 'ACS', 'MI', 'STEMI', 'NSTEMI', 'heart attack', 'myocardial infarction', 'angina'],
+  },
+  aorticDissection: {
+    names: ['דיסקציה של אבי העורקים', 'קרע באבי העורקים', 'Aortic dissection'],
+    variants: ['דיסקציה', 'דיסקציה של האאורטה', 'דיסקציית אאורטה', 'קרע באאורטה', 'קרע באבי העורקים', 'dissection'],
+  },
+  pericarditis: {
+    names: ['דלקת קרום הלב', 'פריקרדיטיס', 'Pericarditis'],
+    variants: ['דלקת בקרום הלב', 'דלקת של קרום הלב'],
+  },
+  reflux: {
+    names: ['ריפלוקס', 'צרבת', 'Gastroesophageal reflux'],
+    variants: ['החזר קיבתי', 'החזר ושטי', 'רפלוקס', 'GERD', 'reflux', 'heartburn'],
+  },
+  muscularChestPain: {
+    names: ['כאב שרירי בחזה', 'כאב שרירים', 'Musculoskeletal pain'],
+    variants: ['כאב שלד שריר', 'כאב שרירי', 'תפיסת שריר', 'שריר תפוס', 'שרירים תפוסים', 'קוסטוכונדריטיס', 'costochondritis'],
+  },
+  hypoglycemia: {
+    names: ['היפוגליקמיה', 'סוכר נמוך בדם', 'Hypoglycemia'],
+    variants: ['היפוגליקמי', 'היפוגלקמיה', 'היפוגליצמיה', 'היפו', 'סוכר נמוך', 'רמת סוכר נמוכה', 'ירידת סוכר', 'ירידה בסוכר', 'נפילת סוכר', 'נפילה של הסוכר', 'חוסר סוכר', 'low blood sugar', 'hypo'],
+  },
+  hyperglycemia: {
+    names: ['היפרגליקמיה', 'סוכר גבוה בדם', 'חמצת סוכרתית', 'Hyperglycemia'],
+    variants: ['סוכר גבוה', 'עליית סוכר', 'קטואצידוזיס', 'DKA'],
+  },
+  stroke: {
+    names: ['שבץ מוחי', 'אירוע מוחי', 'Stroke'],
+    variants: ['שבץ', 'אוטם מוחי', 'CVA', 'TIA'],
+  },
+  intoxication: {
+    names: ['שכרות', 'הרעלת אלכוהול', 'Intoxication'],
+    variants: ['שיכור', 'אלכוהול', 'סמים', 'השפעת סמים', 'שימוש בסמים'],
+  },
+  syncope: {
+    names: ['התעלפות', 'סינקופה', 'Vasovagal syncope'],
+    variants: ['התעלפות וזובגלית', 'וזובגלי', 'וזווגאלי', 'עילפון', 'syncope', 'fainting'],
+  },
+  epilepsy: {
+    names: ['התקף אפילפטי', 'אפילפסיה', 'Seizure'],
+    variants: ['פרכוס', 'פרכוסים', 'התקף פרכוסי', 'epilepsy'],
+  },
+  urticaria: {
+    names: ['אורטיקריה', 'חרלת', 'Urticaria'],
+    variants: ['סרפדת', 'פריחה אלרגית', 'hives'],
+  },
+  foreignBody: {
+    names: ['גוף זר בדרכי האוויר', 'חנק מגוף זר', 'Foreign body aspiration'],
+    variants: ['גוף זר', 'חנק', 'נחנקה מאוכל', 'choking'],
+  },
 } as const satisfies Record<string, MedicalTerm>;

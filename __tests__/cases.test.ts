@@ -1,5 +1,8 @@
 import { abdominalPain01 } from '@/data/cases/abdominalPain01';
 import { breathlessness01 } from '@/data/cases/breathlessness01';
+import { chestPain01 } from '@/data/cases/chestPain01';
+import { itching01 } from '@/data/cases/itching01';
+import { shakiness01 } from '@/data/cases/shakiness01';
 import { getCase, listCases } from '@/data/caseRepository';
 import { examinationIds, vitalIds } from '@/engine/clinicalActions';
 import { dispositionIds, treatmentIds } from '@/engine/managementActions';
@@ -7,7 +10,7 @@ import { mentionsTerm } from '@/engine/matchTopics';
 import { topicIds } from '@/engine/topics';
 import { createVirtualPatient } from '@/engine/virtualPatient';
 
-const cases = [abdominalPain01, breathlessness01];
+const cases = [abdominalPain01, shakiness01, breathlessness01, chestPain01, itching01];
 
 test('every case is listed, without hidden data', () => {
   expect(listCases()).toEqual(cases.map((medicalCase) => medicalCase.public));
@@ -58,29 +61,73 @@ describe.each(cases.map((medicalCase) => [medicalCase.public.id, medicalCase] as
   test('every differential is recognised, but not as the diagnosis', async () => {
     for (const term of differentialDiagnoses) {
       for (const name of [...term.names, ...term.variants]) {
-        const matches = differentialDiagnoses.filter((other) => mentionsTerm(name, other)).length;
+        const matches = differentialDiagnoses.filter((other) => mentionsTerm(name, other, differentialDiagnoses)).length;
         expect([name, matches, await createVirtualPatient(hidden).diagnose(name)]).toEqual([name, 1, 'incorrect']);
       }
     }
   });
 });
 
-test('a complete investigation of the breathing case scores 100', async () => {
-  const patient = createVirtualPatient(breathlessness01.hidden);
-  for (const question of ['מתי זה התחיל?', 'את משתעלת?', 'יש לך מחלות רקע?', 'מה גרם לזה?', 'את אלרגית למשהו?']) {
-    await patient.reply(question);
-  }
-  await patient.measure('vital.oxygenSaturation');
-  await patient.measure('vital.respiratoryRate');
-  await patient.measure('vital.heartRate');
-  await patient.examine('exam.lungAuscultation');
-  await patient.examine('exam.general');
-  await patient.diagnose('אסטמה');
-  const debriefing = await patient.finish({
-    level: 'basicMedic',
-    treatments: ['treat.inhaler', 'treat.oxygen', 'treat.monitoring', 'treat.rest'],
-    disposition: 'refer.immediate',
-    alternativeDiagnoses: ['דלקת ריאות', 'תסחיף ריאתי'],
+describe('a complete investigation and timely treatment scores 100', () => {
+  const plays = [
+    {
+      medicalCase: breathlessness01,
+      questions: ['מתי זה התחיל?', 'את משתעלת?', 'יש לך מחלות רקע?', 'מה גרם לזה?', 'את אלרגית למשהו?'],
+      vitals: ['vital.oxygenSaturation', 'vital.respiratoryRate'],
+      exams: ['exam.lungAuscultation', 'exam.general'],
+      diagnosis: 'אסטמה',
+      treatments: ['treat.inhaler', 'treat.oxygen', 'treat.monitoring', 'treat.rest'],
+      disposition: 'refer.immediate',
+      alternatives: ['דלקת ריאות', 'תסחיף ריאתי'],
+    },
+    {
+      medicalCase: chestPain01,
+      questions: ['מתי זה התחיל?', 'איך הכאב מרגיש?', 'הכאב מקרין?', 'יש לך מחלות רקע?', 'יש לך אלרגיות?'],
+      vitals: ['vital.oxygenSaturation', 'vital.bloodPressure'],
+      exams: ['exam.general', 'exam.heartAuscultation', 'exam.peripheralPulses'],
+      diagnosis: 'התקף לב',
+      treatments: ['treat.aspirin', 'treat.rest', 'treat.monitoring'],
+      disposition: 'refer.immediate',
+      alternatives: ['תסחיף', 'צרבת'],
+    },
+    {
+      medicalCase: shakiness01,
+      questions: ['יש לך מחלות רקע?', 'אתה לוקח תרופות?', 'מתי אכלת?', 'מתי זה התחיל?'],
+      vitals: ['vital.bloodGlucose', 'vital.heartRate'],
+      exams: ['exam.consciousness', 'exam.faceAndSpeech'],
+      diagnosis: 'סוכר נמוך',
+      treatments: ['treat.oralGlucose', 'treat.monitoring'],
+      disposition: 'refer.within24h',
+      alternatives: ['שבץ', 'חרדה'],
+    },
+    {
+      medicalCase: itching01,
+      questions: ['מתי זה התחיל?', 'אכלת משהו חדש?', 'את אלרגית למשהו?', 'קשה לך לבלוע?'],
+      vitals: ['vital.oxygenSaturation', 'vital.bloodPressure'],
+      exams: ['exam.throat', 'exam.skin', 'exam.lungAuscultation'],
+      diagnosis: 'אנפילקסיס',
+      treatments: ['treat.epinephrine', 'treat.oxygen', 'treat.monitoring', 'treat.rest'],
+      disposition: 'refer.immediate',
+      alternatives: ['אסתמה', 'התקף חרדה'],
+    },
+  ] as const;
+
+  test.each(plays.map((play) => [play.medicalCase.public.id, play] as const))('%s', async (_, play) => {
+    const patient = createVirtualPatient(play.medicalCase.hidden);
+    for (const question of play.questions) await patient.reply(question);
+    for (const vital of play.vitals) await patient.measure(vital);
+    for (const exam of play.exams) await patient.examine(exam);
+    expect(await patient.diagnose(play.diagnosis)).toBe('correct');
+    expect((await patient.status()).condition).toBe('stable');
+    await patient.treat(play.treatments);
+    await patient.wait(10);
+    expect((await patient.status()).condition).toBe('better');
+    const debriefing = await patient.finish({
+      level: 'basicMedic',
+      treatments: [],
+      disposition: play.disposition,
+      alternativeDiagnoses: [...play.alternatives],
+    });
+    expect(debriefing).toMatchObject({ outcome: 'victory', score: 100, missed: [], preventableDeteriorations: [] });
   });
-  expect(debriefing).toMatchObject({ outcome: 'victory', score: 100 });
 });

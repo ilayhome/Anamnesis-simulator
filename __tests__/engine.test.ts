@@ -98,6 +98,13 @@ describe('matchTopics', () => {
     ['זה התקף חרדה?', ['diagnosisGuess']],
     ['חסר לך אוויר?', ['chestBreathing']],
     ['מה מזג האוויר?', []],
+    ['איך אתה מרגיש עכשיו?', ['progress']],
+    ['קשה לך לבלוע?', ['throat']],
+    ['אתה מזריק אינסולין?', ['medications']],
+    ['יש לך סוכרת?', ['medicalHistory']],
+    ['הכאב עובר ליד שמאל?', ['radiation']],
+    ['אכלת אגוזים?', ['appetite', 'triggers']],
+    ['יש לך גירוד?', ['generalSymptoms']],
     ['מה מצב הרוח במאדים?', []],
     ['', []],
   ])('%s', (question, expected) => {
@@ -128,7 +135,8 @@ describe('virtual patient', () => {
   const patient = createVirtualPatient(abdominalPain01.hidden);
 
   test('reports vital signs from the case', async () => {
-    const values = await Promise.all(vitalIds.map((id) => patient.measure(id)));
+    const readings = await Promise.all(vitalIds.map((id) => patient.measure(id)));
+    const values = vitalIds.map((id, i) => readings[i][id]);
     expect(values).toEqual(['98', '122/76', '99', '18', '37.9', '92']);
   });
 

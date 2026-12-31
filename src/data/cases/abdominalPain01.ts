@@ -47,6 +47,8 @@ export const abdominalPain01: MedicalCase = {
       cough: 'לא, אני לא משתעל ואין צפצופים.',
       inhaler: 'לא, אין לי משאף ואף פעם לא היה לי.',
       pregnancy: 'זה לא רלוונטי אצלי.',
+      throat: 'לא, הגרון בסדר.',
+      progress: 'אותו דבר, עדיין כואב לי.',
       injury: 'לא, לא קיבלתי מכה ולא נפלתי.',
       previousEpisodes: 'לא, אף פעם לא היה לי כאב כזה.',
       exposure: 'לא שידוע לי. אף אחד סביבי לא חולה, ולא הייתי בחו״ל.',
@@ -57,6 +59,10 @@ export const abdominalPain01: MedicalCase = {
       familyHistory: 'אין משהו מיוחד במשפחה שאני יודע עליו.',
       diagnosisGuess: 'אני לא יודע מה זה, בשביל זה באתי להיבדק.',
       substances: 'אני לא מעשן. שותה בירה לפעמים בסוף שבוע.',
+    },
+    progressAnswers: {
+      worse: 'יותר גרוע. הכאב חזק יותר ואני מרגיש חם.',
+      better: 'הכאב נחלש קצת, אבל הוא עדיין שם.',
     },
     answersAfterVitals: {
       fever: { after: 'vital.temperature', text: 'הרגשתי קצת חם בבוקר, ועכשיו יצא לך {value} במדידה, אז כנראה שכן.' },
@@ -120,6 +126,9 @@ export const abdominalPain01: MedicalCase = {
       'treat.intravenousAccess': { verdict: 'acceptable', rationale: 'סביר לקראת הערכה כירורגית, למי שמוסמך לכך.' },
       'treat.oxygen': { verdict: 'unnecessary', rationale: 'הסטורציה תקינה ואין קוצר נשימה.' },
       'treat.inhaler': { verdict: 'unnecessary', rationale: 'אין קוצר נשימה ואין צפצופים.' },
+      'treat.aspirin': { verdict: 'unnecessary', rationale: 'לא עוזר כאן, ועלול להגביר דימום אם יידרש ניתוח.' },
+      'treat.epinephrine': { verdict: 'unsafe', rationale: 'אין תגובה אלרגית, והתרופה מאיצה את הלב.' },
+      'treat.oralGlucose': { verdict: 'unnecessary', rationale: 'הסוכר תקין, והאכילה סותרת את הצום.' },
       'treat.oralFluids': { verdict: 'unnecessary', rationale: 'שתייה מרובה סותרת את הצום לקראת ניתוח אפשרי.' },
       'treat.laxative': { verdict: 'unsafe', rationale: 'תרופה משלשלת עלולה להזיק כשיש חשד לדלקת התוספתן.' },
       'treat.antidiarrheal': { verdict: 'unnecessary', rationale: 'אין שלשול.' },
@@ -152,7 +161,9 @@ export const abdominalPain01: MedicalCase = {
       { id: 'management.monitoring', category: 'management', points: 5, description: 'ניטור מדדים', satisfiedByAny: ['treat.monitoring'] },
     ],
     conditionChanges: [
-      { afterMinutes: 30, description: 'הכאב מתגבר והחום עולה.', vitalSigns: { heartRateBpm: 108, temperatureCelsius: 38.4 } },
+      { afterMinutes: 5, after: 'treat.analgesia', condition: 'better', description: 'הכאב נחלש מעט, אבל לא עבר.', vitalSigns: { heartRateBpm: 90 } },
+      { afterMinutes: 2, after: 'treat.laxative', condition: 'worse', description: 'הכאב בבטן התגבר מאוד אחרי התרופה.', vitalSigns: { heartRateBpm: 112 } },
+      { afterMinutes: 30, condition: 'worse', description: 'נועם נראה סובל יותר, והפנים שלו סמוקות.', vitalSigns: { heartRateBpm: 108, temperatureCelsius: 38.4 } },
     ],
     learningPoints: [
       'כאב שמתחיל סביב הטבור ועובר לרביע ימני תחתון מעלה חשד לדלקת התוספתן.',

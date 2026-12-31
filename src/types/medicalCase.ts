@@ -65,16 +65,30 @@ export interface AnswerAfterVital {
   text: string;
 }
 
+/** How the patient is doing compared with their arrival. */
+export type Condition = 'stable' | 'worse' | 'better';
+
+/** A change in the patient over simulated time. */
 export interface ConditionChange {
+  /** Counted from the start of the case, or from giving the treatment in `after`. */
   afterMinutes: number;
+  /** The change happens only if this treatment was given. */
+  after?: TreatmentId;
+  /** The change does not happen if any of these was given in time. */
+  preventedBy?: TreatmentId[];
+  condition: Condition;
+  /** What the player notices. Must not mention a result that needs a measurement. */
   description: string;
   vitalSigns: Partial<VitalSigns>;
+  examination?: Partial<Record<ExaminationId, string>>;
 }
 
 /** Source of truth for a case. Never revealed to the player during a simulation. */
 export interface HiddenProfile {
   /** One scripted answer per topic; the compiler enforces that none is missing. */
   answers: Record<TopicId, string>;
+  /** Replaces the `progress` answer once the patient has changed. */
+  progressAnswers: Record<Exclude<Condition, 'stable'>, string>;
   answersAfterVitals: Partial<Record<TopicId, AnswerAfterVital>>;
   medicalHistory: string[];
   medications: string[];

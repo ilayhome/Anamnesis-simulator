@@ -76,19 +76,27 @@ function findTopics(words: string[], phrases: Phrase[], matches = wordMatches): 
 }
 
 /** True if the text contains any of the phrases, allowing small typos. */
-export function containsPhrase(text: string, phrases: readonly string[]): boolean {
+export function containsPhrase(text: string, phrases: readonly string[], matches = wordResembles): boolean {
   const words = tokenize(text);
   return phrases.some((phrase) => {
     const phraseWords = tokenize(phrase);
     return words.some((_, start) =>
-      phraseWords.every((keyword, i) => start + i < words.length && wordResembles(words[start + i], keyword)),
+      phraseWords.every((keyword, i) => start + i < words.length && matches(words[start + i], keyword)),
     );
   });
 }
 
-/** True if the text mentions the condition under any of its names. */
-export function mentionsTerm(text: string, { names, variants }: MedicalTerm): boolean {
-  return containsPhrase(text, [...names, ...variants]);
+/** True if the text mentions the condition under any of its names. `others` are conditions it may be confused with. */
+export function mentionsTerm(text: string, term: MedicalTerm, others: readonly MedicalTerm[] = []): boolean {
+  if (namesExactly(text, term)) return true;
+  // Opposite conditions may differ by one letter (hypo- and hyperglycemia), so
+  // the exact name of another condition is never treated as a typo.
+  if (others.some((other) => other !== term && namesExactly(text, other))) return false;
+  return containsPhrase(text, [...term.names, ...term.variants]);
+}
+
+function namesExactly(text: string, { names, variants }: MedicalTerm): boolean {
+  return containsPhrase(text, [...names, ...variants], wordMatches);
 }
 
 /** Returns the topics a question asks about, in the order they appear. */
