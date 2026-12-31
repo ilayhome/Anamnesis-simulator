@@ -11,6 +11,8 @@ export const trainingLevels = {
 
 export type TrainingLevel = keyof typeof trainingLevels;
 export const trainingLevelIds = Object.keys(trainingLevels) as TrainingLevel[];
+/** Levels a player can use for now. Add the others here to bring back the choice. */
+export const offeredLevelIds: readonly TrainingLevel[] = ['basicMedic'];
 
 export const treatments = {
   'treat.nilByMouth': 'צום: בלי אוכל ושתייה',

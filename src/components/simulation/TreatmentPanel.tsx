@@ -11,7 +11,7 @@ import {
   dispositionIds,
   dispositions,
   needsConsultation,
-  trainingLevelIds,
+  offeredLevelIds,
   trainingLevels,
   treatmentGroups,
   treatments as treatmentLabels,
@@ -70,12 +70,15 @@ export function TreatmentPanel(props: Props) {
   return (
     <View style={styles.panel}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Section title={t.trainingLevel} hint={t.trainingLevelHint}>
-          {trainingLevelIds.map((id) => (
-            <Choice key={id} kind="radio" label={trainingLevels[id]} selected={id === level} onPress={() => onChangeLevel(id)} />
-          ))}
-        </Section>
+        {offeredLevelIds.length > 1 && (
+          <Section title={t.trainingLevel} hint={t.trainingLevelHint}>
+            {offeredLevelIds.map((id) => (
+              <Choice key={id} kind="radio" label={trainingLevels[id]} selected={id === level} onPress={() => onChangeLevel(id)} />
+            ))}
+          </Section>
+        )}
         <Section title={t.treatmentsTitle} hint={t.treatmentsHint}>
+          <Text style={typography.caption}>{t.scopeOf(trainingLevels[level])}</Text>
           {treatmentGroups.map(({ label, treatments: ids }) => (
             <View key={label} style={styles.group}>
               <Text accessibilityRole="header" style={styles.groupTitle}>{label}</Text>

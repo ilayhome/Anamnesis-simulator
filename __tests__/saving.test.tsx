@@ -167,3 +167,12 @@ test('achievements follow their rules', () => {
   expect(earned(won)).toEqual(['firstCase', 'firstVictory', 'noHints', 'noMistakes', 'timedVictory', 'perfectScore', 'allCases']);
   expect(earned({ ...won, debriefing: { ...won.debriefing, hints: 1, wrongDiagnoses: 1 }, timed: false })).not.toContain('noHints');
 });
+
+test('only the medic level is offered, also to a player who saved another one', async () => {
+  await AsyncStorage.setItem('sessions.v1', '{"sessions":{},"trainingLevel":"physician"}');
+  await renderRouter('./src/app', { initialUrl: '/simulation/abdominal-pain-01' });
+  await fireEvent.press(await screen.findByRole('tab', { name: he.simulation.treatment }));
+  expect(screen.queryByText(he.simulation.trainingLevel)).toBeNull();
+  expect(screen.getByText(he.simulation.scopeOf('חובש'))).toBeTruthy();
+  expect(JSON.parse((await AsyncStorage.getItem('sessions.v1'))!).trainingLevel).toBe('basicMedic');
+});

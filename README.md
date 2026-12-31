@@ -68,7 +68,8 @@ React Native, Expo SDK 58, TypeScript, Expo Router. No backend, accounts, paid s
 - Time is simulated: each understood question, measurement, examination and treatment takes minutes
   (`ACTION_MINUTES`). A case's `conditionChanges` then change the vital signs and findings, after a
   treatment or when time passes. A deterioration that treatment would have prevented costs points.
-- **Scope of practice:** `managementActions.ts` lists the levels that may give each treatment. A medic
+- **Scope of practice:** `managementActions.ts` lists the levels that may give each treatment. For now only the
+  medic level is offered (`offeredLevelIds`). A medic
   may open an infusion only after the *consult a senior caregiver* action, which reveals nothing about the case.
 - **Case ids:** `parade-<problem>-<soldier>` and `practice-<problem>-<soldier>` are the same problem with
   separate sessions; both keep one best score. A case's `subject` follows the complaint, never the diagnosis.

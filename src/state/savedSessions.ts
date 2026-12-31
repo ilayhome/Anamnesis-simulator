@@ -1,6 +1,6 @@
 import { createPatient, getCase } from '@/data/caseRepository';
 import { replay } from '@/engine/actionLog';
-import { trainingLevelIds, type TrainingLevel } from '@/engine/managementActions';
+import { offeredLevelIds, type TrainingLevel } from '@/engine/managementActions';
 import type { VirtualPatient } from '@/engine/virtualPatient';
 import { load, save } from '@/services/storage';
 
@@ -44,7 +44,7 @@ export async function restoreSessions(): Promise<Restored> {
   const saved = (await load(KEY)) as Partial<Saved> | null;
   const level = saved?.trainingLevel;
   const restored: Restored = {
-    trainingLevel: level && trainingLevelIds.includes(level) ? level : 'basicMedic',
+    trainingLevel: level && offeredLevelIds.includes(level) ? level : 'basicMedic',
     sessions: {},
     parade: validParade(saved?.parade),
     patients: {},
