@@ -21,7 +21,7 @@ export const examinationRegions: Record<ExaminationId, readonly RegionId[]> = {
   'exam.pupils': ['head'],
   'exam.faceAndSpeech': ['head'],
   'exam.limbStrength': ['limbs'],
-  'exam.neckStiffness': ['neck'],
+  'exam.neckStiffness': ['neck', 'head'],
   'exam.spine': ['back'],
   'exam.limbInjury': ['limbs'],
   'exam.jointRange': ['limbs'],

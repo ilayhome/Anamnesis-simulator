@@ -153,6 +153,9 @@ function useSimulationState(restored: Restored) {
         await act(caseId, 'treat', treatments, () => ({ givenTreatments: treatments }));
       },
 
+      consult: (caseId: string) =>
+        act(caseId, 'consult', undefined as never, (session, _, { minutes }) => ({ consultedAt: session.consultedAt ?? minutes })),
+
       wait: (caseId: string, minutes: number) => act(caseId, 'wait', minutes, () => ({})),
 
       hint: (caseId: string) =>
@@ -174,7 +177,13 @@ function useSimulationState(restored: Restored) {
               recorded.current.add(patient);
               reward = player.record(caseId, debriefing, session.mode === 'timed');
               const { score, outcome, diagnosis, missedCritical, unsafeActions } = debriefing;
-              const result = { score, outcome, diagnosis, criticalErrors: missedCritical.length + unsafeActions.length };
+              const result = {
+                score,
+                outcome,
+                diagnosis,
+                criticalErrors: missedCritical.length + unsafeActions.length,
+                details: { debriefing, note: session.note, timedOut },
+              };
               setParade((current) =>
                 current?.caseIds[current.results.length] === caseId && !current.closed
                   ? { ...current, results: [...current.results, result] }
@@ -230,7 +239,19 @@ export function useGameMode() {
 
 export function useParade() {
   const { parade, startParade, closeParade } = useSimulationContext();
-  return { parade: parade?.closed ? undefined : parade, startParade, closeParade };
+  return {
+    parade: parade?.closed ? undefined : parade,
+    /** The latest parade, once it is over. */
+    previous: parade?.closed ? parade : undefined,
+    startParade,
+    closeParade,
+  };
+}
+
+/** What happened with a soldier who was already seen, in the current parade or in the latest one. */
+export function useParadeDetails(caseId: string) {
+  const { parade } = useSimulationContext();
+  return parade?.results[parade.caseIds.indexOf(caseId)]?.details;
 }
 
 /** Simulated minutes of every started and unfinished case, by case id. */

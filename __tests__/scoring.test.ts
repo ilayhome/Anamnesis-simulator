@@ -29,7 +29,7 @@ async function play({ investigate = true, diagnoses = ['אפנדציטיס'], pl
 
 test('a complete investigation and safe plan score 100', async () => {
   const result = await play();
-  expect(result).toMatchObject({ outcome: 'victory', score: 100, missed: [], missedCritical: [], unsafeActions: [] });
+  expect(result).toMatchObject({ outcome: 'victory', score: 100, deductions: [], missedCritical: [], unsafeActions: [] });
 });
 
 test('a lucky guess is not a victory', async () => {
@@ -74,4 +74,38 @@ test('treatment is judged by training level', async () => {
 test('unnecessary treatment costs a few points', async () => {
   const treatments = [...bestPlan.treatments, 'treat.oxygen' as const];
   expect(await play({ plan: { treatments } })).toMatchObject({ outcome: 'victory', score: 98 });
+});
+
+test('a medic may give an infusion only after consulting a senior caregiver', async () => {
+  const give = async (consultFirst: boolean) => {
+    const patient = createVirtualPatient(abdominalPain01.hidden);
+    if (consultFirst) await patient.consult();
+    await patient.treat(['treat.intravenousAccess']);
+    if (!consultFirst) await patient.consult();
+    return patient.finish({ ...bestPlan });
+  };
+  const early = await give(false);
+  expect(early.incorrectActions).toMatchObject([{ notConsulted: true }]);
+  expect(early.deductions).toContainEqual(expect.objectContaining({ reason: 'notConsulted', points: 5 }));
+  const approved = await give(true);
+  expect(approved.incorrectActions).toEqual([]);
+  expect(approved.score).toBe(early.score + 5);
+});
+
+test('the listed deductions always add up to the lost points', async () => {
+  const investigations = [true, false];
+  const plans: Partial<ManagementPlan>[] = [
+    {},
+    { disposition: 'refer.within24h', alternativeDiagnoses: ['גסטרו'] },
+    { disposition: 'refer.none', treatments: ['treat.epinephrine', 'treat.oxygen', 'treat.laxative', 'treat.intravenousAccess'] },
+  ];
+  for (const investigate of investigations) {
+    for (const plan of plans) {
+      for (const diagnoses of [['אפנדציטיס'], ['גסטרו'], [...Array<string>(20).fill('גסטרו'), 'אפנדציטיס']]) {
+        const { score, deductions } = await play({ investigate, plan, diagnoses });
+        expect(deductions.reduce((sum, { points }) => sum + points, 0)).toBe(100 - score);
+        expect(deductions.every(({ points }) => points > 0)).toBe(true);
+      }
+    }
+  }
 });

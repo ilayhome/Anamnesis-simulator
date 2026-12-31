@@ -19,6 +19,8 @@ export interface ParadeResult {
   outcome: Debriefing['outcome'];
   criticalErrors: number;
   diagnosis: string;
+  /** Everything needed to look back at this soldier later. Missing in results saved by older versions. */
+  details?: { debriefing: Debriefing; note: VisitNote; timedOut: boolean };
 }
 
 /** Soldiers are seen in order: the next one is at index `results.length`. */
@@ -64,6 +66,8 @@ export interface Session extends Plan {
   examinations: Partial<Record<ExaminationId, string>>;
   diagnosisAttempts: { text: string; result: DiagnosisResult }[];
   givenTreatments: TreatmentId[];
+  /** Simulated minute when a senior caregiver was first consulted. */
+  consultedAt?: number;
   status: PatientStatus;
   notice?: Notice;
   mode: GameMode;

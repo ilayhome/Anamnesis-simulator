@@ -165,6 +165,7 @@ function Simulation({ patient }: { patient: PublicCase }) {
           )}
           {section === 'vitals' && (
             <VitalsPanel
+              appearance={appearanceOf(id)}
               results={session.vitals}
               measuredAt={session.measuredAt}
               onMeasure={(vital) => actions.measure(id, vital)}
@@ -193,12 +194,14 @@ function Simulation({ patient }: { patient: PublicCase }) {
               level={trainingLevel}
               treatments={session.treatments}
               given={session.givenTreatments}
+              consulted={session.consultedAt !== undefined}
               disposition={session.disposition}
               diagnosed={session.diagnosisAttempts.length > 0}
               solved={solved}
               onChangeLevel={setTrainingLevel}
               onChange={(change) => actions.changePlan(id, change)}
               onGive={() => actions.giveTreatments(id)}
+              onConsult={() => actions.consult(id)}
               onWait={(minutes) => actions.wait(id, minutes)}
               onDocument={() => router.push({ pathname: '/note/[caseId]', params: { caseId: id } })}
               onFinish={() => actions.finish(id)}

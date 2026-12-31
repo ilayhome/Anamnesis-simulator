@@ -66,17 +66,21 @@ React Native, Expo SDK 58, TypeScript, Expo Router. No backend, accounts, paid s
 - Time is simulated: each understood question, measurement, examination and treatment takes minutes
   (`ACTION_MINUTES`). A case's `conditionChanges` then change the vital signs and findings, after a
   treatment or when time passes. A deterioration that treatment would have prevented costs points.
+- **Scope of practice:** `managementActions.ts` lists the levels that may give each treatment. A medic
+  may open an infusion only after the *consult a senior caregiver* action, which reveals nothing about the case.
+- **Deductions:** `scoring.ts` lists every reason for losing points; they always add up to 100 minus the score.
 - An examination also earns the credit for questions it already answers (`EXAMINATION_ANSWERS`).
 - A hint names a missing history, vital signs or examination criterion, never the diagnosis or treatment.
 - An unfinished case is saved as a log of the player's actions (`actionLog.ts`). When the app opens,
-  a new patient replays the log, so hidden case data is never saved. Changing a case's content may
+  a new patient replays the log, so the hidden data of an open case is never saved. Changing a case's content may
   change how a saved log replays.
 - Questions no patient understood are kept on the device and leave it only through the share button.
 - XP is the sum of the best score in each case, so replaying helps only when it improves the score.
 - **Sick parade:** `drawParade` picks different problems and soldiers, and avoids those of the previous
   parade. A case id such as `parade-ankle-3` holds both, so saved cases can be rebuilt. `build.ts`
   completes each problem with a healthy soldier's answers and findings, and `{male|female}` texts
-  follow the soldier. Best scores are kept per problem, whoever the soldier was.
+  follow the soldier. The debriefing of every soldier already seen is saved with the parade and can be
+  opened from the list, until the next parade starts. Best scores are kept per problem, whoever the soldier was.
 - **Visit note:** free text. The add button inserts only what the player has already discovered. The
   note is saved with the case, shown in the debriefing and never scored.
 - Body sounds are synthesized illustrations, not clinical recordings.

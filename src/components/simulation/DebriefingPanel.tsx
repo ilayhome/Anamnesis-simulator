@@ -9,9 +9,9 @@ import { CountUp } from '@/components/motion/CountUp';
 import { FadeInItem } from '@/components/motion/FadeInItem';
 import { ProgressBar } from '@/components/motion/ProgressBar';
 import { RewardCard } from '@/components/progress/RewardCard';
-import { PENALTIES, type Debriefing } from '@/engine/scoring';
+import type { Debriefing } from '@/engine/scoring';
 import { he } from '@/i18n/he';
-import { caseSummary } from '@/presentation/caseSummary';
+import { caseSummary, deductionText } from '@/presentation/caseSummary';
 import { shareText } from '@/services/share';
 import { usePlayer, type Reward } from '@/state/PlayerProvider';
 import { noteSections, type VisitNote } from '@/state/session';
@@ -28,20 +28,22 @@ interface Props {
   debriefing: Debriefing;
   reward?: Reward;
   timedOut?: boolean;
+  /** Looking back at a finished case, so there is nothing to celebrate again. */
+  review?: boolean;
   note: VisitNote;
   onPlayAgain?(): void;
   doneLabel: string;
   onDone(): void;
 }
 
-export function DebriefingPanel({ patient, debriefing: d, reward, timedOut, note, onPlayAgain, doneLabel, onDone }: Props) {
+export function DebriefingPanel({ patient, debriefing: d, reward, timedOut, review, note, onPlayAgain, doneLabel, onDone }: Props) {
   const scale = useSharedValue(0.4);
   useEffect(() => scale.set(withSpring(1, celebrateSpring)), [scale]);
   const iconStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
 
   const { play, vibrate } = usePlayer();
   useEffect(() => {
-    if (d.outcome !== 'victory') return;
+    if (review || d.outcome !== 'victory') return;
     play('success');
     vibrate('success');
     // Celebrate once; changing a setting later must not repeat it.
@@ -56,7 +58,7 @@ export function DebriefingPanel({ patient, debriefing: d, reward, timedOut, note
   return (
     <ScrollView contentContainerStyle={styles.content}>
       <View style={styles.hero}>
-        {d.outcome === 'victory' && <Burst radius={150} />}
+        {d.outcome === 'victory' && !review && <Burst radius={150} />}
         <Animated.View style={iconStyle}>
           <Ionicons name={outcomeIcons[d.outcome]} size={72} color={heroColor} />
         </Animated.View>
@@ -80,7 +82,16 @@ export function DebriefingPanel({ patient, debriefing: d, reward, timedOut, note
             <ProgressBar progress={points / max} delay={duration.reveal + index * 250} />
           </View>
         ))}
-        {d.hints > 0 && <Text style={styles.penalty}>{t.hints(d.hints, d.hints * PENALTIES.hint)}</Text>}
+      </Card>
+
+      <Card title={t.deductions}>
+        {d.deductions.length === 0 && <Text style={typography.body}>{t.noDeductions}</Text>}
+        {d.deductions.map((item) => (
+          <View key={`${item.reason}-${item.category}-${item.description}`} accessible style={styles.item}>
+            <Text style={[typography.body, styles.fill]}>{deductionText(item)}</Text>
+            <Text style={styles.penalty}>{t.lost(item.points)}</Text>
+          </View>
+        ))}
       </Card>
 
       <Card title={t.expectedDiagnosis}>
@@ -101,16 +112,10 @@ export function DebriefingPanel({ patient, debriefing: d, reward, timedOut, note
         items={[
           ...d.preventableDeteriorations.map(t.preventable),
           ...d.incorrectActions.map((action) =>
-            action.outOfScope ? explain({ ...action, rationale: t.outOfScope }) : explain(action),
+            action.notConsulted ? explain({ ...action, rationale: t.notConsulted }) : action.outOfScope ? explain({ ...action, rationale: t.outOfScope }) : explain(action),
           ),
           ...(d.wrongDiagnoses > 0 ? [t.wrongDiagnoses(d.wrongDiagnoses)] : []),
         ]}
-      />
-      <List
-        title={t.missed}
-        icon="remove-circle"
-        color={colors.textMuted}
-        items={[...d.missed.map(withCategory), ...d.partlyMet.map((item) => t.partly(withCategory(item)))]}
       />
       <List title={t.correct} icon="checkmark-circle" color={colors.accent} items={d.met.map(withCategory)} />
       <List title={t.differentials} icon="git-branch" color={colors.accent} items={d.differentials.map((names) => names.join(' · '))} />

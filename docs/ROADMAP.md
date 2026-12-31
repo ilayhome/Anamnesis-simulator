@@ -18,6 +18,8 @@ Each phase ends with a stop for the owner's approval.
   summary sharing, app icon
 - [x] **Sick parade and documentation:** an animation for every treatment, a visit note, and several
   soldiers one after another with eleven new draft problems
+- [x] **Medic's authority:** referral urgency, vital signs and treatments of the sick parade aligned with a
+  medic's role, consultation before an infusion, stiff neck questions, and point-by-point deductions
 - [ ] **5. Backend:** Supabase, sign-in, hidden case data moved to the server
 - [ ] **6. AI patient:** server-side Claude API (paid; needs explicit approval)
 - [ ] **7. More game modes and store release** (needs explicit approval)
@@ -27,6 +29,6 @@ Each phase ends with a stop for the owner's approval.
 - Medical review of all eight cases and eleven sick parade problems (`scripts/medical-review.js` writes the document), including scoring, penalties, condition changes and their
   timing, body sounds,
   accepted names (`medicalTerms.ts`) and
-  scope of practice (`restrictedTo` in `managementActions.ts`).
+  scope of practice (`managementActions.ts`), including which medicines a medic may hand out.
 - Confirm the keyboard fix on a real Android phone (RTL and fonts were confirmed in phase 1).
 - Sound, vibration and animation speed have not been checked on a real phone.

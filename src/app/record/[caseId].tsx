@@ -30,7 +30,7 @@ export default function RecordScreen() {
 /** Everything the player has discovered so far, and nothing else. */
 function PatientRecord({ patient }: { patient: PublicCase }) {
   const { session, hasProgress } = useSimulation(patient.id);
-  const { status, vitalHistory, givenTreatments, diagnosisAttempts } = session;
+  const { status, vitalHistory, givenTreatments, consultedAt, diagnosisAttempts } = session;
   const examined = examinationIds.filter((id) => session.examinations[id] !== undefined);
   const answers = understoodAnswers(session);
 
@@ -91,7 +91,8 @@ function PatientRecord({ patient }: { patient: PublicCase }) {
             <Entry key={index} label={text} text={he.simulation.diagnosisResult[result]} />
           ))}
         </Section>
-        <Section title={t.treatments} show={givenTreatments.length > 0}>
+        <Section title={t.treatments} show={givenTreatments.length > 0 || consultedAt !== undefined}>
+          {consultedAt !== undefined && <Text style={typography.body}>{t.at(consultedAt, t.consulted)}</Text>}
           {givenTreatments.map((id) => (
             <Text key={id} style={typography.body}>{treatments[id]}</Text>
           ))}

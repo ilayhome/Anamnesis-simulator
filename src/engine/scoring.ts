@@ -3,6 +3,7 @@ import type { HiddenProfile, ScoreCategory } from '@/types/medicalCase';
 import {
   dispositions,
   isWithinScope,
+  needsConsultation,
   treatments,
   type DispositionId,
   type TrainingLevel,
@@ -29,6 +30,8 @@ export interface ManagementPlan {
 export interface PlayerRecord {
   /** Ids of topics asked, vital signs measured, examinations and diagnosis results. */
   performed: ReadonlySet<string>;
+  /** Treatments given only after consulting a senior caregiver. */
+  approved: ReadonlySet<TreatmentId>;
   wrongDiagnoses: number;
   hints: number;
   minutes: number;
@@ -39,6 +42,15 @@ export interface PlayerRecord {
 interface CriterionResult {
   category: ScoreCategory;
   description: string;
+}
+
+/** One reason for losing points. All of them add up to the difference from 100. */
+export interface Deduction {
+  /** Missing for hints, which lower the total and not a category. */
+  category?: ScoreCategory;
+  reason: 'missed' | 'partly' | 'unsafe' | 'outOfScope' | 'notConsulted' | 'unnecessary' | 'deterioration' | 'wrongDiagnoses' | 'hints';
+  description: string;
+  points: number;
 }
 
 export interface Debriefing {
@@ -56,11 +68,10 @@ export interface Debriefing {
   differentials: (readonly string[])[];
   wrongDiagnoses: number;
   met: CriterionResult[];
-  partlyMet: CriterionResult[];
-  missed: CriterionResult[];
+  deductions: Deduction[];
   missedCritical: string[];
   unsafeActions: { label: string; rationale: string }[];
-  incorrectActions: { label: string; rationale: string; outOfScope: boolean }[];
+  incorrectActions: { label: string; rationale: string; outOfScope: boolean; notConsulted: boolean }[];
   explainedActions: { label: string; rationale: string }[];
   redFlags: string[];
   learningPoints: string[];
@@ -77,8 +88,7 @@ export function evaluate(profile: HiddenProfile, record: PlayerRecord, plan: Man
   const earned: Record<ScoreCategory, number> = { history: 0, vitals: 0, examination: 0, diagnosis: 0, management: 0 };
   const max: Record<ScoreCategory, number> = { ...earned };
   const met: CriterionResult[] = [];
-  const partlyMet: CriterionResult[] = [];
-  const missed: CriterionResult[] = [];
+  const deductions: Deduction[] = [];
   const missedCritical: string[] = [];
 
   for (const { category, points, description, satisfiedByAny, partial, critical } of profile.scoring) {
@@ -88,13 +98,19 @@ export function evaluate(profile: HiddenProfile, record: PlayerRecord, plan: Man
       met.push({ category, description });
     } else if (partial?.satisfiedByAny.some((id) => done.has(id))) {
       earned[category] += partial.points;
-      partlyMet.push({ category, description });
-    } else if (critical) {
-      missedCritical.push(description);
+      deductions.push({ category, reason: 'partly', description, points: points - partial.points });
     } else {
-      missed.push({ category, description });
+      deductions.push({ category, reason: 'missed', description, points });
+      if (critical) missedCritical.push(description);
     }
   }
+
+  /** A category never drops below zero, so a penalty may cost less than its full points. */
+  const penalize = (category: ScoreCategory, reason: Deduction['reason'], description: string, penalty: number) => {
+    const points = Math.min(earned[category], penalty);
+    earned[category] -= points;
+    if (points > 0) deductions.push({ category, reason, description, points });
+  };
 
   const unsafeActions: Debriefing['unsafeActions'] = [];
   const incorrectActions: Debriefing['incorrectActions'] = [];
@@ -104,33 +120,35 @@ export function evaluate(profile: HiddenProfile, record: PlayerRecord, plan: Man
     ...plan.treatments.map((id) => ({
       label: treatments[id] as string,
       ...profile.treatments[id],
-      outOfScope: !isWithinScope(id, plan.level),
+      outOfScope: !isWithinScope(id, plan.level, record.approved.has(id)),
+      notConsulted: needsConsultation(id, plan.level) && !record.approved.has(id),
     })),
     ...(plan.disposition
-      ? [{ label: dispositions[plan.disposition], ...profile.dispositions[plan.disposition], outOfScope: false }]
+      ? [{ label: dispositions[plan.disposition], ...profile.dispositions[plan.disposition], outOfScope: false, notConsulted: false }]
       : []),
   ];
-  for (const { label, verdict, rationale, outOfScope } of chosen) {
+  for (const { label, verdict, rationale, outOfScope, notConsulted } of chosen) {
     if (verdict === 'unsafe') {
-      earned.management -= PENALTIES.unsafe;
+      penalize('management', 'unsafe', label, PENALTIES.unsafe);
       unsafeActions.push({ label, rationale });
     } else if (outOfScope || verdict === 'unnecessary') {
-      earned.management -= outOfScope ? PENALTIES.outOfScope : PENALTIES.unnecessary;
-      incorrectActions.push({ label, rationale, outOfScope });
+      const reason = notConsulted ? 'notConsulted' : outOfScope ? 'outOfScope' : 'unnecessary';
+      penalize('management', reason, label, outOfScope ? PENALTIES.outOfScope : PENALTIES.unnecessary);
+      incorrectActions.push({ label, rationale, outOfScope, notConsulted });
     } else {
       explainedActions.push({ label, rationale });
     }
   }
-  earned.management -= record.preventableDeteriorations.length * PENALTIES.preventableDeterioration;
-  earned.diagnosis -= record.wrongDiagnoses * PENALTIES.wrongDiagnosis;
+  for (const description of record.preventableDeteriorations) {
+    penalize('management', 'deterioration', description, PENALTIES.preventableDeterioration);
+  }
+  penalize('diagnosis', 'wrongDiagnoses', String(record.wrongDiagnoses), record.wrongDiagnoses * PENALTIES.wrongDiagnosis);
 
-  const categories = CATEGORIES.map((category) => ({
-    category,
-    points: Math.max(0, earned[category]),
-    max: max[category],
-  }));
+  const categories = CATEGORIES.map((category) => ({ category, points: earned[category], max: max[category] }));
   const total = categories.reduce((sum, { points }) => sum + points, 0);
-  const score = Math.max(0, total - record.hints * PENALTIES.hint);
+  const hintPoints = Math.min(total, record.hints * PENALTIES.hint);
+  if (hintPoints > 0) deductions.push({ reason: 'hints', description: String(record.hints), points: hintPoints });
+  const score = total - hintPoints;
   const solved = done.has('diagnosis.correct');
   const hasCriticalError = missedCritical.length > 0 || unsafeActions.length > 0;
 
@@ -146,8 +164,7 @@ export function evaluate(profile: HiddenProfile, record: PlayerRecord, plan: Man
     differentials: profile.differentialDiagnoses.map(({ names }) => names),
     wrongDiagnoses: record.wrongDiagnoses,
     met,
-    partlyMet,
-    missed,
+    deductions,
     missedCritical,
     unsafeActions,
     incorrectActions,

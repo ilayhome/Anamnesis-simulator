@@ -10,6 +10,7 @@ import { useActionRun } from '@/components/useActionRun';
 import {
   dispositionIds,
   dispositions,
+  needsConsultation,
   trainingLevelIds,
   trainingLevels,
   treatmentIds,
@@ -32,12 +33,15 @@ interface Props {
   treatments: TreatmentId[];
   /** Already given; these cannot be taken back. */
   given: TreatmentId[];
+  /** A senior caregiver was already consulted. */
+  consulted: boolean;
   disposition?: DispositionId;
   diagnosed: boolean;
   solved: boolean;
   onChangeLevel(level: TrainingLevel): void;
   onChange(change: Partial<Plan>): void;
   onGive(): void;
+  onConsult(): void;
   onWait(minutes: number): void;
   onDocument(): void;
   onFinish(): void;
@@ -46,8 +50,8 @@ interface Props {
 const WAIT_MINUTES = 5;
 
 export function TreatmentPanel(props: Props) {
-  const { appearance, level, treatments, given, disposition, diagnosed, solved } = props;
-  const { onChangeLevel, onChange, onGive, onWait, onDocument, onFinish } = props;
+  const { appearance, level, treatments, given, consulted, disposition, diagnosed, solved } = props;
+  const { onChangeLevel, onChange, onGive, onConsult, onWait, onDocument, onFinish } = props;
   const { active, start, stop } = useActionRun<TreatmentId>(() => duration.treatment);
   const Scene = active && treatmentScenes[active];
 
@@ -76,9 +80,12 @@ export function TreatmentPanel(props: Props) {
               label={treatmentLabels[id]}
               selected={treatments.includes(id)}
               note={given.includes(id) ? t.given : undefined}
+              hint={needsConsultation(id, level) ? (consulted ? t.approved : t.needsConsultation) : undefined}
               onPress={() => toggle(id)}
             />
           ))}
+          <MenuButton icon="call" label={t.consult} onPress={consulted ? undefined : onConsult} disabledNote={t.consultDone} />
+          {consulted && <Text accessibilityLiveRegion="polite" style={typography.caption}>{t.consultAnswer}</Text>}
           <MenuButton icon="medkit" label={t.giveTreatments} onPress={newTreatments.length > 0 ? give : undefined} disabledNote={t.nothingToGive} />
           <MenuButton icon="hourglass" label={t.wait(WAIT_MINUTES)} onPress={() => onWait(WAIT_MINUTES)} />
         </Section>
@@ -126,6 +133,8 @@ interface ChoiceProps {
   selected: boolean;
   /** Explains why the choice is locked. */
   note?: string;
+  /** Something to know before choosing. */
+  hint?: string;
   onPress(): void;
 }
 
@@ -134,11 +143,12 @@ const choiceIcons = {
   checkbox: { on: 'checkbox', off: 'square-outline' },
 } as const;
 
-function Choice({ kind, label, selected, note, onPress }: ChoiceProps) {
+function Choice({ kind, label, selected, note, hint, onPress }: ChoiceProps) {
   return (
     <PressableScale
       accessibilityRole={kind}
       accessibilityLabel={note ? `${label}, ${note}` : label}
+      accessibilityHint={hint}
       accessibilityState={{ checked: selected, disabled: note !== undefined }}
       disabled={note !== undefined}
       onPress={onPress}
@@ -149,7 +159,10 @@ function Choice({ kind, label, selected, note, onPress }: ChoiceProps) {
         size={24}
         color={selected ? colors.accent : colors.textMuted}
       />
-      <Text style={[typography.body, styles.choiceLabel]}>{label}</Text>
+      <View style={styles.choiceLabel}>
+        <Text style={typography.body}>{label}</Text>
+        {hint && <Text style={typography.caption}>{hint}</Text>}
+      </View>
       {note && <Text style={typography.caption}>{note}</Text>}
     </PressableScale>
   );

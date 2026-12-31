@@ -1,4 +1,4 @@
-import type { Debriefing } from '@/engine/scoring';
+import type { Debriefing, Deduction } from '@/engine/scoring';
 import { he } from '@/i18n/he';
 import { hasNote, type VisitNote } from '@/state/session';
 import type { PublicCase } from '@/types/medicalCase';
@@ -6,6 +6,10 @@ import type { PublicCase } from '@/types/medicalCase';
 import { noteText } from './visitNote';
 
 const t = he.debriefing;
+
+/** One reason for losing points, without the points. */
+export const deductionText = ({ category, reason, description }: Deduction) =>
+  `${category ? `${t.categories[category]}: ` : ''}${t.deduction[reason](description)}`;
 
 /** Plain text of a finished case, for sending to an instructor. */
 export function caseSummary(patient: PublicCase, d: Debriefing, timedOut = false, note: VisitNote = {}): string {
@@ -30,7 +34,7 @@ export function caseSummary(patient: PublicCase, d: Debriefing, timedOut = false
       ...d.incorrectActions.map(({ label }) => label),
       ...(d.wrongDiagnoses > 0 ? [t.wrongDiagnoses(d.wrongDiagnoses)] : []),
     ]),
-    ...list(t.missed, [...d.missed.map(described), ...d.partlyMet.map((item) => t.partly(described(item)))]),
+    ...list(t.deductions, d.deductions.map((item) => `${deductionText(item)} (${t.lost(item.points)})`)),
     ...list(t.correct, d.met.map(described)),
     ...(hasNote(note) ? ['', he.note.yours, ...noteText(note)] : []),
     '',

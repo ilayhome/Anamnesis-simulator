@@ -52,7 +52,7 @@ const TOPICS = {
   relieving: 'מה מקל', painkillers: 'משככי כאבים שנלקחו', triggers: 'מה גרם או קדם לזה', fever: 'חום והזעה', generalSymptoms: 'חולשה, סחרחורת, עילפון',
   nauseaVomiting: 'בחילה והקאה', bleeding: 'דימום', heartburn: 'צרבת', hydration: 'שתייה והתייבשות', appetite: 'תיאבון ואכילה', bowel: 'יציאות',
   bloating: 'נפיחות בבטן', urination: 'שתן', testicularSymptoms: 'כאב באשכים', chestBreathing: 'כאב בחזה וקוצר נשימה', cough: 'שיעול וצפצופים',
-  throat: 'גרון ובליעה', neurological: 'תסמינים נוירולוגיים', progress: 'איך עכשיו', inhaler: 'שימוש במשאף', pregnancy: 'היריון ומחזור',
+  throat: 'גרון ובליעה', neurological: 'תסמינים נוירולוגיים', neckStiffness: 'התקשות בעורף', progress: 'איך עכשיו', inhaler: 'שימוש במשאף', pregnancy: 'היריון ומחזור',
   injury: 'חבלה או פציעה', previousEpisodes: 'אירועים קודמים', exposure: 'מקרים דומים בסביבה', medicalHistory: 'מחלות רקע', medications: 'תרופות קבועות',
   allergies: 'אלרגיות', surgeries: 'ניתוחים ואשפוזים', familyHistory: 'מחלות במשפחה', diagnosisGuess: 'המטופל נשאל על אבחנה', substances: 'עישון, אלכוהול וסמים',
 };
@@ -215,7 +215,7 @@ const intro = [
     ['רמז', `${PENALTIES.hint} נקודות פחות`],
     ...restricted.map(([id, levels]) => [
       `סמכות: ${management.treatments[id]}`,
-      `רק ${levels.map((level) => management.trainingLevels[level]).join(', ')}`,
+      `${levels.map((level) => management.trainingLevels[level]).join(', ')}. ${management.trainingLevels.basicMedic}: רק אחרי התייעצות עם רופא או פרמדיק`,
     ]),
     ['סמכות: שאר הטיפולים', 'פתוחים לכל הרמות במשחק. נדרשת בדיקה מול הכללים בפועל.'],
   ]),

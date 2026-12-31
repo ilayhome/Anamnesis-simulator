@@ -109,7 +109,7 @@ describe('a complete investigation and timely treatment scores 100', () => {
       exams: ['exam.consciousness', 'exam.faceAndSpeech'],
       diagnosis: 'סוכר נמוך',
       treatments: ['treat.oralGlucose', 'treat.monitoring'],
-      disposition: 'refer.within24h',
+      disposition: 'refer.urgent',
       alternatives: ['שבץ', 'חרדה'],
     },
     {
@@ -171,6 +171,6 @@ describe('a complete investigation and timely treatment scores 100', () => {
       disposition: play.disposition,
       alternativeDiagnoses: [...play.alternatives],
     });
-    expect(debriefing).toMatchObject({ outcome: 'victory', score: 100, missed: [], preventableDeteriorations: [] });
+    expect(debriefing).toMatchObject({ outcome: 'victory', score: 100, deductions: [], preventableDeteriorations: [] });
   });
 });

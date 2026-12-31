@@ -3,13 +3,14 @@ import type { ComponentProps } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ActionOverlay } from '@/components/ActionOverlay';
-import { deviceDuration, devices } from '@/components/equipment/devices';
+import { deviceDuration, devices, isManual } from '@/components/equipment/devices';
 import { READY } from '@/components/equipment/ScreenReading';
 import { VitalsMonitor } from '@/components/monitor/VitalsMonitor';
 import { PressableScale } from '@/components/motion/PressableScale';
 import { useActionRun } from '@/components/useActionRun';
 import { measuredBy, vitalIds, vitals, type VitalId } from '@/engine/clinicalActions';
 import { he } from '@/i18n/he';
+import type { PatientAppearance } from '@/presentation/patientAppearance';
 import type { Session } from '@/state/SimulationProvider';
 import { colors, radius, spacing, typography } from '@/theme';
 
@@ -23,12 +24,13 @@ const icons: Record<VitalId, ComponentProps<typeof Ionicons>['name']> = {
 };
 
 interface Props {
+  appearance: PatientAppearance;
   results: Session['vitals'];
   measuredAt: Session['measuredAt'];
   onMeasure(vital: VitalId): void;
 }
 
-export function VitalsPanel({ results, measuredAt, onMeasure }: Props) {
+export function VitalsPanel({ appearance, results, measuredAt, onMeasure }: Props) {
   const { active, start, stop } = useActionRun<VitalId>(deviceDuration);
   // Results stay hidden until their device has finished.
   const shown = { ...results };
@@ -78,8 +80,8 @@ export function VitalsPanel({ results, measuredAt, onMeasure }: Props) {
           key={active}
           label={he.simulation.measuring(vitals[active].label)}
           time={deviceDuration(active)}
-          beepAt={READY}
-          render={(progress) => <Device progress={progress} readings={results} />}
+          beepAt={isManual(active) ? undefined : READY}
+          render={(progress) => <Device progress={progress} readings={results} appearance={appearance} />}
           onSkip={stop}
         />
       )}

@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 
 import { getCase } from '@/data/caseRepository';
@@ -7,6 +7,8 @@ import { problems } from '@/data/parade/problems';
 import { soldiers } from '@/data/parade/soldiers';
 import { dispositions, treatments } from '@/engine/managementActions';
 import { he } from '@/i18n/he';
+import { playSound } from '@/services/feedback';
+import { duration } from '@/theme/motion';
 import { problemLooks, soldierLooks } from '@/presentation/patientAppearance';
 
 const t = he.simulation;
@@ -60,9 +62,19 @@ test('a parade goes soldier by soldier, only when the player calls the next one,
   }
 
   expect(await screen.findByText(he.parade.summary)).toBeTruthy();
+  // Every soldier can be looked at again, with the reasons for the lost points.
+  await fireEvent.press(screen.getAllByText(he.parade.details)[1]);
+  expect(screen).toHavePathname(`/parade-result/${parade.caseIds[1]}`);
+  expect(screen.getByText(he.debriefing.deductions)).toBeTruthy();
+  expect(screen.getAllByText(/לא בוצע/).length).toBeGreaterThan(0);
+  await fireEvent.press(screen.getByText(he.parade.backToParade));
+  expect(screen).toHavePathname('/parade');
   expect(screen.getByText(he.debriefing.points(3, 3))).toBeTruthy();
   expect((await readSaved('progress.v1')).achievements).not.toContain('allCases');
   await fireEvent.press(screen.getByText(he.parade.again));
+  // Still available after the parade is over.
+  expect(screen.getByText(he.parade.previous)).toBeTruthy();
+  expect(screen.getAllByText(he.parade.details)).toHaveLength(3);
   await fireEvent.press(screen.getByText(he.parade.start));
   const next = (await readSaved('sessions.v1')).parade.caseIds as string[];
   expect(next.filter((id) => parade.caseIds.includes(id))).toEqual([]);
@@ -80,6 +92,46 @@ test('a damaged saved parade is dropped', async () => {
   await AsyncStorage.setItem('sessions.v1', JSON.stringify({ sessions: {}, parade: { caseIds: ['parade-gone-1'], results: [] } }));
   await renderRouter('./src/app', { initialUrl: '/parade' });
   expect(await screen.findByText(he.parade.start)).toBeTruthy();
+});
+
+test('results saved by an older version are shown without details', async () => {
+  const result = { score: 80, outcome: 'victory', criticalErrors: 0, diagnosis: 'בדיקה' };
+  const parade = { caseIds: ['parade-ankle-0'], results: [result], closed: true };
+  await AsyncStorage.setItem('sessions.v1', JSON.stringify({ sessions: {}, parade }));
+  await renderRouter('./src/app', { initialUrl: '/parade' });
+  expect(await screen.findByText(/ציון 80/)).toBeTruthy();
+  expect(screen.queryByText(he.parade.details)).toBeNull();
+});
+
+test('a consultation is offered to a medic, recorded, and survives closing the app', async () => {
+  const game = await renderRouter('./src/app', { initialUrl: '/simulation/itching-01' });
+  await fireEvent.press(await screen.findByRole('tab', { name: t.treatment }));
+  expect(screen.getByText(t.needsConsultation)).toBeTruthy();
+  await fireEvent.press(screen.getByText(t.consult));
+  expect(await screen.findByText(t.approved)).toBeTruthy();
+  expect(screen.getByText(t.consultAnswer)).toBeTruthy();
+  await game.unmount();
+  await renderRouter('./src/app', { initialUrl: '/simulation/itching-01' });
+  await fireEvent.press(await screen.findByRole('tab', { name: t.treatment }));
+  expect(screen.getByText(t.approved)).toBeTruthy();
+});
+
+test('only measurements with a device beep', async () => {
+  await renderRouter('./src/app', { initialUrl: '/simulation/itching-01' });
+  await fireEvent.press(await screen.findByRole('tab', { name: t.vitals }));
+  const beeps = () => jest.mocked(playSound).mock.calls.filter(([sound]) => sound === 'beep').length;
+  // The router's test renderer uses fake timers.
+  const wait = () => act(async () => { jest.advanceTimersByTime(duration.equipmentWithScreen); });
+  const before = beeps();
+  for (const label of [/^דופק/, /^קצב נשימה/]) {
+    await fireEvent.press(screen.getByLabelText(label));
+    await wait();
+    if (screen.queryByText(t.skipAnimation)) await fireEvent.press(screen.getByText(t.skipAnimation));
+  }
+  expect(beeps()).toBe(before);
+  await fireEvent.press(screen.getByLabelText(/^חום/));
+  await wait();
+  expect(beeps()).toBe(before + 1);
 });
 
 test('treatments are shown one after another', async () => {

@@ -42,6 +42,7 @@ export function discoveredFacts(section: NoteSection, patient: PublicCase, sessi
     }
     case 'plan':
       return [
+        ...(session.consultedAt !== undefined ? [he.record.consulted] : []),
         ...(session.givenTreatments.length > 0 ? [t.given(session.givenTreatments.map((id) => treatments[id]))] : []),
         ...(session.disposition ? [t.disposition(dispositions[session.disposition])] : []),
       ];

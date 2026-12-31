@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useIsFocused } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -6,6 +7,7 @@ import { ConfirmCard } from '@/components/ConfirmCard';
 import { Header } from '@/components/Header';
 import { MenuButton } from '@/components/MenuButton';
 import { WaitingLine } from '@/components/parade/WaitingLine';
+import { PressableScale } from '@/components/motion/PressableScale';
 import { PatientAvatar } from '@/components/patient/PatientAvatar';
 import { ReviewBadge } from '@/components/ReviewBadge';
 import { Screen } from '@/components/Screen';
@@ -14,7 +16,7 @@ import { getCase } from '@/data/caseRepository';
 import { he } from '@/i18n/he';
 import { appearanceOf } from '@/presentation/patientAppearance';
 import { useGameMode, useParade, useStartedCases, type Parade } from '@/state/SimulationProvider';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, minTouchSize, radius, spacing, typography } from '@/theme';
 
 const t = he.parade;
 
@@ -35,7 +37,7 @@ export default function ParadeScreen() {
 const sizes = ['3', '5', '7'] as const;
 
 function Setup() {
-  const { startParade } = useParade();
+  const { startParade, previous } = useParade();
   const { mode, setMode } = useGameMode();
   const [size, setSize] = useState<(typeof sizes)[number]>('3');
   return (
@@ -56,6 +58,7 @@ function Setup() {
       />
       <Text style={typography.caption}>{he.cases.modeHint[mode]}</Text>
       <MenuButton primary icon="walk" label={t.start} onPress={() => startParade(Number(size))} />
+      {previous && previous.results.length > 0 && <Results title={t.previous} parade={previous} />}
     </>
   );
 }
@@ -131,14 +134,24 @@ function Results({ title, parade: { caseIds, results } }: { title: string; parad
   return (
     <View style={styles.card}>
       <Text accessibilityRole="header" style={typography.heading}>{title}</Text>
-      {results.map(({ diagnosis, score, criticalErrors }, index) => (
-        <View key={caseIds[index]} accessible style={styles.identity}>
+      {results.map(({ diagnosis, score, criticalErrors, details }, index) => (
+        <PressableScale
+          key={caseIds[index]}
+          accessibilityRole="button"
+          accessibilityHint={details ? t.details : t.detailsMissing}
+          accessibilityState={{ disabled: !details }}
+          disabled={!details}
+          onPress={() => router.push({ pathname: '/parade-result/[caseId]', params: { caseId: caseIds[index] } })}
+          style={styles.result}
+        >
           <PatientAvatar appearance={appearanceOf(caseIds[index])} size={44} paused />
           <View style={styles.fill}>
             <Text style={typography.body}>{t.result(getCase(caseIds[index])?.patientName ?? '', diagnosis, score)}</Text>
             {criticalErrors > 0 && <Text style={styles.critical}>{t.critical(criticalErrors)}</Text>}
+            {details && <Text style={styles.link}>{t.details}</Text>}
           </View>
-        </View>
+          {details && <Ionicons name="chevron-back" size={20} color={colors.accent} />}
+        </PressableScale>
       ))}
     </View>
   );
@@ -149,6 +162,8 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   card: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface },
   identity: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  result: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: minTouchSize },
+  link: { ...typography.caption, color: colors.accent },
   numbers: { flexDirection: 'row', gap: spacing.sm },
   number: { ...typography.heading, color: colors.accent },
   critical: { ...typography.caption, color: colors.warning },

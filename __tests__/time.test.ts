@@ -94,8 +94,8 @@ test('an examination earns the credit for the questions it answers', async () =>
   const hints: string[] = [];
   for (let hint = await patient.hint(); hint; hint = await patient.hint()) hints.push(hint);
   expect(hints).not.toContain('בירור מיקום הכאב');
-  const { categories, missed } = await finish(patient);
+  const { categories, deductions } = await finish(patient);
   expect(categories.find(({ category }) => category === 'history')?.points).toBe(5);
-  expect(JSON.stringify(missed)).not.toContain('בירור מיקום הכאב');
-  expect(JSON.stringify(missed)).toContain('בירור אלרגיות');
+  expect(JSON.stringify(deductions)).not.toContain('בירור מיקום הכאב');
+  expect(JSON.stringify(deductions)).toContain('בירור אלרגיות');
 });

@@ -31,7 +31,11 @@ export function saveSessions({ trainingLevel, sessions, parade }: Saved) {
 function validParade(parade?: Partial<Parade>): Parade | undefined {
   const { caseIds, results, closed } = parade ?? {};
   if (!Array.isArray(caseIds) || !Array.isArray(results) || !caseIds.every((id) => getCase(id))) return undefined;
-  return { caseIds, results, closed };
+  // Results are kept even if their details come from a version with another format.
+  const readable = results.map((result) =>
+    Array.isArray(result?.details?.debriefing?.deductions) ? result : { ...result, details: undefined },
+  );
+  return { caseIds, results: readable, closed };
 }
 
 /** A case that no longer fits this version of the app is dropped; the others are kept. */

@@ -82,7 +82,7 @@ describe.each(variants)('%s', (id, medicalCase) => {
       disposition: management.at(-1) as DispositionId,
       alternativeDiagnoses: differentialDiagnoses.slice(0, 2).map(({ names }) => names[0]),
     });
-    expect(debriefing).toMatchObject({ outcome: 'victory', score: 100, missed: [], incorrectActions: [] });
+    expect(debriefing).toMatchObject({ outcome: 'victory', score: 100, deductions: [], incorrectActions: [] });
   });
 });
 
@@ -108,4 +108,14 @@ test('ids that do not fit are rejected, and scores are kept per problem', () => 
   expect(createPatient('parade-nothing-1')).toBeUndefined();
   expect(recordKeyOf('parade-ankle-3')).toBe('parade-ankle');
   expect(recordKeyOf('itching-01')).toBe('itching-01');
+});
+
+test('a suspected stiff neck can be asked about, and is found only by asking or examining', async () => {
+  for (const question of ['יש לך התקשות בעורף?', 'הצוואר שלך תפוס?', 'את מצליחה להוריד את הסנטר לחזה?', 'קשה לך לכופף את הראש?', 'יש קשיון עורף?']) {
+    expect([question, matchTopics(question)]).toEqual([question, ['neckStiffness']]);
+  }
+  const patient = createPatient('parade-fever-0')!;
+  expect((await patient.reply('יש לך התקשות בעורף?')).text).toMatch(/העורף תפוס/);
+  expect(await patient.diagnose('חשד לקשיון עורף')).toBe('partial');
+  expect(await patient.diagnose('חשד לדלקת קרום המוח')).toBe('correct');
 });

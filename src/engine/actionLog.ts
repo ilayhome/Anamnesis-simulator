@@ -1,6 +1,6 @@
 import type { VirtualPatient } from './virtualPatient';
 
-type LoggedMethod = 'reply' | 'measure' | 'examine' | 'treat' | 'wait' | 'diagnose' | 'hint';
+type LoggedMethod = 'reply' | 'measure' | 'examine' | 'treat' | 'consult' | 'wait' | 'diagnose' | 'hint';
 export type Argument<Method extends LoggedMethod> = Parameters<VirtualPatient[Method]>[0];
 export type Result<Method extends LoggedMethod> = Awaited<ReturnType<VirtualPatient[Method]>>;
 export type { LoggedMethod };
@@ -16,6 +16,7 @@ const METHODS: Record<LoggedMethod, true> = {
   measure: true,
   examine: true,
   treat: true,
+  consult: true,
   wait: true,
   diagnose: true,
   hint: true,

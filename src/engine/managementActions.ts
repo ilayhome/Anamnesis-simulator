@@ -43,15 +43,24 @@ const restrictedTo: Partial<Record<TreatmentId, readonly TrainingLevel[]>> = {
   'treat.intravenousAccess': ['advancedMedic', 'physician'],
 };
 
-export function isWithinScope(treatment: TreatmentId, level: TrainingLevel): boolean {
+/** Levels that may give a restricted treatment once a senior caregiver has been consulted. */
+const afterConsultation: Partial<Record<TreatmentId, readonly TrainingLevel[]>> = {
+  'treat.intravenousAccess': ['basicMedic'],
+};
+
+export function isWithinScope(treatment: TreatmentId, level: TrainingLevel, consulted = false): boolean {
+  if (consulted && afterConsultation[treatment]?.includes(level)) return true;
   return restrictedTo[treatment]?.includes(level) ?? true;
 }
+
+export const needsConsultation = (treatment: TreatmentId, level: TrainingLevel) =>
+  !isWithinScope(treatment, level) && isWithinScope(treatment, level, true);
 
 export const dispositions = {
   'refer.none': 'שחרור ללא הפניה',
   'refer.routine': 'תור רגיל לרופא',
   'refer.within24h': 'רופא תוך 24 שעות',
-  'refer.urgent': 'הפניה דחופה למיון',
+  'refer.urgent': 'הפניה דחופה לרופא או למיון',
   'refer.immediate': 'פינוי מיידי באמבולנס',
 } as const;
 

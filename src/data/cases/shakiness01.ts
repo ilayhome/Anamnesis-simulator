@@ -48,6 +48,7 @@ export const shakiness01: MedicalCase = {
       cough: 'לא, אני לא משתעל.',
       throat: 'הגרון בסדר, אני בולע רגיל.',
       neurological: 'אין חולשה בצד אחד. יש נימול קל סביב הפה, וקשה לי למצוא מילים.',
+      neckStiffness: 'לא, הצוואר בסדר.',
       inhaler: 'לא, אין לי משאף.',
       progress: 'אותו דבר, אני עדיין רועד.',
       injury: 'לא נפלתי ולא קיבלתי מכה.',
@@ -137,10 +138,10 @@ export const shakiness01: MedicalCase = {
     },
     dispositions: {
       'refer.none': { verdict: 'unsafe', rationale: 'הסוכר עלול לרדת שוב, ולכן צריך השגחה ובירור.' },
-      'refer.routine': { verdict: 'acceptable', rationale: 'סביר רק אחרי התאוששות מלאה ועם השגחה. עדיף להיבדק מוקדם יותר.' },
-      'refer.within24h': { verdict: 'appropriate', rationale: 'אחרי התאוששות מלאה ועם השגחה, רופא יבדוק את מינון האינסולין והארוחות.' },
-      'refer.urgent': { verdict: 'appropriate', rationale: 'מתאים כשיש בלבול, או כשההתאוששות לא מלאה.' },
-      'refer.immediate': { verdict: 'acceptable', rationale: 'זהיר. הכרחי אם המטופל לא מצליח לבלוע או מאבד הכרה.' },
+      'refer.routine': { verdict: 'unsafe', rationale: 'היה שינוי במצב ההכרה. לא ממתינים לתור, גם אם יש שיפור.' },
+      'refer.within24h': { verdict: 'acceptable', rationale: 'רופא צריך לבדוק את האינסולין והארוחות, אבל אחרי בלבול עדיף עוד היום.' },
+      'refer.urgent': { verdict: 'appropriate', rationale: 'שינוי במצב ההכרה מצדיק הפניה דחופה, גם אם הוא חלף אחרי הסוכר.' },
+      'refer.immediate': { verdict: 'appropriate', rationale: 'מותר להחמיר בדחיפות. הכרחי אם המטופל לא מצליח לבלוע או מאבד הכרה.' },
     },
     // Points per category must total 25/15/15/20/25; a test enforces this.
     scoring: [
@@ -156,7 +157,7 @@ export const shakiness01: MedicalCase = {
       { id: 'diagnosis.differential', category: 'diagnosis', points: 6, description: 'שתי אבחנות מבדלות סבירות', satisfiedByAny: ['differential.two'], partial: { satisfiedByAny: ['differential.one'], points: 3 } },
       { id: 'management.glucose', category: 'management', points: 12, description: 'סוכר דרך הפה', satisfiedByAny: ['treat.oralGlucose'], critical: true },
       { id: 'management.monitoring', category: 'management', points: 6, description: 'ניטור ומדידה חוזרת', satisfiedByAny: ['treat.monitoring'] },
-      { id: 'management.referral', category: 'management', points: 7, description: 'המשך בירור אצל רופא', satisfiedByAny: ['refer.within24h', 'refer.urgent'], partial: { satisfiedByAny: ['refer.immediate', 'refer.routine'], points: 4 } },
+      { id: 'management.referral', category: 'management', points: 7, description: 'הפניה דחופה לרופא', satisfiedByAny: ['refer.urgent', 'refer.immediate'], partial: { satisfiedByAny: ['refer.within24h'], points: 4 } },
     ],
     conditionChanges: [
       {

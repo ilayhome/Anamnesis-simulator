@@ -19,7 +19,7 @@ export interface PatientStatus {
 }
 
 /** Simulated minutes each action takes. Time never runs on its own. */
-export const ACTION_MINUTES = { question: 1, measurement: 1, examination: 2, treatment: 2 } as const;
+export const ACTION_MINUTES = { question: 1, measurement: 1, examination: 2, treatment: 2, consultation: 1 } as const;
 
 /** Hints cover only the investigation, never the diagnosis or its management. */
 const HINT_CATEGORIES: readonly ScoreCategory[] = ['history', 'vitals', 'examination'];
@@ -34,6 +34,8 @@ export interface VirtualPatient extends PatientResponder {
   measure(vital: VitalId): Promise<Readings>;
   examine(examination: ExaminationId): Promise<string>;
   treat(treatments: readonly TreatmentId[]): Promise<void>;
+  /** Asks a senior caregiver, which widens what a medic may do from now on. Never reveals anything about the case. */
+  consult(): Promise<void>;
   wait(minutes: number): Promise<void>;
   diagnose(diagnosis: string): Promise<DiagnosisResult>;
   /** Names something important not done yet, or undefined if nothing is left. */
@@ -61,12 +63,15 @@ const EXAMINATION_ANSWERS: Partial<Record<ExaminationId, readonly TopicId[]>> = 
   'exam.lungAuscultation': ['chestBreathing'],
   'exam.faceAndSpeech': ['neurological'],
   'exam.limbStrength': ['neurological'],
+  'exam.neckStiffness': ['neckStiffness'],
 };
 
 export function createVirtualPatient(profile: HiddenProfile): VirtualPatient {
   const performed = new Set<string>();
   const measured: Readings = {};
   const givenAt = new Map<TreatmentId, number>();
+  const givenBeforeConsultation = new Set<TreatmentId>();
+  let consulted = false;
   const hinted = new Set<string>();
   const events: PatientStatus['events'] = [];
   const preventableDeteriorations: string[] = [];
@@ -133,8 +138,15 @@ export function createVirtualPatient(profile: HiddenProfile): VirtualPatient {
     async treat(treatments) {
       const added = treatments.filter((id) => !givenAt.has(id));
       if (added.length === 0) return;
-      added.forEach((id) => givenAt.set(id, minutes));
+      added.forEach((id) => {
+        givenAt.set(id, minutes);
+        if (!consulted) givenBeforeConsultation.add(id);
+      });
       advance(ACTION_MINUTES.treatment);
+    },
+    async consult() {
+      consulted = true;
+      advance(ACTION_MINUTES.consultation);
     },
     wait: async (duration) => advance(duration),
     async diagnose(diagnosis) {
@@ -156,7 +168,8 @@ export function createVirtualPatient(profile: HiddenProfile): VirtualPatient {
     status: async () => ({ minutes, condition, events: [...events] }),
     finish: async (plan) => {
       const treatments = [...new Set([...givenAt.keys(), ...plan.treatments])];
-      const record = { performed, wrongDiagnoses, hints: hinted.size, minutes, preventableDeteriorations };
+      const approved = new Set(consulted ? treatments.filter((id) => !givenBeforeConsultation.has(id)) : []);
+      const record = { performed, approved, wrongDiagnoses, hints: hinted.size, minutes, preventableDeteriorations };
       return evaluate(profile, record, { ...plan, treatments });
     },
   };

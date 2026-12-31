@@ -63,7 +63,7 @@ export const examinations = {
   'exam.pupils': { category: 'neurological', label: 'אישונים' },
   'exam.faceAndSpeech': { category: 'neurological', label: 'סימטריית פנים ודיבור' },
   'exam.limbStrength': { category: 'neurological', label: 'כוח ותחושה בגפיים' },
-  'exam.neckStiffness': { category: 'neurological', label: 'קשיון עורף' },
+  'exam.neckStiffness': { category: 'neurological', label: 'חשד לקשיון עורף (התקשות בעורף)' },
   'exam.spine': { category: 'orthopedic', label: 'עמוד שדרה' },
   'exam.limbInjury': { category: 'orthopedic', label: 'גפיים: נפיחות, עיוות ורגישות' },
   'exam.jointRange': { category: 'orthopedic', label: 'טווחי תנועה במפרקים' },

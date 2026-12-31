@@ -3,7 +3,9 @@ import Animated, { interpolate, useAnimatedProps, type SharedValue } from 'react
 import { Circle, Ellipse, Line, Path, Rect } from 'react-native-svg';
 
 import { clinic, detail, INK, inked } from '@/components/drawing/comic';
+import { Drawing, Forearm, GloveFingers, Moving, Rings, Stage } from '@/components/drawing/parts';
 import type { VitalId } from '@/engine/clinicalActions';
+import type { PatientAppearance } from '@/presentation/patientAppearance';
 import { colors } from '@/theme';
 import { duration } from '@/theme/motion';
 
@@ -21,6 +23,7 @@ export interface DeviceProps {
   progress: SharedValue<number>;
   /** What the player has measured so far, for devices with a screen. */
   readings: Partial<Record<VitalId, string>>;
+  appearance: PatientAppearance;
 }
 
 /**
@@ -29,27 +32,16 @@ export interface DeviceProps {
  */
 export type DeviceId = VitalId;
 
-function PulseMeter({ progress }: DeviceProps) {
-  const TRACE_LENGTH = 260;
-  const trace = useAnimatedProps(() => ({ strokeDashoffset: TRACE_LENGTH * (1 - progress.get()) }));
-  const ring = useAnimatedProps(() => {
-    const beat = (progress.get() * 3) % 1;
-    return { r: 62 + beat * 26, opacity: 0.6 * (1 - beat) };
-  });
+/** Two fingers rest on the wrist and the beats are counted. */
+function PulseCheck({ progress, appearance }: DeviceProps) {
   return (
-    <Canvas>
-      <AnimatedCircle cx={100} cy={100} stroke="#C92F3A" strokeWidth={6} fill="none" animatedProps={ring} />
-      <Path d="M100 150C40 108 52 58 82 60c10 1 16 8 18 16 2-8 8-15 18-16 30-2 42 48-18 90z" fill="#E5484D" {...inked} strokeWidth={5} />
-      <AnimatedPath
-        d="M20 104H72l9-20 14 42 13-56 12 44 7-10H180"
-        fill="none"
-        stroke="#FFFFFF"
-        strokeWidth={6}
-        strokeLinejoin="round"
-        strokeDasharray={TRACE_LENGTH}
-        animatedProps={trace}
-      />
-    </Canvas>
+    <Stage>
+      <Drawing>
+        <Forearm appearance={appearance} />
+        <Rings progress={progress} count={5} x={112} y={112} color="#C92F3A" />
+      </Drawing>
+      <Moving progress={progress} at={[0, 0.15, 1]} x={[130, 112, 112]} y={[190, 114, 114]}><GloveFingers /></Moving>
+    </Stage>
   );
 }
 
@@ -124,7 +116,7 @@ function GlucoseMeter({ progress, readings }: DeviceProps) {
 }
 
 export const devices: Record<DeviceId, (props: DeviceProps) => ReactElement> = {
-  'vital.heartRate': PulseMeter,
+  'vital.heartRate': PulseCheck,
   'vital.bloodPressure': BloodPressureMonitor,
   'vital.oxygenSaturation': PulseOximeter,
   'vital.respiratoryRate': BreathCounter,
@@ -132,9 +124,11 @@ export const devices: Record<DeviceId, (props: DeviceProps) => ReactElement> = {
   'vital.bloodGlucose': GlucoseMeter,
 };
 
-const QUICK_DEVICES: readonly DeviceId[] = ['vital.heartRate', 'vital.respiratoryRate'];
+/** Counted by hand, so there is no device that could beep or show a result. */
+const MANUAL: readonly DeviceId[] = ['vital.heartRate', 'vital.respiratoryRate'];
+export const isManual = (device: DeviceId) => MANUAL.includes(device);
 
 /** Devices with a screen take longer. */
 export function deviceDuration(device: DeviceId): number {
-  return QUICK_DEVICES.includes(device) ? duration.equipment : duration.equipmentWithScreen;
+  return isManual(device) ? duration.equipment : duration.equipmentWithScreen;
 }

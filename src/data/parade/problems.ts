@@ -5,6 +5,8 @@ import type { Problem } from './build';
 /**
  * Problems of the sick parade. DRAFT: not medically reviewed. Clinical content,
  * referral urgency and scoring all need review by a clinician.
+ * They are written for a medic: treatment within a medic's authority, a suspicion rather than
+ * a final diagnosis, and a referral whose urgency may be raised but never lowered.
  * Points per category must total 25/15/15/20/25; a test enforces this.
  */
 const ankle: Problem = {
@@ -52,7 +54,7 @@ const ankle: Problem = {
     'refer.none': ['acceptable', 'אפשרי בפגיעה קלה, עם הסבר מתי לחזור.'],
     'refer.routine': ['appropriate', 'מתאים כשאפשר לדרוך ואין רגישות על העצם.'],
     'refer.within24h': ['appropriate', 'מאפשר הערכה חוזרת והחלטה אם צריך צילום.'],
-    'refer.urgent': ['unnecessary', 'אין עיוות, הדופק והתחושה תקינים ואפשר לדרוך.'],
+    'refer.urgent': ['unnecessary', 'אין עיוות, הדופק והתחושה תקינים ואפשר לדרוך. בלי יכולת לדרוך ועם נפיחות גדולה, ההפניה הייתה דחופה.'],
     'refer.immediate': ['unnecessary', 'אין סכנה מיידית לגפה.'],
   },
   scoring: {
@@ -62,7 +64,10 @@ const ankle: Problem = {
       [5, 'בירור נימול או קושי בהזזת האצבעות', ['neurological']],
       [5, 'בירור אלרגיות', ['allergies']],
     ],
-    vitals: [[15, 'מדידת דופק', ['vital.heartRate', 'vital.bloodPressure']]],
+    vitals: [
+      [8, 'מדידת דופק', ['vital.heartRate']],
+      [7, 'מדידת חום', ['vital.temperature']],
+    ],
     examination: [
       [8, 'בדיקת הגפה הפגועה ורגישות על העצם', ['exam.limbInjury'], true],
       [7, 'דופק ומילוי קפילרי בכף הרגל', ['exam.peripheralPulses']],
@@ -80,7 +85,7 @@ const ankle: Problem = {
     { afterMinutes: 1, after: 'treat.activity', condition: 'worse', description: '{name} {ניסה|ניסתה} לרוץ ו{עצר|עצרה} מכאב.', vitalSigns: { heartRateBpm: 104 } },
   ],
   learningPoints: [
-    'רגישות על העצם או חוסר יכולת לדרוך מעלים חשד לשבר ומצדיקים צילום.',
+    'רגישות על העצם, נפיחות גדולה או חוסר יכולת לדרוך מעלים חשד לשבר ומצדיקים הפניה דחופה.',
     'בודקים דופק ותחושה בכף הרגל לפני הקיבוע וגם אחריו.',
     'חזרה מוקדמת מדי לריצה מעלה את הסיכון לפגיעה חוזרת.',
   ],
@@ -209,17 +214,17 @@ const stomach: Problem = {
     'treat.oralFluids': ['appropriate', 'החזר נוזלים בלגימות קטנות הוא הטיפול העיקרי.'],
     'treat.rest': ['appropriate', 'מנוחה עד שיש שיפור.'],
     'treat.monitoring': ['appropriate', 'מוודאים שהדופק ולחץ הדם לא מחמירים.'],
-    'treat.intravenousAccess': ['acceptable', 'שמור למי שלא מצליח לשתות או מידרדר.'],
+    'treat.intravenousAccess': ['acceptable', 'סביר אם אי אפשר לשתות. חובש נותן עירוי רק אחרי התייעצות, ואז ההפניה דחופה.'],
     'treat.antidiarrheal': ['unnecessary', 'בשלב ראשון עם חום לא ממהרים לעצור את השלשול.'],
     'treat.laxative': ['unsafe', 'יחמיר את אובדן הנוזלים.'],
     'treat.activity': ['unsafe', 'מאמץ בזמן חוסר בנוזלים מסוכן.'],
   },
   dispositions: {
-    'refer.none': ['unnecessary', 'יש סימני התייבשות קלה, ולכן צריך מעקב.'],
-    'refer.routine': ['acceptable', 'סביר רק אם מצליחים לשתות והמצב משתפר.'],
-    'refer.within24h': ['appropriate', 'מעקב אחרי ההתייבשות ובירור של מקרים נוספים.'],
-    'refer.urgent': ['acceptable', 'זהיר. נדרש אם אי אפשר לשתות או שיש דם.'],
-    'refer.immediate': ['unnecessary', 'המדדים יציבים.'],
+    'refer.none': ['unsafe', 'יש סימני התייבשות, ושחרור עלול להוביל להידרדרות.'],
+    'refer.routine': ['unsafe', 'עם סימני התייבשות לא ממתינים לתור.'],
+    'refer.within24h': ['acceptable', 'מתאים לשלשול בלי סימני התייבשות. כאן יש שתן כהה, פה יבש וסחרחורת.'],
+    'refer.urgent': ['appropriate', 'חשד להתייבשות דורש הערכה של רופא בלי דיחוי.'],
+    'refer.immediate': ['appropriate', 'מותר להחמיר בדחיפות. נדרש אם אין רופא זמין או אם המצב מידרדר.'],
   },
   scoring: {
     history: [
@@ -241,9 +246,9 @@ const stomach: Problem = {
       [10, 'החזר נוזלים בשתייה', ['treat.oralFluids']],
       [3, 'מנוחה', ['treat.rest']],
       [4, 'מדידה חוזרת של מדדים', ['treat.monitoring']],
-      [8, 'הפניה לרופא תוך יממה', ['refer.within24h']],
+      [8, 'הפניה דחופה לרופא', ['refer.urgent', 'refer.immediate']],
     ],
-    partialReferral: { points: 4, actions: ['refer.urgent', 'refer.routine'] },
+    partialReferral: { points: 4, actions: ['refer.within24h'] },
   },
   conditionChanges: [
     { afterMinutes: 5, after: 'treat.oralFluids', condition: 'better', description: '{name} שותה בלגימות קטנות ו{נראה ערני|נראית ערנית} יותר.', vitalSigns: { heartRateBpm: 86, systolicMmHg: 116 } },
@@ -256,7 +261,7 @@ const stomach: Problem = {
     },
   ],
   learningPoints: [
-    'שתן כהה, פה יבש ודופק מהיר הם סימנים מוקדמים של התייבשות.',
+    'שתן כהה, פה יבש ודופק מהיר הם סימנים מוקדמים של התייבשות. כשיש חשד כזה, חובש מפנה בדחיפות.',
     'נותנים נוזלים בלגימות קטנות ותכופות, גם אם הייתה הקאה.',
     'כמה חולים שאכלו יחד? צריך לדווח, כדי למנוע התפרצות.',
   ],
@@ -278,6 +283,7 @@ const headache: Problem = {
     generalSymptoms: 'רק {עייף|עייפה}. אין סחרחורת, אין פריחה ולא איבדתי הכרה.',
     hydration: 'שתיתי היום רק שתי כוסות.',
     neurological: 'לא, אין נימול, אין חולשה והראייה תקינה.',
+    neckStiffness: 'השרירים מתוחים, אבל אני {מצליח|מצליחה} להוריד את הראש עד הסוף.',
     injury: 'לא, לא קיבלתי מכה בראש.',
     previousEpisodes: 'כן, זה קורה לי בתקופות לחוצות.',
   },
@@ -300,22 +306,24 @@ const headache: Problem = {
     'treat.analgesia': ['appropriate', 'מתאים אם הכאב נמשך. נותנים לפי הסמכות ואחרי בירור אלרגיות.'],
   },
   dispositions: {
-    'refer.none': ['appropriate', 'אין סימני אזהרה. מסבירים מתי לחזור.'],
-    'refer.routine': ['appropriate', 'מתאים, כי הכאבים חוזרים.'],
-    'refer.within24h': ['acceptable', 'זהיר, אבל אין דחיפות.'],
+    'refer.none': ['acceptable', 'אין סימני אזהרה, אבל הכאבים חוזרים, ותלונה חוזרת מצדיקה רופא.'],
+    'refer.routine': ['appropriate', 'אין סימני אזהרה, והכאבים חוזרים.'],
+    'refer.within24h': ['appropriate', 'תלונה חוזרת מצדיקה בדיקה של רופא.'],
     'refer.urgent': ['unnecessary', 'אין סימני אזהרה והבדיקה תקינה.'],
     'refer.immediate': ['unnecessary', 'אין סכנה מיידית.'],
   },
   scoring: {
     history: [
       [7, 'בירור אם הכאב התחיל בפתאומיות', ['onset'], true],
-      [6, 'שלילת חולשה או שינוי בראייה', ['neurological']],
-      [6, 'שלילת מכה בראש', ['injury']],
-      [6, 'בירור שינה, מתח ושתייה', ['triggers', 'hydration']],
+      [5, 'שלילת חולשה או שינוי בראייה', ['neurological']],
+      [5, 'שלילת מכה בראש', ['injury']],
+      [4, 'שלילת התקשות בעורף', ['neckStiffness']],
+      [4, 'בירור שינה, מתח ושתייה', ['triggers', 'hydration']],
     ],
     vitals: [
-      [9, 'מדידת חום', ['vital.temperature']],
-      [6, 'מדידת לחץ דם', ['vital.bloodPressure']],
+      [6, 'מדידת חום', ['vital.temperature']],
+      [5, 'מדידת לחץ דם', ['vital.bloodPressure']],
+      [4, 'מדידת דופק', ['vital.heartRate']],
     ],
     examination: [
       [9, 'שלילת קשיון עורף', ['exam.neckStiffness']],
@@ -325,9 +333,9 @@ const headache: Problem = {
       [8, 'מנוחה', ['treat.rest']],
       [6, 'שתייה', ['treat.oralFluids']],
       [4, 'הקלה על הכאב', ['treat.analgesia']],
-      [7, 'שחרור עם הסבר או תור רגיל', ['refer.none', 'refer.routine']],
+      [7, 'הפניה לא דחופה לרופא', ['refer.routine', 'refer.within24h']],
     ],
-    partialReferral: { points: 4, actions: ['refer.within24h'] },
+    partialReferral: { points: 4, actions: ['refer.none'] },
   },
   conditionChanges: [
     { afterMinutes: 5, after: 'treat.rest', condition: 'better', description: '{name} {נח|נחה} בחדר שקט ו{נראה רגוע|נראית רגועה} יותר.', vitalSigns: { heartRateBpm: 66 } },
@@ -377,7 +385,7 @@ const back: Problem = {
   redFlags: ['חולשה או נימול ברגליים', 'חוסר שליטה בשתן או בצואה', 'נימול במפשעה', 'חום או חבלה קשה'],
   treatments: {
     'treat.analgesia': ['appropriate', 'מאפשר להמשיך לזוז. נותנים לפי הסמכות ואחרי בירור אלרגיות.'],
-    'treat.rest': ['appropriate', 'מנוחה קצרה מהרמת משאות. לא מומלץ לשכב ימים שלמים.'],
+    'treat.rest': ['appropriate', 'מנוחה קצרה או פטור זמני מהרמת משאות, לפי הסמכות. לא מומלץ לשכב ימים שלמים.'],
     'treat.activity': ['acceptable', 'תנועה עדינה מועילה, אבל אימון או הרמת משקל לא.'],
   },
   dispositions: {
@@ -395,8 +403,9 @@ const back: Problem = {
       [6, 'שלילת איבוד שליטה בשתן או ביציאות', ['urination', 'bowel']],
     ],
     vitals: [
-      [8, 'מדידת חום', ['vital.temperature']],
-      [7, 'מדידת דופק או לחץ דם', ['vital.heartRate', 'vital.bloodPressure']],
+      [5, 'מדידת חום', ['vital.temperature']],
+      [5, 'מדידת דופק', ['vital.heartRate']],
+      [5, 'מדידת לחץ דם', ['vital.bloodPressure']],
     ],
     examination: [
       [8, 'בדיקת עמוד השדרה', ['exam.spine']],
@@ -453,18 +462,19 @@ const heartburn: Problem = {
   },
   redFlags: ['לחץ בחזה במאמץ או הקרנה ליד', 'קוצר נשימה או הזעה', 'הקאה דמית או צואה שחורה', 'קושי בבליעה'],
   treatments: {
-    'treat.antacid': ['appropriate', 'מנטרלת חומצה ומקלה במהירות. נותנים לפי הסמכות.'],
-    'treat.rest': ['acceptable', 'עדיף בישיבה. שכיבה אחרי אוכל מחמירה.'],
+    'treat.antacid': ['acceptable', 'עשויה להקל, אם היא בסמכות. הקלה לא שוללת סיבה לבבית ולא מחליפה הפניה.'],
+    'treat.rest': ['appropriate', 'מנוחה בישיבה עד ההערכה. שכיבה אחרי אוכל מחמירה.'],
     'treat.monitoring': ['appropriate', 'בכל כאב בחזה מוודאים שהמדדים נשארים תקינים.'],
     'treat.analgesia': ['unnecessary', 'חלק ממשככי הכאבים מגרים את הקיבה.'],
-    'treat.aspirin': ['unnecessary', 'אין סימנים לאירוע לבבי, והתרופה מגרה את הקיבה.'],
+    'treat.aspirin': ['unnecessary', 'אין לחץ, הקרנה או קוצר נשימה, והתרופה מגרה את הקיבה.'],
+    'treat.activity': ['unsafe', 'לא מתאמצים עם כאב בחזה לפני שרופא בדק.'],
   },
   dispositions: {
-    'refer.none': ['acceptable', 'אפשרי, אבל התסמינים חוזרים כבר שבוע.'],
-    'refer.routine': ['appropriate', 'בירור רגיל של תסמינים חוזרים.'],
-    'refer.within24h': ['appropriate', 'זהיר ומתאים בכאב בחזה, גם כשהוא נראה לא לבבי.'],
-    'refer.urgent': ['unnecessary', 'אין סימני אזהרה והמדדים תקינים.'],
-    'refer.immediate': ['unnecessary', 'אין סימנים לאירוע לבבי.'],
+    'refer.none': ['unsafe', 'חובש לא יכול לשלול לבד סיבה לבבית לכאב בחזה.'],
+    'refer.routine': ['unsafe', 'כאב בחזה לא ממתין לתור, גם כשהוא נראה קל.'],
+    'refer.within24h': ['acceptable', 'הכיוון נכון, אבל כאב בחזה מפנים בדחיפות גם כשהמדדים תקינים.'],
+    'refer.urgent': ['appropriate', 'כל כאב בחזה דורש הערכה דחופה של רופא, גם כשהוא נראה לא לבבי.'],
+    'refer.immediate': ['appropriate', 'מותר להחמיר בדחיפות. נדרש אם אין רופא זמין או אם המצב משתנה.'],
   },
   scoring: {
     history: [
@@ -474,25 +484,27 @@ const heartburn: Problem = {
       [6, 'בירור קשר לאוכל ולתנוחה', ['triggers', 'aggravating', 'appetite']],
     ],
     vitals: [
-      [8, 'מדידת דופק וסטורציה', ['vital.oxygenSaturation']],
-      [7, 'מדידת לחץ דם', ['vital.bloodPressure']],
+      [5, 'מדידת דופק וסטורציה', ['vital.oxygenSaturation']],
+      [5, 'מדידת לחץ דם', ['vital.bloodPressure']],
+      [3, 'ספירת נשימות', ['vital.respiratoryRate']],
+      [2, 'מדידת חום', ['vital.temperature']],
     ],
     examination: [
       [8, 'האזנה ללב', ['exam.heartAuscultation']],
       [7, 'מישוש הבטן', ['exam.abdomenPalpation']],
     ],
     management: [
-      [10, 'תרופה נגד צרבת', ['treat.antacid']],
       [6, 'מדידה חוזרת של מדדים', ['treat.monitoring']],
-      [9, 'הפניה לא דחופה לרופא', ['refer.routine', 'refer.within24h']],
+      [5, 'מנוחה בישיבה', ['treat.rest']],
+      [14, 'הפניה דחופה של כאב בחזה', ['refer.urgent', 'refer.immediate']],
     ],
-    partialReferral: { points: 4, actions: ['refer.none'] },
+    partialReferral: { points: 6, actions: ['refer.within24h'] },
   },
   conditionChanges: [
     { afterMinutes: 4, after: 'treat.antacid', condition: 'better', description: '{name} {מדווח|מדווחת} שהשריפה נחלשה.', vitalSigns: {} },
   ],
   learningPoints: [
-    'בכל כאב בחזה קודם שוללים סיבה לבבית, גם אצל אנשים צעירים.',
+    'חובש מעלה חשד ולא שולל לבד סיבה לבבית. לכן כל כאב בחזה מופנה בדחיפות, גם אצל אנשים צעירים.',
     'צריבה אחרי אוכל שמחמירה בשכיבה ומלווה בטעם חמוץ מתאימה להחזר חומצה.',
     'קפה, עישון, ארוחות מאוחרות וחלק ממשככי הכאבים מחמירים.',
   ],
@@ -534,16 +546,16 @@ const bowel: Problem = {
   redFlags: ['הקאות עם בטן תפוחה', 'חוסר יציאת גזים', 'דם בצואה', 'חום או התנגדות בבטן'],
   treatments: {
     'treat.oralFluids': ['appropriate', 'שתייה מרככת את הצואה.'],
-    'treat.laxative': ['appropriate', 'מתאימה אחרי ששללו חסימה. נותנים לפי הסמכות.'],
+    'treat.laxative': ['acceptable', 'עשויה לעזור אחרי ששללו חסימה, ורק אם היא בסמכות.'],
     'treat.activity': ['appropriate', 'הליכה ותנועה עוזרות לפעילות המעיים.'],
     'treat.analgesia': ['unnecessary', 'הכאב קל, וחלק ממשככי הכאבים מחמירים.'],
     'treat.antidiarrheal': ['unsafe', 'תאט עוד יותר את המעיים.'],
   },
   dispositions: {
-    'refer.none': ['appropriate', 'אפשרי עם הסבר, כשאין סימני אזהרה.'],
-    'refer.routine': ['appropriate', 'מתאים אם אין שיפור.'],
-    'refer.within24h': ['acceptable', 'זהיר, אבל אין דחיפות.'],
-    'refer.urgent': ['unnecessary', 'אין סימנים לחסימה.'],
+    'refer.none': ['unnecessary', 'המצב נמשך כבר חמישה ימים, ולכן רופא צריך לבדוק.'],
+    'refer.routine': ['acceptable', 'אין סימני אזהרה, אבל אחרי כמה ימים עדיף לא לחכות לתור.'],
+    'refer.within24h': ['appropriate', 'הפרעה שנמשכת כמה ימים מצדיקה רופא תוך יממה.'],
+    'refer.urgent': ['unnecessary', 'אין הקאות, גזים יוצאים והבטן רכה.'],
     'refer.immediate': ['unnecessary', 'אין סכנה מיידית.'],
   },
   scoring: {
@@ -562,14 +574,14 @@ const bowel: Problem = {
       [6, 'האזנה למעיים', ['exam.abdomenAuscultation']],
     ],
     management: [
-      [8, 'עידוד שתייה', ['treat.oralFluids']],
-      [6, 'תרופה משלשלת', ['treat.laxative']],
-      [4, 'עידוד תנועה', ['treat.activity']],
-      [7, 'שחרור עם הסבר או תור רגיל', ['refer.none', 'refer.routine']],
+      [9, 'עידוד שתייה', ['treat.oralFluids']],
+      [6, 'עידוד תנועה', ['treat.activity']],
+      [10, 'הפניה לרופא תוך יממה', ['refer.within24h']],
     ],
-    partialReferral: { points: 4, actions: ['refer.within24h'] },
+    partialReferral: { points: 6, actions: ['refer.routine'] },
   },
   conditionChanges: [
+    { afterMinutes: 10, after: 'treat.activity', condition: 'better', description: '{name} {מדווח|מדווחת} שיצאו גזים והלחץ ירד.', vitalSigns: {} },
     { afterMinutes: 6, after: 'treat.laxative', condition: 'better', description: '{name} {מדווח|מדווחת} על פחות לחץ בבטן.', vitalSigns: {} },
     { afterMinutes: 5, after: 'treat.antidiarrheal', condition: 'worse', description: '{name} {מתכופף|מתכופפת} ו{מחזיק|מחזיקה} את הבטן.', vitalSigns: { heartRateBpm: 88 } },
   ],
@@ -577,6 +589,7 @@ const bowel: Problem = {
     'יציאת גזים, בטן רכה וחוסר הקאות מפחיתים את החשד לחסימה.',
     'שתייה, סיבים, תנועה ולא להתאפק הם חלק מהטיפול.',
     'שינוי תזונה ומעבר לשטח הם גורמים שכיחים.',
+    'הפרעה במערכת העיכול שנמשכת יותר מיממה מצדיקה בדיקה של רופא, גם כשהמדדים תקינים.',
   ],
 };
 
@@ -618,18 +631,18 @@ const chest: Problem = {
   treatments: {
     'treat.monitoring': ['appropriate', 'סטורציה וקצב נשימה עלולים להידרדר.'],
     'treat.rest': ['appropriate', 'מנוחה בישיבה מקלה על הנשימה.'],
-    'treat.oxygen': ['acceptable', 'הסטורציה גבולית. נותנים לפי הסמכות אם היא יורדת.'],
+    'treat.oxygen': ['acceptable', 'הסטורציה גבולית. מי שמקבל חמצן מופנה בדחיפות.'],
     'treat.analgesia': ['acceptable', 'מוריד חום ומקל על הדקירה.'],
-    'treat.intravenousAccess': ['acceptable', 'סביר לקראת פינוי, למי שמוסמך.'],
+    'treat.intravenousAccess': ['acceptable', 'סביר לקראת פינוי. חובש נותן עירוי רק אחרי התייעצות.'],
     'treat.oralFluids': ['acceptable', 'שתייה רגילה מתאימה במחלת חום.'],
     'treat.activity': ['unsafe', 'מאמץ עלול להחמיר את קוצר הנשימה.'],
   },
   dispositions: {
     'refer.none': ['unsafe', 'חום, נשימה מהירה וסטורציה ירודה דורשים בירור.'],
     'refer.routine': ['unsafe', 'המתנה עלולה לאפשר הידרדרות.'],
-    'refer.within24h': ['acceptable', 'אפשרי רק במצב קל. כאן הסטורציה ירודה.'],
+    'refer.within24h': ['unsafe', 'החום, הדופק וקצב הנשימה חריגים, ולכן לא ממתינים.'],
     'refer.urgent': ['appropriate', 'נדרשים צילום חזה והתחלת טיפול עוד היום.'],
-    'refer.immediate': ['acceptable', 'מתאים אם הנשימה או הסטורציה מחמירות.'],
+    'refer.immediate': ['appropriate', 'מותר להחמיר בדחיפות. נדרש אם אין רופא זמין או אם הנשימה מחמירה.'],
   },
   scoring: {
     history: [
@@ -639,9 +652,10 @@ const chest: Problem = {
       [5, 'בירור אלרגיות', ['allergies']],
     ],
     vitals: [
-      [7, 'מדידת סטורציה', ['vital.oxygenSaturation'], true],
-      [4, 'מדידת חום', ['vital.temperature']],
+      [5, 'מדידת סטורציה ודופק', ['vital.oxygenSaturation'], true],
       [4, 'ספירת נשימות', ['vital.respiratoryRate']],
+      [3, 'מדידת חום', ['vital.temperature']],
+      [3, 'מדידת לחץ דם', ['vital.bloodPressure']],
     ],
     examination: [
       [11, 'האזנה לריאות', ['exam.lungAuscultation'], true],
@@ -650,9 +664,8 @@ const chest: Problem = {
     management: [
       [6, 'ניטור', ['treat.monitoring']],
       [5, 'מנוחה בישיבה', ['treat.rest']],
-      [14, 'הפניה דחופה', ['refer.urgent']],
+      [14, 'הפניה דחופה', ['refer.urgent', 'refer.immediate']],
     ],
-    partialReferral: { points: 9, actions: ['refer.immediate'] },
   },
   conditionChanges: [
     { afterMinutes: 3, after: 'treat.oxygen', condition: 'better', description: '{name} {נושם|נושמת} ביתר קלות.', vitalSigns: { oxygenSaturationPercent: 97, respiratoryRatePerMinute: 20 } },
@@ -702,7 +715,7 @@ const foot: Problem = {
   },
   redFlags: ['אודם שמתפשט במהירות או פס אדום', 'חום גבוה או הרגשה כללית רעה', 'כאב חזק מאוד ביחס למראה'],
   treatments: {
-    'treat.rest': ['appropriate', 'מורידים עומס מהרגל ומרימים אותה.'],
+    'treat.rest': ['appropriate', 'מורידים עומס מהרגל ומרימים אותה, בלי נעל סגורה. פטור קצר מנעליים סגורות נותנים לפי הסמכות ועד הבדיקה של הרופא.'],
     'treat.analgesia': ['appropriate', 'מקל על הכאב. נותנים לפי הסמכות ואחרי בירור אלרגיות.'],
     'treat.activity': ['unsafe', 'המשך הליכה בנעל לוחצת יחמיר את הפצע.'],
   },
@@ -710,7 +723,7 @@ const foot: Problem = {
     'refer.none': ['unsafe', 'זיהום שמתפשט דורש טיפול של רופא.'],
     'refer.routine': ['unsafe', 'המתנה של ימים מאפשרת לזיהום להתפשט.'],
     'refer.within24h': ['appropriate', 'רופא יחליט על אנטיביוטיקה ויסמן את גבול האודם.'],
-    'refer.urgent': ['acceptable', 'זהיר. נדרש אם האודם מתפשט מהר או שיש חום גבוה.'],
+    'refer.urgent': ['acceptable', 'זהיר. נדרש אם האודם מתפשט מהר או שמדד אחר חריג.'],
     'refer.immediate': ['unnecessary', 'המדדים יציבים.'],
   },
   scoring: {
@@ -766,6 +779,7 @@ const fever: Problem = {
     hydration: 'כמעט לא שתיתי.',
     appetite: 'לא אכלתי היום.',
     neurological: 'האור מפריע לי מאוד. אין חולשה ביד או ברגל.',
+    neckStiffness: 'כן, העורף תפוס. אני לא {מצליח|מצליחה} להוריד את הסנטר לחזה.',
     injury: 'לא, לא קיבלתי מכה בראש.',
     exposure: 'לא ידוע לי על מישהו חולה. אנחנו עשרה בחדר.',
     medicalHistory: 'אני {בריא|בריאה}. נראה לי שקיבלתי את כל החיסונים.',
@@ -782,7 +796,7 @@ const fever: Problem = {
   diagnosis: {
     expectedDiagnosis: 'חשד לדלקת קרום המוח',
     diagnosisTerm: medicalTerms.meningitis,
-    partialDiagnoses: ['זיהום', 'מחלת חום', 'אלח דם', 'ספסיס'],
+    partialDiagnoses: ['קשיון עורף', 'התקשות בעורף', 'זיהום', 'מחלת חום', 'אלח דם', 'ספסיס'],
     differentialDiagnoses: [medicalTerms.influenza, medicalTerms.migraine, medicalTerms.tensionHeadache],
   },
   redFlags: ['חום עם קשיון עורף', 'רגישות לאור', 'נקודות אדומות שלא נעלמות בלחיצה', 'ישנוניות או בלבול'],
@@ -790,7 +804,7 @@ const fever: Problem = {
     'treat.monitoring': ['appropriate', 'ההכרה והמדדים עלולים להשתנות במהירות.'],
     'treat.rest': ['appropriate', 'השכבה במקום שקט וחשוך עד הפינוי.'],
     'treat.nilByMouth': ['acceptable', 'סביר כשיש הקאות וישנוניות.'],
-    'treat.intravenousAccess': ['acceptable', 'סביר לקראת פינוי, למי שמוסמך. אסור שיעכב.'],
+    'treat.intravenousAccess': ['acceptable', 'סביר לקראת פינוי, ואסור שיעכב. חובש נותן עירוי רק אחרי התייעצות.'],
     'treat.oxygen': ['acceptable', 'לא מזיק בזמן פינוי, אבל הסטורציה תקינה.'],
     'treat.cooling': ['acceptable', 'מקל על החום, אבל לא מטפל בסיבה.'],
     'treat.oralFluids': ['unnecessary', 'יש הקאות וישנוניות, ושתייה מרובה עלולה להזיק.'],
@@ -805,10 +819,11 @@ const fever: Problem = {
   },
   scoring: {
     history: [
-      [7, 'בירור מתי התחיל וכמה מהר החמיר', ['onset']],
-      [6, 'בירור חום וצמרמורות', ['fever']],
-      [6, 'בירור רגישות לאור או תסמינים נוירולוגיים', ['neurological', 'aggravating']],
-      [6, 'בירור מגע עם חולים או אלרגיות', ['exposure', 'allergies']],
+      [6, 'בירור מתי התחיל וכמה מהר החמיר', ['onset']],
+      [5, 'בירור חום וצמרמורות', ['fever']],
+      [5, 'בירור חשד להתקשות בעורף', ['neckStiffness']],
+      [5, 'בירור רגישות לאור או תסמינים נוירולוגיים', ['neurological', 'aggravating']],
+      [4, 'בירור מגע עם חולים או אלרגיות', ['exposure', 'allergies']],
     ],
     vitals: [
       [7, 'מדידת חום', ['vital.temperature'], true],
@@ -887,7 +902,7 @@ const groin: Problem = {
     'treat.nilByMouth': ['appropriate', 'ייתכן ניתוח דחוף בהרדמה.'],
     'treat.analgesia': ['appropriate', 'הכאב חזק. נותנים לפי הסמכות, בלי לעכב את הפינוי.'],
     'treat.monitoring': ['acceptable', 'סביר בזמן ההמתנה לפינוי.'],
-    'treat.intravenousAccess': ['acceptable', 'סביר לקראת ניתוח, למי שמוסמך. אסור שיעכב.'],
+    'treat.intravenousAccess': ['acceptable', 'סביר לקראת ניתוח, ואסור שיעכב. חובש נותן עירוי רק אחרי התייעצות.'],
     'treat.oralFluids': ['unnecessary', 'ייתכן ניתוח, ולכן שומרים על צום.'],
     'treat.activity': ['unsafe', 'מחמיר את הכאב ומעכב טיפול דחוף.'],
   },
@@ -895,7 +910,7 @@ const groin: Problem = {
     'refer.none': ['unsafe', 'בלי טיפול תוך שעות עלולים לאבד את האשך.'],
     'refer.routine': ['unsafe', 'כל שעה מפחיתה את הסיכוי להציל את האשך.'],
     'refer.within24h': ['unsafe', 'חלון הזמן להצלה הוא שעות בודדות.'],
-    'refer.urgent': ['appropriate', 'נדרשת הערכה כירורגית מיד.'],
+    'refer.urgent': ['appropriate', 'נדרשת הערכה כירורגית במיון, מיד.'],
     'refer.immediate': ['appropriate', 'פינוי מהיר הוא ההחלטה הבטוחה ביותר.'],
   },
   scoring: {

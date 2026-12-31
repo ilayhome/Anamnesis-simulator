@@ -65,6 +65,7 @@ const healthyAnswers: Omit<Record<TopicId, string>, 'chiefComplaint' | 'onset' |
   cough: 'לא, אני לא {משתעל|משתעלת}.',
   throat: 'לא, הגרון בסדר.',
   neurological: 'לא, אין נימול ואין חולשה.',
+  neckStiffness: 'לא, הצוואר זז רגיל.',
   inhaler: 'לא, אין לי משאף.',
   progress: 'אותו דבר כמו קודם.',
   injury: 'לא, לא נפלתי ולא קיבלתי מכה.',

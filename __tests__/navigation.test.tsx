@@ -89,6 +89,7 @@ test('diagnosis, then treatment, then a scored debriefing', async () => {
 
   // Diagnosis 14 - 2, management 15 + 5; no history or examination, so no victory.
   expect(await screen.findByLabelText('32')).toBeTruthy();
+  expect(screen.getByText(he.debriefing.deductions)).toBeTruthy();
   expect(screen.getByText(he.debriefing.outcome.solvedWithErrors)).toBeTruthy();
   expect(screen).toHavePathname('/simulation/abdominal-pain-01');
 
