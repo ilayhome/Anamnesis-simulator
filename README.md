@@ -1,15 +1,16 @@
 # Anamnesis Simulator
 
 An educational game for medics and medical students. The player takes a history from a
-fictional patient, and in later phases will also examine, diagnose and treat them.
+fictional patient, examines, diagnoses and treats them, and gets a scored debriefing.
 
 > **For education only.** This is not a diagnostic or treatment tool and not an official medical
 > protocol. All patients are fictional. Cases labelled *draft* have not been medically reviewed.
 
 ## Status
 
-Phases 1–3: Hebrew patient conversation, vital signs, physical examination, diagnosis, treatment
-and referral, then a score with a full debriefing. There are two draft cases.
+Phases 1–4: Hebrew patient conversation, vital signs, body map, diagnosis, treatment and referral,
+a patient whose condition changes, debriefing, XP, hints, a timed mode, sound and vibration.
+There are five draft cases.
 See [docs/ROADMAP.md](docs/ROADMAP.md). To try it on a phone, see
 [docs/PREVIEW.md](docs/PREVIEW.md).
 
@@ -39,7 +40,10 @@ React Native, Expo SDK 58, TypeScript, Expo Router. No backend, accounts, paid s
 | `src/i18n/he.ts` | Interface text |
 | `src/engine/` | Question matching, patient replies, action lists, scoring; no UI code |
 | `src/data/` | Cases and the repository that guards them |
-| `src/state/` | Session state: everything done in a case |
+| `src/state/` | Session state, and the player's records and settings (saved on the device) |
+| `src/services/feedback.ts` | Sound and vibration |
+| `src/components/bodyMap/` | Body map; `regions.ts` places every examination |
+| `scripts/generate-sounds.py` | Creates all files in `assets/sounds` |
 | `src/types/` | The medical case model |
 
 ## How it works
@@ -52,6 +56,12 @@ React Native, Expo SDK 58, TypeScript, Expo Router. No backend, accounts, paid s
 - The player finishes the case after submitting a diagnosis and choosing a referral. `scoring.ts`
   then applies the case's own criteria (100 points) plus the fixed `PENALTIES`. Victory needs the
   correct diagnosis, at least `VICTORY_SCORE` points and no critical error.
+- Time is simulated: each understood question, measurement, examination and treatment takes minutes
+  (`ACTION_MINUTES`). A case's `conditionChanges` then change the vital signs and findings, after a
+  treatment or when time passes. A deterioration that treatment would have prevented costs points.
+- A hint names a missing history, vital signs or examination criterion, never the diagnosis or treatment.
+- XP is the sum of the best score in each case, so replaying helps only when it improves the score.
+- Body sounds are synthesized illustrations, not clinical recordings.
 - Every case offers the same examinations and treatments, so the list never hints at the diagnosis.
 - **Limitation:** cases are bundled in the app and visible in this repository. Real secrecy needs
   the server planned for a later phase.
@@ -59,5 +69,6 @@ React Native, Expo SDK 58, TypeScript, Expo Router. No backend, accounts, paid s
 ## Adding a case
 
 Copy `src/data/cases/abdominalPain01.ts`, keep `reviewStatus: 'draft'`, and add it to
-`caseRepository.ts`. The type checker reports any missing answer or finding. Only a qualified clinician's
+`caseRepository.ts` and to the list in `__tests__/cases.test.ts`. Set its look in
+`patientAppearance.ts` and, if a finding needs it, its sound in `auscultationSounds.ts`. The type checker reports any missing answer or finding. Only a qualified clinician's
 review justifies changing the status.
