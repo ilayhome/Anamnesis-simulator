@@ -8,7 +8,7 @@ export const waves = {
   heart: (x) =>
     0.25 + 0.1 * bump(x, 0.2, 0.03) + 0.75 * bump(x, 0.4, 0.016) - 0.22 * bump(x, 0.45, 0.016) + 0.17 * bump(x, 0.7, 0.05),
   oxygen: (x) => 0.1 + 0.8 * bump(x, 0.35, 0.1) + 0.35 * bump(x, 0.62, 0.1),
-  breathing: (x) => 0.1 + 0.4 * (1 - Math.cos(2 * Math.PI * x)),
+  pressure: (x) => 0.1 + 0.75 * bump(x, 0.2, 0.06) + 0.45 * bump(x, 0.36, 0.09) + 0.2 * bump(x, 0.6, 0.07),
 } as const satisfies Record<string, Wave>;
 
 const SAMPLES_PER_CYCLE = 60;

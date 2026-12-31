@@ -2,7 +2,7 @@
  * Shared animation timing, in milliseconds. Reanimated skips or shortens
  * these automatically when the device asks for reduced motion.
  */
-export const duration = { fast: 160, normal: 260, reveal: 1200, equipment: 1400 } as const;
+export const duration = { fast: 160, normal: 260, reveal: 1200, equipment: 1400, equipmentWithScreen: 3200 } as const;
 
 /** Delay between items that appear one after another. */
 export const STAGGER_MS = 45;

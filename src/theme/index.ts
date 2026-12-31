@@ -13,6 +13,7 @@ export const colors = {
   monitorScreen: '#060D1D',
   heartTrace: '#2DD4BF',
   oxygenTrace: '#7DD3FC',
+  pressureTrace: '#F87171',
   breathingTrace: '#C4B5FD',
   blood: '#F87171',
   skin: '#E8B48E',

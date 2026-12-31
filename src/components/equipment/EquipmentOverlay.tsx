@@ -1,28 +1,28 @@
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import Animated, { Easing, FadeIn, FadeOut, useSharedValue, withTiming } from 'react-native-reanimated';
-import Svg from 'react-native-svg';
 
 import { he } from '@/i18n/he';
 import { colors, radius, spacing, typography } from '@/theme';
 import { duration } from '@/theme/motion';
 
-import { devices, type DeviceId } from './devices';
+import { deviceDuration, devices, type DeviceId, type DeviceProps } from './devices';
 
 interface Props {
   device: DeviceId;
   label: string;
+  readings?: DeviceProps['readings'];
   onSkip(): void;
 }
 
 /** Covers the panel while a device is working. A press anywhere skips it. */
-export function EquipmentOverlay({ device, label, onSkip }: Props) {
+export function EquipmentOverlay({ device, label, readings = {}, onSkip }: Props) {
   const progress = useSharedValue(0);
   const Device = devices[device];
 
   useEffect(() => {
-    progress.set(withTiming(1, { duration: duration.equipment, easing: Easing.linear }));
-  }, [progress]);
+    progress.set(withTiming(1, { duration: deviceDuration(device), easing: Easing.linear }));
+  }, [progress, device]);
 
   return (
     <Animated.View
@@ -37,9 +37,7 @@ export function EquipmentOverlay({ device, label, onSkip }: Props) {
         onPress={onSkip}
         style={styles.button}
       >
-        <Svg width={200} height={200} viewBox="0 0 200 200">
-          <Device progress={progress} />
-        </Svg>
+        <Device progress={progress} readings={readings} />
         <Text style={[typography.heading, styles.centered]}>{label}</Text>
         <Text style={[typography.caption, styles.centered]}>{he.simulation.skipAnimation}</Text>
       </Pressable>

@@ -6,7 +6,7 @@ import { EquipmentOverlay } from '@/components/equipment/EquipmentOverlay';
 import { useEquipmentRun } from '@/components/equipment/useEquipmentRun';
 import { VitalsMonitor } from '@/components/monitor/VitalsMonitor';
 import { PressableScale } from '@/components/motion/PressableScale';
-import { vitalIds, vitals, type VitalId } from '@/engine/clinicalActions';
+import { measuredBy, vitalIds, vitals, type VitalId } from '@/engine/clinicalActions';
 import { he } from '@/i18n/he';
 import type { Session } from '@/state/SimulationProvider';
 import { colors, radius, spacing, typography } from '@/theme';
@@ -26,9 +26,10 @@ interface Props {
 }
 
 export function VitalsPanel({ results, onMeasure }: Props) {
-  const { active, start, stop } = useEquipmentRun<VitalId>();
-  // A result stays hidden until its device has finished.
-  const shown = active ? { ...results, [active]: undefined } : results;
+  const { active, start, stop } = useEquipmentRun<VitalId>((id) => id);
+  // Results stay hidden until their device has finished.
+  const shown = { ...results };
+  if (active) for (const id of measuredBy(active)) delete shown[id];
   const measure = (id: VitalId) => {
     onMeasure(id);
     start(id);
@@ -67,7 +68,7 @@ export function VitalsPanel({ results, onMeasure }: Props) {
         </View>
       </ScrollView>
       {active && (
-        <EquipmentOverlay key={active} device={active} label={he.simulation.measuring(vitals[active].label)} onSkip={stop} />
+        <EquipmentOverlay key={active} device={active} label={he.simulation.measuring(vitals[active].label)} readings={results} onSkip={stop} />
       )}
     </View>
   );

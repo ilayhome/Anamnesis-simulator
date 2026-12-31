@@ -22,6 +22,11 @@ export const vitals = {
 export type VitalId = keyof typeof vitals;
 export const vitalIds = Object.keys(vitals) as VitalId[];
 
+/** Everything one measurement reads: a pulse oximeter also shows the heart rate. */
+export function measuredBy(vital: VitalId): VitalId[] {
+  return vital === 'vital.oxygenSaturation' ? [vital, 'vital.heartRate'] : [vital];
+}
+
 export const examinationCategories = {
   general: 'כללי',
   inspection: 'הסתכלות',

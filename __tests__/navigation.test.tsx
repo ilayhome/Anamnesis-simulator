@@ -84,6 +84,18 @@ test('diagnosis, then treatment, then a scored debriefing', async () => {
   expect(screen.getByPlaceholderText(t.inputPlaceholder)).toBeTruthy();
 });
 
+test('the pulse oximeter shows and records both saturation and heart rate', async () => {
+  await renderRouter('./src/app', { initialUrl: '/simulation/breathlessness-01' });
+  await fireEvent.press(screen.getByRole('tab', { name: he.simulation.vitals }));
+  await fireEvent.press(screen.getByLabelText(/^סטורציה/));
+  expect(await screen.findByLabelText(/^מודדים סטורציה/)).toBeTruthy();
+  expect(screen.queryByLabelText(/^סטורציה: 91/)).toBeNull();
+  await fireEvent.press(screen.getByText(he.simulation.skipAnimation));
+  expect(await screen.findByLabelText(/^סטורציה: 91/)).toBeTruthy();
+  expect(screen.getByLabelText(/^דופק: 112/)).toBeTruthy();
+  expect(screen.queryByLabelText(/^לחץ דם: /)).toBeNull();
+});
+
 test('a female patient is not offered a testicular examination', async () => {
   await renderRouter('./src/app', { initialUrl: '/simulation/breathlessness-01' });
   await fireEvent.press(screen.getByRole('tab', { name: he.simulation.examination }));

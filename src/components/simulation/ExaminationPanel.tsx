@@ -23,7 +23,7 @@ interface Props {
 }
 
 export function ExaminationPanel({ sex, results, onExamine }: Props) {
-  const { active, start, stop } = useEquipmentRun<ExaminationId>();
+  const { active, start, stop } = useEquipmentRun<ExaminationId>(() => 'stethoscope');
   const examine = (id: ExaminationId) => {
     onExamine(id);
     if (examinations[id].category === 'auscultation') start(id);

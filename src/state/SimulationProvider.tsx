@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { createPatient } from '@/data/caseRepository';
-import type { ExaminationId, VitalId } from '@/engine/clinicalActions';
+import { measuredBy, type ExaminationId, type VitalId } from '@/engine/clinicalActions';
 import type { DispositionId, TrainingLevel, TreatmentId } from '@/engine/managementActions';
 import type { Debriefing } from '@/engine/scoring';
 import type { TopicId } from '@/engine/topics';
@@ -108,8 +108,8 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
     (caseId: string, vital: VitalId) =>
       perform(
         caseId,
-        (patient) => patient.measure(vital),
-        (session, value) => ({ vitals: { ...session.vitals, [vital]: value } }),
+        (patient) => Promise.all(measuredBy(vital).map(async (id) => [id, await patient.measure(id)] as const)),
+        (session, results) => ({ vitals: { ...session.vitals, ...Object.fromEntries(results) } }),
       ),
     [perform],
   );
