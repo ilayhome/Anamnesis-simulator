@@ -5,6 +5,7 @@ import type { Problem } from './build';
 /** Skin and wounds. DRAFT: not medically reviewed; see `problems.ts`. */
 const fungus: Problem = {
   id: 'fungus',
+  subject: 'skin',
   difficulty: 'beginner',
   openingComplaint: 'מגרד לי בטירוף בין האצבעות של הרגל.',
   answers: {
@@ -83,6 +84,7 @@ const fungus: Problem = {
 
 const nail: Problem = {
   id: 'nail',
+  subject: 'skin',
   difficulty: 'beginner',
   openingComplaint: 'הבוהן שלי ברגל כואבת בתוך הנעל.',
   answers: {
@@ -161,6 +163,7 @@ const nail: Problem = {
 
 const crusts: Problem = {
   id: 'crusts',
+  subject: 'skin',
   difficulty: 'intermediate',
   openingComplaint: 'יצאו לי פצעים על הידיים, וזה לא נעלם.',
   answers: {
@@ -177,6 +180,24 @@ const crusts: Problem = {
     discharge: 'כן, יוצא נוזל צהוב ואז זה מתקשה.',
     exposure: 'כן, למישהי מהצוות יש משהו דומה. אנחנו חולקים שק שינה וכפפות.',
   },
+  variants: [
+    {
+      openingComplaint: 'יש לי משהו מגעיל על הידיים, וזה מתרבה.',
+      answers: {
+        chiefComplaint: 'פצעים קטנים עם גלד צהוב, בשתי הידיים.',
+        onset: 'לפני שלושה ימים, ומאז יש עוד.',
+        exposure: 'כן, למי שישן לידי יש אותו דבר. החלפנו כפפות.',
+      },
+    },
+    {
+      openingComplaint: 'חשבתי שאלה שריטות, אבל זה מפריש ומתפשט.',
+      answers: {
+        chiefComplaint: 'פצעים אדומים שמפרישים ומתקשים.',
+        onset: 'בערך שלושה ימים. התחיל משריטה אחת.',
+        exposure: 'כן, עוד מישהו בצוות מכוסה בפצעים כאלה.',
+      },
+    },
+  ],
   progress: { worse: 'יצא עוד אחד, ליד הפה.', better: 'פחות מגרד כשזה מכוסה.' },
   vitalSigns: { heartRateBpm: 74 },
   examination: {
@@ -236,6 +257,7 @@ const crusts: Problem = {
 
 const scald: Problem = {
   id: 'scald',
+  subject: 'skin',
   difficulty: 'intermediate',
   openingComplaint: 'נשפך לי סיר רותח על היד!',
   answers: {
@@ -320,6 +342,7 @@ const scald: Problem = {
 
 const rash: Problem = {
   id: 'rash',
+  subject: 'skin',
   difficulty: 'beginner',
   openingComplaint: 'קמתי עם נקודות אדומות שמגרדות נורא.',
   answers: {
@@ -400,6 +423,7 @@ const rash: Problem = {
 
 const cut: Problem = {
   id: 'cut',
+  subject: 'skin',
   difficulty: 'beginner',
   openingComplaint: 'נחתכתי מגדר חלודה. אפשר פלסטר?',
   answers: {

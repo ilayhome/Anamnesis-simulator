@@ -4,10 +4,11 @@ import { Header } from '@/components/Header';
 import { LevelBar } from '@/components/progress/LevelBar';
 import { AchievementRow } from '@/components/progress/AchievementRow';
 import { Screen } from '@/components/Screen';
-import { listCases } from '@/data/caseRepository';
+import { listCases, listPractice } from '@/data/caseRepository';
 import { achievementIds } from '@/engine/achievements';
-import { isParadeRecord } from '@/engine/parade';
+import { isProblemRecord } from '@/engine/parade';
 import { totalXp } from '@/engine/progress';
+import { TRIAGE_ROUND } from '@/engine/triage';
 import { he } from '@/i18n/he';
 import { usePlayer } from '@/state/PlayerProvider';
 import { colors, radius, spacing, typography } from '@/theme';
@@ -41,8 +42,16 @@ export default function Statistics() {
             </View>
           ))}
           <View accessible style={styles.row}>
-            <Text style={[typography.body, styles.fill]}>{t.paradeProblems}</Text>
-            <Text style={styles.score}>{Object.keys(bestScores).filter(isParadeRecord).length}</Text>
+            <Text style={[typography.body, styles.fill]}>{t.shortProblems}</Text>
+            <Text style={styles.score}>
+              {he.debriefing.points(Object.keys(bestScores).filter(isProblemRecord).length, listPractice().length)}
+            </Text>
+          </View>
+          <View accessible style={styles.row}>
+            <Text style={[typography.body, styles.fill]}>{t.triage}</Text>
+            <Text style={progress.bestTriage === undefined ? typography.caption : styles.score}>
+              {progress.bestTriage === undefined ? t.notPlayed : he.debriefing.points(progress.bestTriage, TRIAGE_ROUND)}
+            </Text>
           </View>
         </View>
         <View style={styles.card}>

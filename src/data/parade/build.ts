@@ -19,9 +19,15 @@ type Item = readonly [points: number, description: string, actions: readonly str
 export interface Problem {
   id: string;
   sex?: PublicCase['sex'];
+  subject: PublicCase['subject'];
   difficulty: PublicCase['difficulty'];
   openingComplaint: string;
   answers: Partial<Record<TopicId, string>> & Record<'chiefComplaint' | 'onset' | 'location' | 'character', string>;
+  /**
+   * Marks a problem that spreads. Other wordings of the same problem, so several
+   * soldiers of one outbreak do not sound the same.
+   */
+  variants?: readonly { openingComplaint: string; answers: Partial<Record<TopicId, string>> }[];
   progress: HiddenProfile['progressAnswers'];
   vitalSigns: Partial<VitalSigns>;
   examination: Partial<Record<ExaminationId, string>>;
@@ -152,6 +158,8 @@ const usualTreatments: Record<TreatmentId, Assessment> = {
   'treat.hygieneAdvice': ['acceptable', 'לא מזיק, אבל לא עוזר לתלונה הזאת.'],
   'treat.restExemption': ['acceptable', 'סביר לפי הסמכות ולזמן קצר, עד שרופא בודק.'],
   'treat.shoeExemption': ['unnecessary', 'אין פצע בכף הרגל.'],
+  'treat.nosePressure': ['unnecessary', 'אין דימום מהאף.'],
+  'treat.antiviral': ['unnecessary', 'אין שלפוחיות של נגיף על השפתיים.'],
 };
 
 const assessed = <Id extends string>(all: Record<Id, Assessment>) =>
@@ -197,7 +205,11 @@ function personalize<Value>(value: Value, soldier: Soldier): Value {
   return value;
 }
 
-export function buildParadeCase(id: string, problem: Problem, soldier: Soldier): MedicalCase {
+/** Which wording a soldier uses: 0 is the usual one. */
+export const variantOf = ({ variants = [] }: Problem, soldierIndex: number) => soldierIndex % (variants.length + 1);
+
+export function buildParadeCase(id: string, problem: Problem, soldier: Soldier, variant = 0): MedicalCase {
+  const wording = variant > 0 ? problem.variants?.[variant - 1] : undefined;
   // Medical terms are shared and contain no placeholders, so personalizing copies them unchanged.
   return personalize<MedicalCase>(
     {
@@ -206,12 +218,13 @@ export function buildParadeCase(id: string, problem: Problem, soldier: Soldier):
         patientName: soldier.name,
         age: soldier.age,
         sex: soldier.sex,
-        openingComplaint: problem.openingComplaint,
+        openingComplaint: wording?.openingComplaint ?? problem.openingComplaint,
         difficulty: problem.difficulty,
+        subject: problem.subject,
         reviewStatus: 'draft',
       },
       hidden: {
-        answers: { ...healthyAnswers, ...problem.answers },
+        answers: { ...healthyAnswers, ...problem.answers, ...wording?.answers },
         progressAnswers: problem.progress,
         answersAfterVitals: {},
         medicalHistory: [],

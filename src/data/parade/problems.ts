@@ -2,6 +2,7 @@ import { medicalTerms } from '@/data/medicalTerms';
 
 import { bodyProblems } from './bodyProblems';
 import type { Problem } from './build';
+import { everydayProblems } from './everydayProblems';
 import { headProblems } from './headProblems';
 import { skinProblems } from './skinProblems';
 
@@ -14,6 +15,7 @@ import { skinProblems } from './skinProblems';
  */
 const ankle: Problem = {
   id: 'ankle',
+  subject: 'limbs',
   difficulty: 'beginner',
   openingComplaint: 'עיקמתי את הרגל באימון וקשה לי לדרוך.',
   answers: {
@@ -102,6 +104,7 @@ const ankle: Problem = {
 
 const throat: Problem = {
   id: 'throat',
+  subject: 'head',
   difficulty: 'beginner',
   openingComplaint: 'כואב לי לבלוע ואין לי קול לצעוק.',
   answers: {
@@ -122,6 +125,26 @@ const throat: Problem = {
     previousEpisodes: 'כן, היה לי משהו דומה בחורף שעבר.',
     exposure: 'כן, שניים מהחדר שלי חולים עם כאבי גרון.',
   },
+  variants: [
+    {
+      openingComplaint: 'כל בליעה כואבת, ובקושי יש לי קול.',
+      answers: {
+        chiefComplaint: 'כואב לי מאוד לבלוע.',
+        onset: 'מאתמול בבוקר, ומאז זה רק מתחזק.',
+        character: 'כאב דוקר בכל בליעה.',
+        previousEpisodes: 'לא, לא השנה.',
+        exposure: 'כן, השותפה שלי לעמדה חולה, ושתינו מאותו בקבוק.',
+      },
+    },
+    {
+      openingComplaint: 'כואב לי לאכול, ואני {שרוף|שרופה} כבר יומיים.',
+      answers: {
+        chiefComplaint: 'הגרון כואב לי, ואני בקושי {אוכל|אוכלת}.',
+        onset: 'לפני יומיים, אחרי שמירת לילה.',
+        exposure: 'כן, יש כמה כאלה במחלקה. ישנו כולם באותו אוהל.',
+      },
+    },
+  ],
   progress: { worse: 'יותר קשה לי לבלוע.', better: 'קצת יותר טוב, אני {מצליח|מצליחה} לשתות.' },
   vitalSigns: { heartRateBpm: 86, temperatureCelsius: 38.1 },
   examination: {
@@ -188,6 +211,7 @@ const throat: Problem = {
 
 const stomach: Problem = {
   id: 'stomach',
+  subject: 'abdomen',
   difficulty: 'beginner',
   openingComplaint: 'כל הלילה רצתי לשירותים, ואין לי כוח.',
   answers: {
@@ -208,6 +232,27 @@ const stomach: Problem = {
     urination: 'השתנתי מעט, והשתן כהה.',
     exposure: 'כן, עוד מישהו שאכל איתי מרגיש ככה.',
   },
+  variants: [
+    {
+      openingComplaint: 'אני לא {מצליח|מצליחה} להחזיק כלום בבטן מאז הלילה.',
+      answers: {
+        chiefComplaint: 'הקאתי, ומאז אני כל הזמן בשירותים.',
+        onset: 'התעוררתי עם זה באמצע הלילה, לפני שבע שעות בערך.',
+        character: 'התכווצויות שבאות בגלים.',
+        triggers: 'אכלתי אתמול את הסנדוויצ׳ים שחילקו בשטח.',
+        exposure: 'כן, ראיתי עוד אנשים מהמחלקה בתור לשירותים.',
+      },
+    },
+    {
+      openingComplaint: 'הבטן שלי מתהפכת, ואני בקושי {עומד|עומדת}.',
+      answers: {
+        chiefComplaint: 'יציאות מימיות והקאות, והבטן כואבת.',
+        onset: 'זה התחיל אתמול מאוחר בלילה.',
+        triggers: 'שום דבר מיוחד. אכלתי מה שכולם אכלו בשטח.',
+        exposure: 'כן, שני אנשים מהצוות שלי הקיאו הלילה.',
+      },
+    },
+  ],
   progress: { worse: 'יותר מסתחרר לי.', better: 'יותר טוב, אני {מצליח|מצליחה} לשתות בלי להקיא.' },
   vitalSigns: { heartRateBpm: 98, systolicMmHg: 110, diastolicMmHg: 68, temperatureCelsius: 37.8 },
   examination: {
@@ -284,6 +329,7 @@ const stomach: Problem = {
 
 const headache: Problem = {
   id: 'headache',
+  subject: 'head',
   difficulty: 'beginner',
   openingComplaint: 'הראש לוחץ לי ואני לא {מצליח|מצליחה} להתרכז.',
   answers: {
@@ -370,6 +416,7 @@ const headache: Problem = {
 
 const back: Problem = {
   id: 'back',
+  subject: 'limbs',
   difficulty: 'beginner',
   openingComplaint: 'הגב נתפס לי ואני בקושי {מתכופף|מתכופפת}.',
   answers: {
@@ -453,6 +500,7 @@ const back: Problem = {
 
 const heartburn: Problem = {
   id: 'heartburn',
+  subject: 'chest',
   difficulty: 'intermediate',
   openingComplaint: 'שורף לי באמצע החזה, במיוחד בלילה.',
   answers: {
@@ -535,6 +583,7 @@ const heartburn: Problem = {
 
 const bowel: Problem = {
   id: 'bowel',
+  subject: 'abdomen',
   difficulty: 'intermediate',
   openingComplaint: 'הבטן שלי נפוחה ולא נוח לי כבר כמה ימים.',
   answers: {
@@ -621,6 +670,7 @@ const bowel: Problem = {
 
 const chest: Problem = {
   id: 'chest',
+  subject: 'chest',
   difficulty: 'intermediate',
   openingComplaint: 'אני {משתעל|משתעלת} כבר כמה ימים, ועכשיו גם צמרמורות.',
   answers: {
@@ -708,6 +758,7 @@ const chest: Problem = {
 
 const foot: Problem = {
   id: 'foot',
+  subject: 'skin',
   difficulty: 'intermediate',
   openingComplaint: 'יש לי שלפוחית מהמסע, והיא נראית רע.',
   answers: {
@@ -798,6 +849,7 @@ const foot: Problem = {
 
 const fever: Problem = {
   id: 'fever',
+  subject: 'general',
   difficulty: 'advanced',
   openingComplaint: 'אני על הפנים, הראש מתפוצץ. אפשר לקבל כדור ולחזור לישון?',
   answers: {
@@ -902,6 +954,7 @@ const fever: Problem = {
 
 const groin: Problem = {
   id: 'groin',
+  subject: 'abdomen',
   sex: 'male',
   difficulty: 'advanced',
   openingComplaint: 'כואב לי למטה בבטן... לא נעים לי לדבר על זה.',
@@ -990,4 +1043,5 @@ export const problems: readonly Problem[] = [
   ...headProblems,
   ...skinProblems,
   ...bodyProblems,
+  ...everydayProblems,
 ];

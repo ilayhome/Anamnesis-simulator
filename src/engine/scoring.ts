@@ -10,6 +10,7 @@ import {
   type TreatmentId,
 } from './managementActions';
 import { mentionsTerm } from './matchTopics';
+import { evaluateReport, type ReportResult } from './report';
 
 /** Points removed from a category; a category never drops below zero. */
 export const PENALTIES = { wrongDiagnosis: 2, unnecessary: 2, outOfScope: 5, unsafe: 10, preventableDeterioration: 5, hint: 3 } as const;
@@ -25,6 +26,8 @@ export interface ManagementPlan {
   /** Missing only when time ran out before choosing. */
   disposition?: DispositionId;
   alternativeDiagnoses: string[];
+  /** What was told to the doctor: the action ids behind each reported fact. Missing if nothing was reported. */
+  report?: (readonly string[])[];
 }
 
 export interface PlayerRecord {
@@ -75,6 +78,8 @@ export interface Debriefing {
   explainedActions: { label: string; rationale: string }[];
   redFlags: string[];
   learningPoints: string[];
+  /** Scored on its own and never changes the case score. Missing if nothing was reported. */
+  report?: ReportResult;
 }
 
 export function evaluate(profile: HiddenProfile, record: PlayerRecord, plan: ManagementPlan): Debriefing {
@@ -171,5 +176,6 @@ export function evaluate(profile: HiddenProfile, record: PlayerRecord, plan: Man
     explainedActions,
     redFlags: profile.redFlags,
     learningPoints: profile.learningPoints,
+    report: plan.report && evaluateReport(profile.scoring, record.performed, plan.report),
   };
 }

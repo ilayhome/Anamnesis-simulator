@@ -3,21 +3,26 @@ import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { FadeIn, LayoutAnimationConfig } from 'react-native-reanimated';
 
 import { IconButton } from '@/components/IconButton';
+import type { ExaminationId } from '@/engine/clinicalActions';
 import { he } from '@/i18n/he';
 import type { Message } from '@/state/SimulationProvider';
 import { colors, minTouchSize, radius, rtlText, spacing, typography } from '@/theme';
 import { duration } from '@/theme/motion';
 import type { PublicCase } from '@/types/medicalCase';
 
+import { HistoryGuide } from './HistoryGuide';
+
 const t = he.simulation;
 
 interface Props {
   patient: PublicCase;
   messages: Message[];
+  /** Shows the guide to taking a history. Holds the examinations done, which answer some of it. */
+  guide?: readonly ExaminationId[];
   onAsk(question: string): void;
 }
 
-export function ConversationPanel({ patient, messages, onAsk }: Props) {
+export function ConversationPanel({ patient, messages, guide, onAsk }: Props) {
   const [question, setQuestion] = useState('');
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
 
@@ -55,6 +60,7 @@ export function ConversationPanel({ patient, messages, onAsk }: Props) {
         </LayoutAnimationConfig>
       </ScrollView>
 
+      {guide && <HistoryGuide topics={messages.flatMap(({ topics }) => topics)} examined={guide} onPick={setQuestion} />}
       <View style={styles.inputRow}>
         <TextInput
           value={question}

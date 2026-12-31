@@ -1,47 +1,51 @@
 /**
- * Sick parade: several soldiers arrive one after another. The case id holds
- * the problem and the soldier, so a saved case can be rebuilt from its id.
+ * Short problems, in the sick parade or practised one at a time. The case id
+ * holds the problem and the soldier, so a saved case can be rebuilt from its id.
  */
-const ID = /^parade-([a-zA-Z]+)-(\d+)$/;
+const ID = /^(?:parade|practice)-([a-zA-Z]+)-(\d+)$/;
 
-export interface ParadeKey {
+export interface SoldierKey {
   problem: string;
   /** Index in the list of soldiers. */
   soldier: number;
 }
 
-export function parseParadeId(caseId: string): ParadeKey | undefined {
+export function parseSoldierId(caseId: string): SoldierKey | undefined {
   const match = ID.exec(caseId);
   return match ? { problem: match[1], soldier: Number(match[2]) } : undefined;
 }
 
-export const paradeId = ({ problem, soldier }: ParadeKey) => `parade-${problem}-${soldier}`;
+export const paradeId = ({ problem, soldier }: SoldierKey) => `parade-${problem}-${soldier}`;
+/** Another id than in the parade, so practising a problem never touches a parade in progress. */
+export const practiceId = ({ problem, soldier }: SoldierKey) => `practice-${problem}-${soldier}`;
+export const isInParade = (caseId: string) => caseId.startsWith('parade-') && parseSoldierId(caseId) !== undefined;
 
-/** Scores are kept per problem, whoever the soldier was, so XP pays once for each problem. */
+/** Scores are kept per problem, whoever the soldier was, and also outside the parade, so XP pays once for each problem. */
 export function recordKeyOf(caseId: string): string {
-  const key = parseParadeId(caseId);
+  const key = parseSoldierId(caseId);
   return key ? `parade-${key.problem}` : caseId;
 }
-export const isParadeRecord = (recordKey: string) => recordKey.startsWith('parade-');
+export const isProblemRecord = (recordKey: string) => recordKey.startsWith('parade-');
 
 type Sex = 'male' | 'female';
 
 interface Pool {
-  problems: readonly { id: string; sex?: Sex }[];
+  problems: readonly { id: string; sex?: Sex; variants?: readonly unknown[] }[];
   soldiers: readonly { sex: Sex }[];
 }
 
-/** Draws different problems and soldiers. Those of the previous parade come only when nothing else is left. */
-export function drawParade(count: number, { problems, soldiers }: Pool, previous: readonly string[], random = Math.random): string[] {
-  const last = previous.map(parseParadeId).filter((key) => key !== undefined);
-  const mixed = <Item>(items: readonly Item[], wasUsed: (item: Item) => boolean) =>
-    items
-      .map((item) => ({ item, order: random() + (wasUsed(item) ? 1 : 0) }))
-      .sort((a, b) => a.order - b.order)
-      .map(({ item }) => item);
+/** A random order in which whatever was used last time comes only at the end. */
+function mixed<Value>(items: readonly Value[], wasUsed: (item: Value) => boolean, random: () => number): Value[] {
+  return items
+    .map((item) => ({ item, order: random() + (wasUsed(item) ? 1 : 0) }))
+    .sort((a, b) => a.order - b.order)
+    .map(({ item }) => item);
+}
 
-  const waiting = mixed([...soldiers.keys()], (index) => last.some(({ soldier }) => soldier === index));
-  const chosen = mixed(problems, ({ id }) => last.some(({ problem }) => problem === id)).slice(0, count);
+const keysOf = (caseIds: readonly string[]) => caseIds.map(parseSoldierId).filter((key) => key !== undefined);
+
+/** Gives each problem a different soldier, taken from `waiting`. */
+function assign(chosen: readonly Pool['problems'][number][], waiting: number[], soldiers: Pool['soldiers']): string[] {
   const pairs = new Map<string, number>();
   // Problems limited to one sex choose first, so a suitable soldier is always left.
   for (const { id, sex } of [...chosen].sort((a, b) => Number(!a.sex) - Number(!b.sex))) {
@@ -49,4 +53,86 @@ export function drawParade(count: number, { problems, soldiers }: Pool, previous
     pairs.set(id, waiting.splice(position, 1)[0]);
   }
   return chosen.map(({ id }) => paradeId({ problem: id, soldier: pairs.get(id)! }));
+}
+
+/** Draws different problems and soldiers. Those of the previous parade come only when nothing else is left. */
+export function drawParade(count: number, { problems, soldiers }: Pool, previous: readonly string[], random = Math.random): string[] {
+  const last = keysOf(previous);
+  const waiting = mixed([...soldiers.keys()], (index) => last.some(({ soldier }) => soldier === index), random);
+  const chosen = mixed(problems, ({ id }) => last.some(({ problem }) => problem === id), random).slice(0, count);
+  return assign(chosen, waiting, soldiers);
+}
+
+/** How many soldiers of an outbreak parade share the same illness. */
+export const outbreakSize = (count: number) => (count <= 3 ? 2 : 3);
+
+/**
+ * A parade in which some soldiers have the same illness. Only problems with
+ * other wordings (`variants`) can spread, and each sick soldier uses another one.
+ */
+export function drawOutbreak(count: number, { problems, soldiers }: Pool, previous: readonly string[], random = Math.random): string[] {
+  const last = keysOf(previous);
+  const wasSeen = ({ id }: { id: string }) => last.some(({ problem }) => problem === id);
+  const spreading = mixed(problems.filter(({ variants }) => variants), wasSeen, random)[0];
+  const wordings = (spreading.variants?.length ?? 0) + 1;
+  const waiting = mixed([...soldiers.keys()], (index) => last.some(({ soldier }) => soldier === index), random);
+  const sick: string[] = [];
+  const used = new Set<number>();
+  while (sick.length < outbreakSize(count)) {
+    const position = waiting.findIndex((index) => !used.has(index % wordings));
+    const soldier = waiting.splice(position, 1)[0];
+    used.add(soldier % wordings);
+    sick.push(paradeId({ problem: spreading.id, soldier }));
+  }
+  // Another contagious problem would make the right answer unclear.
+  const others = mixed(problems.filter(({ variants }) => !variants), wasSeen, random).slice(0, count - sick.length);
+  return mixed([...sick, ...assign(others, waiting, soldiers)], () => false, random);
+}
+
+/** First steps in an outbreak. DRAFT: general learning material, not medically reviewed. */
+export const outbreakSteps = {
+  notify: { label: 'לעדכן רופא ואת המפקדים, גם אם כל אחד לבדו נראה קל', right: true },
+  hygiene: { label: 'שטיפת ידיים, וניקוי של שירותים, משטחים וציוד', right: true },
+  separate: { label: 'לא לחלוק כוסות, מגבות וציוד, ולהפריד בין חולים לבריאים', right: true },
+  medicateAll: { label: 'לתת תרופה לכל המחלקה, גם למי שמרגיש טוב', right: false },
+  waitForMore: { label: 'לחכות לעוד חולים לפני שמדווחים', right: false },
+} as const;
+export type OutbreakStep = keyof typeof outbreakSteps;
+export const outbreakStepIds = Object.keys(outbreakSteps) as OutbreakStep[];
+
+export interface OutbreakReport {
+  /** Soldiers the player thinks are connected. Empty if the player reported nothing. */
+  caseIds: string[];
+  steps: OutbreakStep[];
+  /** How many soldiers had been seen by then. */
+  afterSeen: number;
+}
+
+export interface OutbreakResult {
+  related: string[];
+  found: number;
+  /** Marked although they have something else. */
+  wrong: string[];
+  rightSteps: number;
+  wrongSteps: OutbreakStep[];
+  missedSteps: OutbreakStep[];
+  /** Soldiers seen between the first moment the connection could be noticed and the report. */
+  delay: number;
+}
+
+export function evaluateOutbreak(caseIds: readonly string[], { caseIds: marked, steps, afterSeen }: OutbreakReport): OutbreakResult {
+  const problemOf = (caseId: string) => parseSoldierId(caseId)?.problem;
+  const related = caseIds.filter((id) => caseIds.some((other) => other !== id && problemOf(other) === problemOf(id)));
+  const right = outbreakStepIds.filter((id) => outbreakSteps[id].right);
+  // Only soldiers already seen can be marked, so an early report is not blamed for the rest.
+  const seen = caseIds.slice(0, afterSeen).filter((id) => related.includes(id));
+  return {
+    related: seen,
+    found: marked.filter((id) => seen.includes(id)).length,
+    wrong: marked.filter((id) => !related.includes(id)),
+    rightSteps: steps.filter((id) => right.includes(id)).length,
+    wrongSteps: steps.filter((id) => !right.includes(id)),
+    missedSteps: right.filter((id) => !steps.includes(id)),
+    delay: Math.max(0, afterSeen - (caseIds.indexOf(related[1]) + 1)),
+  };
 }

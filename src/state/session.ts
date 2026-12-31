@@ -3,11 +3,13 @@ import type { ExaminationId, VitalId } from '@/engine/clinicalActions';
 import type { DispositionId, TreatmentId } from '@/engine/managementActions';
 import type { Debriefing } from '@/engine/scoring';
 import type { TopicId } from '@/engine/topics';
+import type { OutbreakReport } from '@/engine/parade';
 import type { DiagnosisResult, PatientStatus, Readings } from '@/engine/virtualPatient';
 
 import type { Reward } from './PlayerProvider';
 
-export type GameMode = 'regular' | 'timed';
+/** `learning` plays like `regular`, with a guide to taking a history. */
+export type GameMode = 'learning' | 'regular' | 'timed';
 
 export const noteSections = ['history', 'findings', 'assessment', 'plan'] as const;
 export type NoteSection = (typeof noteSections)[number];
@@ -27,6 +29,9 @@ export interface ParadeResult {
 export interface Parade {
   caseIds: string[];
   results: ParadeResult[];
+  /** Several soldiers have the same illness, and the player should notice. */
+  outbreak?: boolean;
+  outbreakReport?: OutbreakReport;
   /** Kept after it is over, so the next parade brings others. */
   closed?: boolean;
 }
@@ -55,6 +60,8 @@ export interface Notice {
 /** What the player has done and discovered so far in one case. */
 export interface Session extends Plan {
   note: VisitNote;
+  /** Ids of the facts chosen for the report to the doctor; see `presentation/doctorReport.ts`. */
+  report: string[];
   /** Everything done to the patient, so a saved case can be rebuilt. */
   log: LoggedAction[];
   messages: Message[];
@@ -83,6 +90,7 @@ export interface Session extends Plan {
 
 export const EMPTY_SESSION: Session = {
   note: {},
+  report: [],
   log: [],
   messages: [],
   vitals: {},

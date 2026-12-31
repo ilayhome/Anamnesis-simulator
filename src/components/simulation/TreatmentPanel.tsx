@@ -44,6 +44,9 @@ interface Props {
   onConsult(): void;
   onWait(minutes: number): void;
   onDocument(): void;
+  onReport(): void;
+  /** How many facts are in the report to the doctor. */
+  reported: number;
   onFinish(): void;
 }
 
@@ -51,7 +54,7 @@ const WAIT_MINUTES = 5;
 
 export function TreatmentPanel(props: Props) {
   const { appearance, level, treatments, given, consulted, disposition, diagnosed, solved } = props;
-  const { onChangeLevel, onChange, onGive, onConsult, onWait, onDocument, onFinish } = props;
+  const { onChangeLevel, onChange, onGive, onConsult, onWait, onDocument, onReport, reported, onFinish } = props;
   const { active, start, stop } = useActionRun<TreatmentId>(() => duration.treatment);
   const Scene = active && treatmentScenes[active];
 
@@ -100,6 +103,8 @@ export function TreatmentPanel(props: Props) {
           ))}
         </Section>
         <MenuButton icon="create" label={t.document} onPress={onDocument} />
+        <MenuButton icon="megaphone" label={t.report} onPress={onReport} />
+        {reported > 0 && <Text style={typography.caption}>{he.report.chosen(reported)}</Text>}
         <MenuButton
           primary
           icon="flag"

@@ -1,5 +1,6 @@
 import { achievementIds, type AchievementId } from './achievements';
 import type { Debriefing } from './scoring';
+import { TRIAGE_ROUND } from './triage';
 
 /** Everything stored about the player. Kept on the device only. */
 export interface Progress {
@@ -8,6 +9,8 @@ export interface Progress {
   finished: number;
   victories: number;
   achievements: AchievementId[];
+  /** Most correct answers in one round of the urgency practice. */
+  bestTriage?: number;
 }
 
 export const EMPTY_PROGRESS: Progress = { bestScores: {}, finished: 0, victories: 0, achievements: [] };
@@ -59,5 +62,6 @@ export function parseProgress(saved: unknown): Progress {
     finished: count(data.finished),
     victories: count(data.victories),
     achievements: achievementIds.filter((id) => Array.isArray(data.achievements) && data.achievements.includes(id)),
+    ...(data.bestTriage === undefined ? {} : { bestTriage: Math.min(TRIAGE_ROUND, count(data.bestTriage)) }),
   };
 }

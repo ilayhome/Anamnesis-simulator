@@ -4,6 +4,9 @@ import type { TopicId } from '@/engine/topics';
 
 export type ReviewStatus = 'draft' | 'reviewed' | 'approved';
 export type Difficulty = 'beginner' | 'intermediate' | 'advanced';
+/** Where the complaint is, never where the diagnosis is: a hidden problem elsewhere must stay hidden. */
+export const subjects = ['general', 'head', 'chest', 'abdomen', 'limbs', 'skin', 'urinary'] as const;
+export type Subject = (typeof subjects)[number];
 
 /** The only case data a screen may show before the player performs an action. */
 export interface PublicCase {
@@ -14,6 +17,7 @@ export interface PublicCase {
   /** What the patient says on arrival. Must not hint at the diagnosis. */
   openingComplaint: string;
   difficulty: Difficulty;
+  subject: Subject;
   reviewStatus: ReviewStatus;
 }
 

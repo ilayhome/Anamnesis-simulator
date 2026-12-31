@@ -40,6 +40,8 @@ export const treatments = {
   'treat.hygieneAdvice': 'הדרכה להיגיינה ולמניעת הדבקה',
   'treat.restExemption': 'פטור קצר ממאמץ',
   'treat.shoeExemption': 'פטור מנעליים סגורות',
+  'treat.nosePressure': 'לחיצה על האף, ראש קדימה',
+  'treat.antiviral': 'משחה נגד נגיפים לשפתיים',
 } as const;
 
 export type TreatmentId = keyof typeof treatments;
@@ -51,11 +53,11 @@ export const treatmentGroups: readonly { label: string; treatments: readonly Tre
     label: 'תמיכה והשגחה',
     treatments: ['treat.rest', 'treat.monitoring', 'treat.oralFluids', 'treat.nilByMouth', 'treat.cooling', 'treat.oxygen', 'treat.activity'],
   },
-  { label: 'טיפול מקומי', treatments: ['treat.rinsing', 'treat.woundCare', 'treat.localCooling', 'treat.immobilization'] },
+  { label: 'טיפול מקומי', treatments: ['treat.rinsing', 'treat.woundCare', 'treat.localCooling', 'treat.immobilization', 'treat.nosePressure'] },
   {
     label: 'תרופות',
     treatments: [
-      'treat.analgesia', 'treat.painGel', 'treat.antifungal', 'treat.soothingLotion', 'treat.nasalDrops', 'treat.antacid', 'treat.laxative',
+      'treat.analgesia', 'treat.painGel', 'treat.antifungal', 'treat.soothingLotion', 'treat.antiviral', 'treat.nasalDrops', 'treat.antacid', 'treat.laxative',
       'treat.antidiarrheal', 'treat.oralGlucose', 'treat.inhaler', 'treat.aspirin', 'treat.epinephrine', 'treat.intravenousAccess',
     ],
   },

@@ -1,4 +1,5 @@
 import type { Debriefing, Deduction } from '@/engine/scoring';
+import type { ReportResult } from '@/engine/report';
 import { he } from '@/i18n/he';
 import { hasNote, type VisitNote } from '@/state/session';
 import type { PublicCase } from '@/types/medicalCase';
@@ -6,6 +7,9 @@ import type { PublicCase } from '@/types/medicalCase';
 import { noteText } from './visitNote';
 
 const t = he.debriefing;
+const r = he.report;
+
+export const missingFromReport = ({ description, known }: ReportResult['missing'][number]) => (known ? r.leftOut : r.notFound)(description);
 
 /** One reason for losing points, without the points. */
 export const deductionText = ({ category, reason, description }: Deduction) =>
@@ -36,6 +40,7 @@ export function caseSummary(patient: PublicCase, d: Debriefing, timedOut = false
     ]),
     ...list(t.deductions, d.deductions.map((item) => `${deductionText(item)} (${t.lost(item.points)})`)),
     ...list(t.correct, d.met.map(described)),
+    ...(d.report ? ['', `${r.title}: ${he.share.reportScore(d.report.score)}`, ...d.report.missing.map((item) => `• ${missingFromReport(item)}`)] : []),
     ...(hasNote(note) ? ['', he.note.yours, ...noteText(note)] : []),
     '',
     `${he.review[patient.reviewStatus]}. ${he.disclaimer}`,

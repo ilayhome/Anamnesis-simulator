@@ -1,5 +1,6 @@
 import { examinationIds, examinations, vitalIds, vitals } from '@/engine/clinicalActions';
 import { dispositions, treatments } from '@/engine/managementActions';
+import type { TopicId } from '@/engine/topics';
 import { he } from '@/i18n/he';
 import { noteSections, type NoteSection, type Session, type VisitNote } from '@/state/session';
 import type { PublicCase } from '@/types/medicalCase';
@@ -8,11 +9,11 @@ const t = he.note;
 
 /** Pairs each question with its answer. A repeated answer appears once, under the latest question. */
 export function understoodAnswers({ messages }: Session) {
-  const byAnswer = new Map<string, { id: number; question: string; answer: string }>();
+  const byAnswer = new Map<string, { id: number; question: string; answer: string; topics: TopicId[] }>();
   let question = '';
   for (const { id, author, text, topics } of messages) {
     if (author === 'player') question = text;
-    else if (topics.length > 0) byAnswer.set(text, { id, question, answer: text });
+    else if (topics.length > 0) byAnswer.set(text, { id, question, answer: text, topics });
   }
   return [...byAnswer.values()];
 }

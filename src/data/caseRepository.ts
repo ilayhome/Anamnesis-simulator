@@ -1,5 +1,5 @@
 import { createVirtualPatient, type VirtualPatient } from '@/engine/virtualPatient';
-import { drawParade, parseParadeId } from '@/engine/parade';
+import { drawOutbreak, drawParade, parseSoldierId, practiceId } from '@/engine/parade';
 import type { MedicalCase, PublicCase } from '@/types/medicalCase';
 
 import { abdominalPain01 } from './cases/abdominalPain01';
@@ -10,7 +10,7 @@ import { dizziness01 } from './cases/dizziness01';
 import { itching01 } from './cases/itching01';
 import { shakiness01 } from './cases/shakiness01';
 import { weakness01 } from './cases/weakness01';
-import { buildParadeCase } from './parade/build';
+import { buildParadeCase, variantOf } from './parade/build';
 import { problems } from './parade/problems';
 import { soldiers } from './parade/soldiers';
 
@@ -33,12 +33,23 @@ export function listCases(): PublicCase[] {
   return cases.map((medicalCase) => medicalCase.public);
 }
 
+/** Every short problem, always with the same soldier, so a started one can be found again. */
+const practiceIds = problems.map(({ id, sex }, index) => {
+  const suitable = [...soldiers.keys()].filter((soldier) => !sex || soldiers[soldier].sex === sex);
+  return practiceId({ problem: id, soldier: suitable[index % suitable.length] });
+});
+
+/** The short problems of the sick parade, one at a time. */
+export function listPractice(): PublicCase[] {
+  return practiceIds.flatMap((id) => findCase(id)?.public ?? []);
+}
+
 function findCase(id: string): MedicalCase | undefined {
-  const key = parseParadeId(id);
+  const key = parseSoldierId(id);
   if (!key) return cases.find((candidate) => candidate.public.id === id);
   const problem = problems.find((candidate) => candidate.id === key.problem);
   const soldier = soldiers[key.soldier];
-  return problem && soldier && buildParadeCase(id, problem, soldier);
+  return problem && soldier && buildParadeCase(id, problem, soldier, variantOf(problem, key.soldier));
 }
 
 export function getCase(id: string): PublicCase | undefined {
@@ -51,6 +62,6 @@ export function createPatient(id: string): VirtualPatient | undefined {
 }
 
 /** Case ids of a new sick parade, different from the previous one. */
-export function newParade(count: number, previous: readonly string[]): string[] {
-  return drawParade(count, { problems, soldiers }, previous);
+export function newParade(count: number, previous: readonly string[], outbreak = false): string[] {
+  return (outbreak ? drawOutbreak : drawParade)(count, { problems, soldiers }, previous);
 }

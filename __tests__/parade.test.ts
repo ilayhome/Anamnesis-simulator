@@ -5,7 +5,7 @@ import { soldiers } from '@/data/parade/soldiers';
 import { examinationIds, vitalIds, type ExaminationId, type VitalId } from '@/engine/clinicalActions';
 import { dispositionIds, treatmentIds, type DispositionId, type TreatmentId } from '@/engine/managementActions';
 import { matchTopics, mentionsTerm } from '@/engine/matchTopics';
-import { parseParadeId, recordKeyOf } from '@/engine/parade';
+import { parseSoldierId, recordKeyOf } from '@/engine/parade';
 import { keywordsOf, topicIds, type TopicId } from '@/engine/topics';
 import { createVirtualPatient } from '@/engine/virtualPatient';
 
@@ -90,14 +90,14 @@ test('a parade brings different soldiers with different problems, and the next o
   let previous: string[] = [];
   for (let round = 0; round < 200; round++) {
     const parade = newParade(5, previous);
-    const keys = parade.map((id) => parseParadeId(id)!);
+    const keys = parade.map((id) => parseSoldierId(id)!);
     expect(new Set(keys.map(({ problem }) => problem)).size).toBe(5);
     expect(new Set(keys.map(({ soldier }) => soldier)).size).toBe(5);
     for (const id of parade) {
-      const required = problems.find(({ id: problem }) => problem === parseParadeId(id)!.problem)!.sex;
+      const required = problems.find(({ id: problem }) => problem === parseSoldierId(id)!.problem)!.sex;
       if (required) expect(getCase(id)?.sex).toBe(required);
     }
-    const last = previous.map((id) => parseParadeId(id)!.problem);
+    const last = previous.map((id) => parseSoldierId(id)!.problem);
     expect(keys.filter(({ problem }) => last.includes(problem))).toEqual([]);
     previous = parade;
   }

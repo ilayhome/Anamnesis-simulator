@@ -411,7 +411,7 @@ export const medicalTerms = {
   },
   stressFracture: {
     names: ['שבר מאמץ', 'Stress fracture'],
-    variants: ['שברי מאמץ', 'שבר הליכה', 'סדק בעצם', 'שין ספלינט', 'shin splints'],
+    variants: ['שברי מאמץ', 'שבר הליכה', 'סדק בעצם', 'שבר עומס'],
   },
   rhabdomyolysis: {
     names: ['תמס שריר', 'פירוק שריר', 'רבדומיוליזיס', 'Rhabdomyolysis'],
@@ -424,5 +424,33 @@ export const medicalTerms = {
   woundForeignBody: {
     names: ['גוף זר בפצע', 'Foreign body in a wound'],
     variants: ['גוף זר', 'לכלוך בפצע', 'שבב מתכת בפצע'],
+  },
+  nosebleed: {
+    names: ['דימום מהאף', 'אפיסטקסיס', 'Epistaxis'],
+    variants: ['דימום באף', 'דם מהאף', 'דימום אף', 'nosebleed'],
+  },
+  nasalFracture: {
+    names: ['שבר באף', 'Nasal fracture'],
+    variants: ['שבר בעצם האף', 'אף שבור'],
+  },
+  bleedingDisorder: {
+    names: ['הפרעת קרישה', 'Bleeding disorder'],
+    variants: ['בעיית קרישה', 'המופיליה', 'בעיה בקרישת הדם'],
+  },
+  mouthUlcers: {
+    names: ['אפטות', 'Mouth ulcers'],
+    variants: ['אפטה', 'אפטות בפה', 'כיב בפה'],
+  },
+  acuteDiarrhea: {
+    names: ['שלשול קל', 'שלשול חריף', 'Acute diarrhea'],
+    variants: ['שלשול', 'שלשולים', 'קלקול קיבה', 'diarrhea'],
+  },
+  lactoseIntolerance: {
+    names: ['רגישות ללקטוז', 'Lactose intolerance'],
+    variants: ['אי סבילות ללקטוז', 'רגישות לחלב'],
+  },
+  shinSplints: {
+    names: ['שין ספלינט', 'דלקת בקרום עצם השוק', 'Shin splints'],
+    variants: ['שינספלינט', 'כאב שוק ממאמץ', 'דלקת קרום העצם'],
   },
 } as const satisfies Record<string, MedicalTerm>;

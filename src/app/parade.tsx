@@ -11,11 +11,13 @@ import { PressableScale } from '@/components/motion/PressableScale';
 import { PatientAvatar } from '@/components/patient/PatientAvatar';
 import { ReviewBadge } from '@/components/ReviewBadge';
 import { Screen } from '@/components/Screen';
+import { ModePicker } from '@/components/ModePicker';
+import { OutbreakForm, OutbreakSummary } from '@/components/parade/Outbreak';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { getCase } from '@/data/caseRepository';
 import { he } from '@/i18n/he';
 import { appearanceOf } from '@/presentation/patientAppearance';
-import { useGameMode, useParade, useStartedCases, type Parade } from '@/state/SimulationProvider';
+import { useParade, useStartedCases, type Parade } from '@/state/SimulationProvider';
 import { colors, minTouchSize, radius, spacing, typography } from '@/theme';
 
 const t = he.parade;
@@ -27,7 +29,7 @@ export default function ParadeScreen() {
     <Screen>
       <Header title={t.title} />
       <ScrollView contentContainerStyle={styles.content}>
-        {!parade ? <Setup /> : parade.results.length < parade.caseIds.length ? <Line parade={parade} /> : <Summary parade={parade} />}
+        {!parade ? <Setup /> : parade.results.length < parade.caseIds.length ? <Line parade={parade} /> : parade.outbreak && !parade.outbreakReport ? <OutbreakForm parade={parade} last /> : <Summary parade={parade} />}
         <Text style={typography.caption}>{he.disclaimer}</Text>
       </ScrollView>
     </Screen>
@@ -35,29 +37,24 @@ export default function ParadeScreen() {
 }
 
 const sizes = ['3', '5', '7'] as const;
+const kinds = ['mixed', 'outbreak'] as const;
 
 function Setup() {
   const { startParade, previous } = useParade();
-  const { mode, setMode } = useGameMode();
   const [size, setSize] = useState<(typeof sizes)[number]>('3');
+  const [kind, setKind] = useState<(typeof kinds)[number]>('mixed');
   return (
     <>
       <Text style={typography.body}>{t.intro}</Text>
       <ReviewBadge status="draft" />
+      <Text style={typography.heading}>{t.kindTitle}</Text>
+      <SegmentedControl label={t.kindTitle} options={kinds.map((value) => ({ value, label: t.kind[value] }))} value={kind} onChange={setKind} />
+      <Text style={typography.caption}>{t.kindHint[kind]}</Text>
       <Text style={typography.heading}>{t.size}</Text>
       <SegmentedControl label={t.size} options={sizes.map((value) => ({ value, label: value }))} value={size} onChange={setSize} />
       <Text style={typography.heading}>{he.cases.modeTitle}</Text>
-      <SegmentedControl
-        label={he.cases.modeTitle}
-        options={[
-          { value: 'regular', label: he.cases.mode.regular },
-          { value: 'timed', label: he.cases.mode.timed },
-        ]}
-        value={mode}
-        onChange={setMode}
-      />
-      <Text style={typography.caption}>{he.cases.modeHint[mode]}</Text>
-      <MenuButton primary icon="walk" label={t.start} onPress={() => startParade(Number(size))} />
+      <ModePicker />
+      <MenuButton primary icon="walk" label={t.start} onPress={() => startParade(Number(size), kind === 'outbreak')} />
       {previous && previous.results.length > 0 && <Results title={t.previous} parade={previous} />}
     </>
   );
@@ -94,6 +91,7 @@ function Line({ parade }: { parade: Parade }) {
         />
         <Text style={typography.caption}>{t.waiting(caseIds.length - results.length - 1)}</Text>
       </View>
+      {parade.outbreak && results.length >= 2 && <OutbreakForm key={results.length} parade={parade} />}
       {results.length > 0 && <Results title={t.done} parade={parade} />}
       {confirming ? (
         <ConfirmCard question={t.stopQuestion} confirmLabel={t.stopConfirm} onConfirm={closeParade} onCancel={() => setConfirming(false)} />
@@ -124,6 +122,7 @@ function Summary({ parade }: { parade: Parade }) {
           </View>
         ))}
       </View>
+      {parade.outbreakReport && <OutbreakSummary caseIds={parade.caseIds} report={parade.outbreakReport} />}
       <Results title={t.done} parade={parade} />
       <MenuButton primary icon="refresh" label={t.again} onPress={closeParade} />
     </>

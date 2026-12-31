@@ -1,4 +1,4 @@
-import { isParadeRecord } from './parade';
+import { isProblemRecord } from './parade';
 import type { Progress } from './progress';
 import type { Debriefing } from './scoring';
 
@@ -24,7 +24,7 @@ const rules = {
   timedVictory: (_, __, last) => won(last) && last?.timed === true,
   perfectScore: ({ bestScores }) => Object.values(bestScores).some((score) => score === 100),
   fiveVictories: ({ victories }) => victories >= 5,
-  allCases: ({ bestScores }, totalCases) => Object.keys(bestScores).filter((key) => !isParadeRecord(key)).length >= totalCases,
+  allCases: ({ bestScores }, totalCases) => Object.keys(bestScores).filter((key) => !isProblemRecord(key)).length >= totalCases,
 } as const satisfies Record<string, Rule>;
 
 export type AchievementId = keyof typeof rules;

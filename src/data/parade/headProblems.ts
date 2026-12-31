@@ -5,6 +5,7 @@ import type { Problem } from './build';
 /** Head, eyes, ears, nose and teeth. DRAFT: not medically reviewed; see `problems.ts`. */
 const ear: Problem = {
   id: 'ear',
+  subject: 'head',
   difficulty: 'beginner',
   openingComplaint: 'האוזן שלי הורגת אותי מאז אתמול.',
   answers: {
@@ -84,6 +85,7 @@ const ear: Problem = {
 
 const eye: Problem = {
   id: 'eye',
+  subject: 'head',
   difficulty: 'beginner',
   openingComplaint: 'קמתי עם עין אדומה ודבוקה.',
   answers: {
@@ -102,6 +104,24 @@ const eye: Problem = {
     injury: 'לא, לא קיבלתי מכה בעין.',
     exposure: 'כן, לשותף שלי לחדר הייתה עין אדומה לפני כמה ימים. אנחנו מחליפים מגבות.',
   },
+  variants: [
+    {
+      openingComplaint: 'העין שלי דומעת ומגרדת, ובבוקר בקושי פתחתי אותה.',
+      answers: {
+        chiefComplaint: 'עין אדומה עם הפרשה, וזה מגרד.',
+        onset: 'מאתמול בערב.',
+        exposure: 'כן, יש עוד מישהו מהחדר עם עין אדומה.',
+      },
+    },
+    {
+      openingComplaint: 'יש לי משהו מציק בעין, והיא נורא אדומה.',
+      answers: {
+        chiefComplaint: 'אודם וגירוד בעין, והיא נדבקת.',
+        onset: 'שמתי לב לזה אתמול בצהריים.',
+        exposure: 'כן, במקלחות ראיתי עוד שניים כאלה. המגבות שם משותפות.',
+      },
+    },
+  ],
   progress: { worse: 'עכשיו שתי העיניים אדומות.', better: 'קצת פחות מגרד אחרי הניקוי.' },
   vitalSigns: { heartRateBpm: 76 },
   examination: {
@@ -161,6 +181,7 @@ const eye: Problem = {
 
 const splash: Problem = {
   id: 'splash',
+  subject: 'head',
   difficulty: 'intermediate',
   openingComplaint: 'ניתז לי משהו לעין! זה שורף!',
   answers: {
@@ -249,6 +270,7 @@ const splash: Problem = {
 
 const headInjury: Problem = {
   id: 'headInjury',
+  subject: 'head',
   difficulty: 'intermediate',
   openingComplaint: 'כואב לי הראש, ואני קצת לא {מאופס|מאופסת}.',
   answers: {
@@ -344,6 +366,7 @@ const headInjury: Problem = {
 
 const cold: Problem = {
   id: 'cold',
+  subject: 'head',
   difficulty: 'beginner',
   openingComplaint: 'האף שלי סתום ואני לא {מצליח|מצליחה} לישון.',
   answers: {
@@ -426,6 +449,7 @@ const cold: Problem = {
 
 const tooth: Problem = {
   id: 'tooth',
+  subject: 'head',
   difficulty: 'intermediate',
   openingComplaint: 'קיבלתי מרפק בפה, ועכשיו השן שלי ביד.',
   answers: {

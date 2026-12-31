@@ -11,8 +11,9 @@ fictional patient, examines, diagnoses and treats them, and gets a scored debrie
 Phases 1–4: Hebrew patient conversation, vital signs, body map, diagnosis, treatment and referral,
 a patient whose condition changes, debriefing, XP, hints, a timed mode, sound and vibration.
 It also has a patient record, a guide for new players, achievements and a summary to share.
-There are eight draft cases, and a sick parade with 28 more draft problems. The player can also
-write a visit note.
+There are eight extended draft cases and 32 common draft problems. The problems can be practised one
+at a time, by subject, or in a sick parade, which may hide an outbreak. The player can also write a
+visit note, report to a doctor, use a history-taking guide, and practise urgency on 47 short situations.
 See [docs/ROADMAP.md](docs/ROADMAP.md). To try it on a phone, see
 [docs/PREVIEW.md](docs/PREVIEW.md).
 
@@ -40,7 +41,8 @@ React Native, Expo SDK 58, TypeScript, Expo Router. No backend, accounts, paid s
 | `src/components/drawing/comic.ts` | The comic-book style (outlines, colors, clinic) shared by every drawing |
 | `src/components/examination/` | One animation per examination; it shows the technique, never the finding |
 | `src/components/treatment/` | One animation per treatment; the same whether or not it suits the patient |
-| `src/data/parade/` | Problems and soldiers of the sick parade |
+| `src/data/parade/` | Common problems and soldiers, for the sick parade and for practice by subject |
+| `src/data/triage.ts` | Short situations for practising urgency |
 | `src/components/monitor/`, `equipment/` | Vital signs monitor and device animations (SVG) |
 | `src/components/motion/` | Reusable animations (Reanimated); timing is in `src/theme/motion.ts` |
 | `src/i18n/he.ts` | Interface text |
@@ -68,6 +70,10 @@ React Native, Expo SDK 58, TypeScript, Expo Router. No backend, accounts, paid s
   treatment or when time passes. A deterioration that treatment would have prevented costs points.
 - **Scope of practice:** `managementActions.ts` lists the levels that may give each treatment. A medic
   may open an infusion only after the *consult a senior caregiver* action, which reveals nothing about the case.
+- **Case ids:** `parade-<problem>-<soldier>` and `practice-<problem>-<soldier>` are the same problem with
+  separate sessions; both keep one best score. A case's `subject` follows the complaint, never the diagnosis.
+- **Report to the doctor:** `report.ts` scores it apart from the case, from the same criteria. It never changes the case score.
+- **Outbreak:** only problems with `variants` (other wordings) can spread. `evaluateOutbreak` judges the player's report.
 - **Deductions:** `scoring.ts` lists every reason for losing points; they always add up to 100 minus the score.
 - An examination also earns the credit for questions it already answers (`EXAMINATION_ANSWERS`).
 - A hint names a missing history, vital signs or examination criterion, never the diagnosis or treatment.

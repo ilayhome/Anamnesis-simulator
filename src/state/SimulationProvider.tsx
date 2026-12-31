@@ -1,9 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
-import { createPatient, newParade } from '@/data/caseRepository';
+import { createPatient, getCase, newParade } from '@/data/caseRepository';
 import { runAction, type Argument, type LoggedMethod, type Result } from '@/engine/actionLog';
 import type { ExaminationId, VitalId } from '@/engine/clinicalActions';
 import type { TrainingLevel } from '@/engine/managementActions';
+import type { OutbreakReport } from '@/engine/parade';
+import { reportFacts } from '@/presentation/doctorReport';
 import type { PatientStatus, VirtualPatient } from '@/engine/virtualPatient';
 
 import { usePlayer, type Reward } from './PlayerProvider';
@@ -148,6 +150,8 @@ function useSimulationState(restored: Restored) {
 
       changeNote: (caseId: string, note: VisitNote) => update(caseId, () => ({ note })),
 
+      changeReport: (caseId: string, report: string[]) => update(caseId, () => ({ report })),
+
       async giveTreatments(caseId: string) {
         const treatments = latest.current[caseId]?.treatments ?? [];
         await act(caseId, 'treat', treatments, () => ({ givenTreatments: treatments }));
@@ -168,11 +172,14 @@ function useSimulationState(restored: Restored) {
         const session = latest.current[caseId];
         if (!session || session.debriefing || (!session.disposition && !timedOut)) return;
         const { alternativeDiagnoses, treatments, disposition } = session;
+        const patientCase = getCase(caseId);
+        const told = patientCase ? reportFacts(patientCase, session).filter(({ id }) => session.report.includes(id)) : [];
+        const report = told.length > 0 ? told.map(({ covers }) => covers) : undefined;
         let reward: Reward | undefined;
         await perform(
           caseId,
           async (patient) => {
-            const debriefing = await patient.finish({ level: trainingLevel, alternativeDiagnoses, treatments, disposition });
+            const debriefing = await patient.finish({ level: trainingLevel, alternativeDiagnoses, treatments, disposition, report });
             if (patients.current[caseId] === patient && !recorded.current.has(patient)) {
               recorded.current.add(patient);
               reward = player.record(caseId, debriefing, session.mode === 'timed');
@@ -198,15 +205,23 @@ function useSimulationState(restored: Restored) {
     };
   }, [act, mode, perform, player, recordUnclear, trainingLevel, update]);
 
-  const startParade = (count: number) => {
+  const startParade = (count: number, outbreak = false) => {
     const old = parade?.caseIds ?? [];
     for (const caseId of old) delete patients.current[caseId];
     setSessions((all) => Object.fromEntries(Object.entries(all).filter(([caseId]) => !old.includes(caseId))));
-    setParade({ caseIds: newParade(count, old), results: [] });
+    setParade({ caseIds: newParade(count, old, outbreak), results: [], outbreak });
   };
   const closeParade = () => setParade((current) => current && { ...current, closed: true });
 
-  return { sessions, trainingLevel, setTrainingLevel, mode, setMode, parade, startParade, closeParade, actions };
+  /** Reported once; a second report changes nothing. */
+  const reportOutbreak = (report: Omit<OutbreakReport, 'afterSeen'>) =>
+    setParade((current) =>
+      current?.outbreak && !current.outbreakReport
+        ? { ...current, outbreakReport: { ...report, afterSeen: current.results.length } }
+        : current,
+    );
+
+  return { sessions, trainingLevel, setTrainingLevel, mode, setMode, parade, startParade, closeParade, reportOutbreak, actions };
 }
 
 type SimulationContextValue = ReturnType<typeof useSimulationState>;
@@ -238,13 +253,14 @@ export function useGameMode() {
 }
 
 export function useParade() {
-  const { parade, startParade, closeParade } = useSimulationContext();
+  const { parade, startParade, closeParade, reportOutbreak } = useSimulationContext();
   return {
     parade: parade?.closed ? undefined : parade,
     /** The latest parade, once it is over. */
     previous: parade?.closed ? parade : undefined,
     startParade,
     closeParade,
+    reportOutbreak,
   };
 }
 

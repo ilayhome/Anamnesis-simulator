@@ -3,7 +3,7 @@ import Animated, { interpolate, useAnimatedProps, type SharedValue } from 'react
 import { Circle, Ellipse, G, Line, Path, Rect } from 'react-native-svg';
 
 import { clinic, detail, INK, INK_EDGE, inked, SHADOW_OPACITY } from '@/components/drawing/comic';
-import { Drawing, Foot, Forearm, GLOVE, GloveHand, Moving, Portrait, Stage } from '@/components/drawing/parts';
+import { Drawing, Foot, Forearm, GLOVE, GloveFingers, GloveHand, Moving, Portrait, Stage } from '@/components/drawing/parts';
 import { OxygenMask } from '@/components/patient/PatientHead';
 import type { TreatmentId } from '@/engine/managementActions';
 import type { PatientAppearance } from '@/presentation/patientAppearance';
@@ -16,6 +16,8 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
 
 const WATER = '#8ED6F8';
+/** Where the mouth of `Portrait` is. */
+const LIP_Y = 122;
 const MEDICINE = '#F2C14E';
 
 interface SceneProps {
@@ -529,6 +531,42 @@ function NasalDrops({ progress, appearance }: SceneProps) {
   );
 }
 
+/** Fingers press the soft part of the nose, with the head leaning forward. */
+function NosePressure({ progress, appearance }: SceneProps) {
+  return (
+    <Stage>
+      <Drawing>
+        <G transform="translate(0 14) rotate(8 100 170)"><Portrait appearance={appearance} /></G>
+      </Drawing>
+      <Moving progress={progress} at={[0, 0.25, 1]} x={[110, 110, 110]} y={[240, 150, 150]}>
+        <Path d="M74 98l24-8 28 8-4 26-22 8-24-10z" fill="#FFFFFF" {...inked} strokeWidth={3} />
+        <Path d="M86 104l26 12M88 116l22-10" {...detail} stroke={clinic.metal} />
+      </Moving>
+      <Moving progress={progress} at={[0, 0.3, 0.45, 0.6, 0.75, 0.9, 1]} x={[230, 120, 116, 118, 116, 118, 116]} y={[210, 128, 128, 128, 128, 128, 128]}>
+        <GloveFingers />
+      </Moving>
+    </Stage>
+  );
+}
+
+/** A small amount of cream is dabbed on the lip with a clean applicator. */
+function LipCream({ progress, appearance }: SceneProps) {
+  const dot = useAnimatedProps(() => ({ opacity: interpolate(progress.get(), [0.45, 0.6], [0, 0.9], 'clamp') }));
+  return (
+    <Stage>
+      <Drawing>
+        <Portrait appearance={appearance} />
+        <AnimatedEllipse cx={108} cy={LIP_Y} rx={6} ry={3.5} fill="#FFFFFF" {...inked} strokeWidth={1.5} animatedProps={dot} />
+      </Drawing>
+      <Moving progress={progress} at={[0, 0.35, 0.5, 0.6, 0.7, 0.8, 1]} x={[220, 110, 107, 112, 107, 112, 200]} y={[220, LIP_Y + 4, LIP_Y, LIP_Y + 2, LIP_Y, LIP_Y + 2, 220]}>
+        <Path d="M100 100l50 56" {...inked} strokeWidth={9} />
+        <Path d="M100 100l50 56" {...inked} stroke="#FFFFFF" strokeWidth={4} />
+        <Ellipse cx={102} cy={102} rx={8} ry={6} transform="rotate(48 102 102)" fill="#FFFFFF" {...inked} strokeWidth={3} />
+      </Moving>
+    </Stage>
+  );
+}
+
 /** Hands being washed with soap. */
 function HandWashing({ progress, appearance }: SceneProps) {
   const bubble = (delay: number) => () => {
@@ -622,6 +660,8 @@ export const treatmentScenes: Record<TreatmentId, Scene> = {
   'treat.hygieneAdvice': HandWashing,
   'treat.restExemption': exemption(dumbbell),
   'treat.shoeExemption': exemption(boot),
+  'treat.nosePressure': NosePressure,
+  'treat.antiviral': LipCream,
 };
 
 /** A visit note being written, signed and stamped. */

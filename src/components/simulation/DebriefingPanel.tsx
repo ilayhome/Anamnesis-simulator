@@ -9,9 +9,10 @@ import { CountUp } from '@/components/motion/CountUp';
 import { FadeInItem } from '@/components/motion/FadeInItem';
 import { ProgressBar } from '@/components/motion/ProgressBar';
 import { RewardCard } from '@/components/progress/RewardCard';
+import { FREE_EXTRAS } from '@/engine/report';
 import type { Debriefing } from '@/engine/scoring';
 import { he } from '@/i18n/he';
-import { caseSummary, deductionText } from '@/presentation/caseSummary';
+import { caseSummary, deductionText, missingFromReport } from '@/presentation/caseSummary';
 import { shareText } from '@/services/share';
 import { usePlayer, type Reward } from '@/state/PlayerProvider';
 import { noteSections, type VisitNote } from '@/state/session';
@@ -123,6 +124,30 @@ export function DebriefingPanel({ patient, debriefing: d, reward, timedOut, revi
       <List title={t.redFlags} icon="flag" color={colors.warning} items={d.redFlags} />
       <List title={t.learningPoints} icon="bulb" color={colors.accent} items={d.learningPoints} />
 
+      <Card title={he.report.title}>
+        {d.report ? (
+          <>
+            <Text style={styles.reportScore}>{he.share.reportScore(d.report.score)}</Text>
+            {d.report.parts.map(({ part, points, max }) => (
+              <View key={part} accessible style={styles.categoryRow}>
+                <Text style={[typography.body, styles.fill]}>{he.report.parts[part]}</Text>
+                <Text style={points < max ? styles.penalty : typography.body}>{t.points(points, max)}</Text>
+              </View>
+            ))}
+            {d.report.missing.length === 0 && <Text style={typography.body}>{he.report.complete}</Text>}
+            {d.report.missing.map((item) => (
+              <View key={item.description} style={styles.item}>
+                <Ionicons name={item.critical ? 'alert-circle' : 'remove-circle'} size={20} color={colors.warning} style={styles.itemIcon} />
+                <Text style={[typography.body, styles.fill]}>{missingFromReport(item)}</Text>
+              </View>
+            ))}
+            {d.report.extras > FREE_EXTRAS && <Text style={typography.caption}>{he.report.extras(d.report.extras)}</Text>}
+          </>
+        ) : (
+          <Text style={typography.caption}>{he.report.none}</Text>
+        )}
+      </Card>
+
       <Card title={he.note.yours}>
         {noteSections.map((section) => {
           const text = note[section]?.trim();
@@ -190,6 +215,7 @@ const styles = StyleSheet.create({
   score: { fontSize: 64, lineHeight: 72, fontWeight: '800', textAlign: 'center' },
   card: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface },
   penalty: { ...typography.body, color: colors.warning },
+  reportScore: { ...typography.heading, color: colors.accent },
   category: { gap: spacing.xs },
   categoryRow: { flexDirection: 'row' },
   item: { flexDirection: 'row', gap: spacing.sm },

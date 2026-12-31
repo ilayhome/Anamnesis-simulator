@@ -13,6 +13,7 @@ export const abdominalPain01: MedicalCase = {
     sex: 'male',
     openingComplaint: 'כואבת לי הבטן ואני לא מרגיש טוב.',
     difficulty: 'beginner',
+    subject: 'abdomen',
     reviewStatus: 'draft',
   },
   hidden: {
@@ -159,6 +160,8 @@ export const abdominalPain01: MedicalCase = {
       'treat.hygieneAdvice': { verdict: 'acceptable', rationale: 'לא מזיק, אבל לא עוזר לתלונה הזאת.' },
       'treat.restExemption': { verdict: 'unnecessary', rationale: 'ההפניה דחופה, ופטור לא מחליף אותה.' },
       'treat.shoeExemption': { verdict: 'unnecessary', rationale: 'אין פצע בכף הרגל.' },
+      'treat.nosePressure': { verdict: 'unnecessary', rationale: 'אין דימום מהאף.' },
+      'treat.antiviral': { verdict: 'unnecessary', rationale: 'אין שלפוחיות של נגיף על השפתיים.' },
     },
     dispositions: {
       'refer.none': { verdict: 'unsafe', rationale: 'שחרור עלול לעכב אבחון וטיפול ולהוביל לסיבוך.' },

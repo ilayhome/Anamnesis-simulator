@@ -13,6 +13,7 @@ export const shakiness01: MedicalCase = {
     sex: 'male',
     openingComplaint: 'אני רועד כולי ולא מצליח להתרכז.',
     difficulty: 'beginner',
+    subject: 'general',
     reviewStatus: 'draft',
   },
   hidden: {
@@ -156,6 +157,8 @@ export const shakiness01: MedicalCase = {
       'treat.hygieneAdvice': { verdict: 'acceptable', rationale: 'לא מזיק, אבל לא עוזר לתלונה הזאת.' },
       'treat.restExemption': { verdict: 'unnecessary', rationale: 'ההפניה דחופה, ופטור לא מחליף אותה.' },
       'treat.shoeExemption': { verdict: 'unnecessary', rationale: 'אין פצע בכף הרגל.' },
+      'treat.nosePressure': { verdict: 'unnecessary', rationale: 'אין דימום מהאף.' },
+      'treat.antiviral': { verdict: 'unnecessary', rationale: 'אין שלפוחיות של נגיף על השפתיים.' },
     },
     dispositions: {
       'refer.none': { verdict: 'unsafe', rationale: 'הסוכר עלול לרדת שוב, ולכן צריך השגחה ובירור.' },

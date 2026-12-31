@@ -1,6 +1,6 @@
 import type { ExpressionId } from '@/components/patient/expressions';
 import type { PoseId } from '@/components/patient/poses';
-import { parseParadeId } from '@/engine/parade';
+import { parseSoldierId } from '@/engine/parade';
 import type { Condition } from '@/types/medicalCase';
 
 export type Hairstyle = 'short' | 'buzz' | 'curly' | 'bun' | 'ponytail' | 'long';
@@ -162,12 +162,16 @@ export const problemLooks: Record<string, Look> = {
   legs: { ...look('mildPain', 'rest'), injuredLimb: 'leg' },
   // The same look as `legs`: only the history tells them apart.
   darkUrine: { ...look('mildPain', 'rest'), injuredLimb: 'leg' },
+  nose: look('unwell', 'rest'),
+  lips: look('mildPain', 'rest'),
+  loose: look('unwell', 'holdingBelly'),
+  shin: { ...look('mildPain', 'rest'), injuredLimb: 'leg' },
   burning: look('mildPain', 'holdingBelly'),
   stinging: look('mildPain', 'rest'),
 };
 
 export function appearanceOf(caseId: string): PatientAppearance {
-  const parade = parseParadeId(caseId);
+  const parade = parseSoldierId(caseId);
   if (!parade) return appearances[caseId] ?? DEFAULT_APPEARANCE;
   return { ...DEFAULT_APPEARANCE, ...soldierLooks[parade.soldier], ...problemLooks[parade.problem] };
 }

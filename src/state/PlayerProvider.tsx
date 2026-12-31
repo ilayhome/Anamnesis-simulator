@@ -36,6 +36,8 @@ interface PlayerContextValue {
   unclearQuestions: string[];
   recordUnclear(question: string): void;
   clearUnclear(): void;
+  /** Keeps the best round of the urgency practice. */
+  recordTriage(correct: number): void;
   resetProgress(): void;
   play(sound: SoundId): void;
   stop(sound: SoundId): void;
@@ -101,6 +103,15 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (loaded) save(UNCLEAR_KEY, unclearQuestions);
   }, [loaded, unclearQuestions]);
 
+  const recordTriage = useCallback(
+    (correct: number) => {
+      const next = { ...latest.current, bestTriage: Math.max(correct, latest.current.bestTriage ?? 0) };
+      changeProgress(next);
+      save(PROGRESS_KEY, next);
+    },
+    [changeProgress],
+  );
+
   const resetProgress = useCallback(() => {
     changeProgress(EMPTY_PROGRESS);
     save(PROGRESS_KEY, EMPTY_PROGRESS);
@@ -116,12 +127,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         unclearQuestions,
         recordUnclear,
         clearUnclear,
+        recordTriage,
         resetProgress,
         play: (sound: SoundId) => settings.sound && playSound(sound),
         stop: stopSound,
         vibrate: (kind: VibrationId) => settings.vibration && vibrate(kind),
       },
-    [progress, settings, changeSettings, record, unclearQuestions, recordUnclear, clearUnclear, resetProgress],
+    [progress, settings, changeSettings, record, unclearQuestions, recordUnclear, clearUnclear, recordTriage, resetProgress],
   );
 
   // Nothing is shown until saved data is read, so it can never be overwritten by empty data.

@@ -1,5 +1,7 @@
 import type { PublicCase, VitalSigns } from '@/types/medicalCase';
 
+import type { TopicId } from './topics';
+
 /**
  * Every measurement and examination a player can perform. The same list is
  * offered in every case, so the available options never hint at the diagnosis.
@@ -81,3 +83,18 @@ export function examinationsFor(sex: PublicCase['sex']): ExaminationId[] {
     return !examination.sex || examination.sex === sex;
   });
 }
+
+/**
+ * Questions that an examination already answers, in every case. The player gets
+ * credit for them without asking. Needs medical review, like the scoring.
+ */
+export const EXAMINATION_ANSWERS: Partial<Record<ExaminationId, readonly TopicId[]>> = {
+  'exam.abdomenPalpation': ['location', 'touchPain'],
+  'exam.throat': ['throat'],
+  'exam.eyes': ['eyes'],
+  'exam.ears': ['ears'],
+  'exam.lungAuscultation': ['chestBreathing'],
+  'exam.faceAndSpeech': ['neurological'],
+  'exam.limbStrength': ['neurological'],
+  'exam.neckStiffness': ['neckStiffness'],
+};

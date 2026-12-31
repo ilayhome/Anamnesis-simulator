@@ -24,9 +24,11 @@ import { TreatmentPanel } from '@/components/simulation/TreatmentPanel';
 import { VitalsPanel } from '@/components/simulation/VitalsPanel';
 import { useKeyboardVisible } from '@/components/useKeyboardVisible';
 import { getCase } from '@/data/caseRepository';
+import { examinationIds } from '@/engine/clinicalActions';
 import { PENALTIES } from '@/engine/scoring';
-import { parseParadeId } from '@/engine/parade';
+import { isInParade } from '@/engine/parade';
 import { he } from '@/i18n/he';
+import { reportFacts } from '@/presentation/doctorReport';
 import { appearanceOf } from '@/presentation/patientAppearance';
 import { usePlayer } from '@/state/PlayerProvider';
 import { useSimulation } from '@/state/SimulationProvider';
@@ -56,7 +58,7 @@ function Simulation({ patient }: { patient: PublicCase }) {
   const { settings, changeSettings } = usePlayer();
   // Something urgent, or typing, needs the space more.
   const keyboardVisible = useKeyboardVisible();
-  const showTutorial = settings.tutorial && session.mode === 'regular' && !session.notice && !keyboardVisible;
+  const showTutorial = settings.tutorial && session.mode !== 'timed' && !session.notice && !keyboardVisible;
 
   // Only when the screen opens; actions change with the settings.
   const { start } = actions;
@@ -77,7 +79,7 @@ function Simulation({ patient }: { patient: PublicCase }) {
 
   if (session.debriefing) {
     // In a sick parade each soldier is seen once, and the player calls the next one.
-    const inParade = parseParadeId(id) !== undefined;
+    const inParade = isInParade(id);
     return (
       <Screen>
         <Header title={patient.patientName} subtitle={he.cases.age(patient.age)} />
@@ -121,7 +123,7 @@ function Simulation({ patient }: { patient: PublicCase }) {
         />
         <View style={styles.toolbar}>
           <ReviewBadge status={patient.reviewStatus} />
-          {session.mode === 'regular' ? (
+          {session.mode !== 'timed' ? (
             <PressableScale
               accessibilityRole="button"
               accessibilityLabel={t.hintCost(PENALTIES.hint)}
@@ -160,6 +162,7 @@ function Simulation({ patient }: { patient: PublicCase }) {
             <ConversationPanel
               patient={patient}
               messages={session.messages}
+              guide={session.mode === 'learning' ? examinationIds.filter((examination) => session.examinations[examination]) : undefined}
               onAsk={(question) => actions.ask(id, question)}
             />
           )}
@@ -204,6 +207,8 @@ function Simulation({ patient }: { patient: PublicCase }) {
               onConsult={() => actions.consult(id)}
               onWait={(minutes) => actions.wait(id, minutes)}
               onDocument={() => router.push({ pathname: '/note/[caseId]', params: { caseId: id } })}
+              onReport={() => router.push({ pathname: '/report/[caseId]', params: { caseId: id } })}
+              reported={reportFacts(patient, session).filter((fact) => session.report.includes(fact.id)).length}
               onFinish={() => actions.finish(id)}
             />
           )}

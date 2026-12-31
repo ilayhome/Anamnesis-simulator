@@ -23,13 +23,15 @@ Each phase ends with a stop for the owner's approval.
 - [x] **History-taking by body system:** 17 new sick parade problems (eyes, ears, nose, teeth, skin,
   wounds, muscles, joints, urinary system), the existing ones aligned with a medic's referral urgency,
   new questions, examinations and local treatments, and treatments shown in groups
+- [x] **Learning tools:** four more problems, practice by subject, a learning mode with a history-taking
+  guide, a scored report to the doctor, urgency practice, and an outbreak parade.
 - [ ] **5. Backend:** Supabase, sign-in, hidden case data moved to the server
 - [ ] **6. AI patient:** server-side Claude API (paid; needs explicit approval)
 - [ ] **7. More game modes and store release** (needs explicit approval)
 
 ## Open items
 
-- Medical review of all eight cases and 28 sick parade problems (`scripts/medical-review.js` writes the document), including scoring, penalties, condition changes and their
+- Medical review of all eight cases and 32 common problems, and the 47 urgency situations (`scripts/medical-review.js` writes the document), including scoring, penalties, condition changes and their
   timing, body sounds,
   accepted names (`medicalTerms.ts`) and
   scope of practice (`managementActions.ts`), including which medicines a medic may hand out.

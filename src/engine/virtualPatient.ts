@@ -1,6 +1,6 @@
 import type { Condition, ConditionChange, HiddenProfile, ScoreCategory } from '@/types/medicalCase';
 
-import { measuredBy, vitals, type ExaminationId, type VitalId } from './clinicalActions';
+import { EXAMINATION_ANSWERS, measuredBy, vitals, type ExaminationId, type VitalId } from './clinicalActions';
 import type { TreatmentId } from './managementActions';
 import { containsPhrase, mentionsTerm, tokenize } from './matchTopics';
 import { createLocalResponder, type PatientResponder } from './patientResponder';
@@ -52,21 +52,6 @@ function assessDiagnosis(profile: HiddenProfile, diagnosis: string): DiagnosisRe
   if (profile.differentialDiagnoses.some((term) => mentionsTerm(diagnosis, term, [profile.diagnosisTerm]))) return 'incorrect';
   return containsPhrase(diagnosis, profile.partialDiagnoses) ? 'partial' : 'incorrect';
 }
-
-/**
- * Questions that an examination already answers, in every case. The player gets
- * credit for them without asking. Needs medical review, like the scoring.
- */
-const EXAMINATION_ANSWERS: Partial<Record<ExaminationId, readonly TopicId[]>> = {
-  'exam.abdomenPalpation': ['location', 'touchPain'],
-  'exam.throat': ['throat'],
-  'exam.eyes': ['eyes'],
-  'exam.ears': ['ears'],
-  'exam.lungAuscultation': ['chestBreathing'],
-  'exam.faceAndSpeech': ['neurological'],
-  'exam.limbStrength': ['neurological'],
-  'exam.neckStiffness': ['neckStiffness'],
-};
 
 export function createVirtualPatient(profile: HiddenProfile): VirtualPatient {
   const performed = new Set<string>();

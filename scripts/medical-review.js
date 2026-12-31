@@ -39,6 +39,8 @@ if (found.length !== caseFiles.length || found.some((name) => !caseFiles.include
 const { buildParadeCase } = require('@/data/parade/build');
 const { problems } = require('@/data/parade/problems');
 const { soldiers } = require('@/data/parade/soldiers');
+const { triageScenarios } = require('@/data/triage');
+const { outbreakSteps } = require('@/engine/parade');
 // Soldiers change in every sick parade, so each problem is shown with one example.
 const paradeCases = problems.map((problem, index) => {
   const suitable = soldiers.filter(({ sex }) => !problem.sex || sex === problem.sex);
@@ -194,7 +196,7 @@ const intro = [
     run: { bold: true },
   }),
   p(`המסמך מרכז את כל התוכן הרפואי של ${cases.length} המקרים במשחק. כל המטופלים בדויים. התוכן נוצר בעזרת בינה מלאכותית, ולכן נדרשת בדיקה של איש או אשת מקצוע לפני שלומדים ממנו.`),
-  p(`${paradeCases.length} המקרים האחרונים שייכים למצב ״מסדר חולים״. השם, הגיל והמין של החייל מתחלפים בכל פעם, והתוכן הרפואי נשאר זהה.`),
+  p(`${paradeCases.length} המקרים האחרונים מופיעים ב״מסדר חולים״ וב״בעיות נפוצות״. השם, הגיל והמין של החייל מתחלפים בכל פעם, והתוכן הרפואי נשאר זהה.`),
   h(2, 'איך בודקים'),
   bullet('בכל טבלה יש עמודה ריקה לתיקון או להערה. אפשר להקליד בה או לכתוב ביד אחרי הדפסה.'),
   bullet('שורה בלי הערה נחשבת תקינה.'),
@@ -205,6 +207,7 @@ const intro = [
   bullet('האם יש טיפול שסומן מתאים ועלול להזיק, או סומן מסוכן ובעצם מקובל.'),
   bullet('האם הדחיפות של ההפניה נכונה.'),
   bullet('האם חסר דגל אדום או שאלה חשובה.'),
+  bullet('בתרגול ״דחוף או לא?״: האם הדחיפות של כל מצב נכונה.'),
   h(2, 'כללים שמשותפים לכל המקרים'),
   table(['כלל', 'ערך'], [4, 4, 3], [
     ['ציון מרבי', 'תשאול 25, מדדים 15, בדיקה 15, אבחנה 20, טיפול והפניה 25'],
@@ -223,6 +226,22 @@ const intro = [
   ]),
   h(2, 'המקרים', { pageBreakBefore: true }),
   table(['מספר', 'מטופל', 'אבחנה מצופה'], [1, 2, 4, 3], cases.map(({ public: patient, hidden }, i) => [i + 1, `${patient.patientName}, ${patient.age}`, hidden.expectedDiagnosis])),
+];
+
+const URGENCY = { now: 'דחוף, עכשיו', day: 'רופא תוך יממה', home: 'טיפול קל ושחרור' };
+const extras = [
+  h(1, 'ניסוחים נוספים להתפרצות', { pageBreakBefore: true }),
+  p('כשכמה חיילים חולים באותה מחלה, כל אחד מתאר אותה אחרת. שאר המקרה זהה.'),
+  table(['בעיה', 'תלונה בפתיחה', 'תשובות'], [2, 3, 5, 2], problems.flatMap(({ variants = [], diagnosis }) =>
+    variants.map(({ openingComplaint, answers }) => [
+      diagnosis.expectedDiagnosis, openingComplaint, Object.entries(answers).map(([topic, answer]) => `${TOPICS[topic]}: ${answer}`).join(' | '),
+    ]))),
+  h(2, 'צעדים ראשונים בהתפרצות'),
+  table(['צעד', 'הערכה'], [6, 2, 3], Object.values(outbreakSteps).map(({ label, right }) => [label, right ? 'מתאים' : 'לא מתאים'])),
+  h(1, 'תרגול: דחוף או לא?', { pageBreakBefore: true }),
+  table(['מצב', 'תשובה', 'הסבר לשחקן'], [4, 2, 4, 2], triageScenarios.map(({ text: situation, answer, alsoFine, why }) => [
+    situation, alsoFine ? `${URGENCY[answer]}. מתקבל גם: ${URGENCY[alsoFine]}` : URGENCY[answer], why,
+  ])),
 ];
 
 const heading = (size, before, after) => ({
@@ -249,7 +268,7 @@ const document = new d.Document({
         ])],
       }),
     },
-    children: [...intro, ...cases.flatMap(caseSection)],
+    children: [...intro, ...cases.flatMap(caseSection), ...extras],
   }],
 });
 

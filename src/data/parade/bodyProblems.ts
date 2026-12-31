@@ -5,6 +5,7 @@ import type { Problem } from './build';
 /** Muscles, joints and the urinary system. DRAFT: not medically reviewed; see `problems.ts`. */
 const knee: Problem = {
   id: 'knee',
+  subject: 'limbs',
   difficulty: 'intermediate',
   openingComplaint: 'הברך הסתובבה לי, ואני לא {יכול|יכולה} לדרוך.',
   answers: {
@@ -90,6 +91,7 @@ const knee: Problem = {
 
 const legs: Problem = {
   id: 'legs',
+  subject: 'limbs',
   difficulty: 'beginner',
   openingComplaint: 'הרגליים שלי גמורות אחרי המסע.',
   answers: {
@@ -174,6 +176,7 @@ const legs: Problem = {
 
 const darkUrine: Problem = {
   id: 'darkUrine',
+  subject: 'limbs',
   difficulty: 'advanced',
   openingComplaint: 'הרגליים תפוסות לי מהאימון. אפשר משהו למרוח?',
   answers: {
@@ -263,6 +266,7 @@ const darkUrine: Problem = {
 
 const burning: Problem = {
   id: 'burning',
+  subject: 'urinary',
   sex: 'female',
   difficulty: 'beginner',
   openingComplaint: 'שורף לי כשאני משתינה, ואני בשירותים כל רגע.',
@@ -350,6 +354,7 @@ const burning: Problem = {
 
 const stinging: Problem = {
   id: 'stinging',
+  subject: 'urinary',
   sex: 'male',
   difficulty: 'intermediate',
   openingComplaint: 'יש לי משהו קצת מביך... שורף לי בשירותים.',
