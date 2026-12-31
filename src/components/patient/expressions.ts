@@ -28,7 +28,8 @@ export const expressions = {
     sweating: true,
     breath: { duration: 3200, depth: 3 },
   },
-  weak: { browLift: 3, eyeOpening: 0.45, mouth: 'M88 122h24', pale: true, breath: { duration: 4600, depth: 2 } },
+  unwell: { browLift: 4, eyeOpening: 0.7, mouth: 'M87 121q13 -3 26 0', sweating: true, breath: { duration: 3000, depth: 3 } },
+  weak: { browLift: 3, eyeOpening: 0.45, mouth: 'M88 122h24', sweating: true, pale: true, breath: { duration: 4600, depth: 2 } },
   respiratoryDistress: {
     browLift: 7,
     eyeOpening: 0.8,

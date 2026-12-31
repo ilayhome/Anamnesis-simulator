@@ -8,12 +8,12 @@ import { duration } from '@/theme/motion';
 
 import { Canvas } from './Canvas';
 import { PulseOximeter } from './PulseOximeter';
+import { READY, ScreenReading } from './ScreenReading';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const AnimatedEllipse = Animated.createAnimatedComponent(Ellipse);
 const AnimatedLine = Animated.createAnimatedComponent(Line);
 const AnimatedPath = Animated.createAnimatedComponent(Path);
-const AnimatedRect = Animated.createAnimatedComponent(Rect);
 
 export interface DeviceProps {
   /** Runs from 0 to 1 during the animation. */
@@ -54,20 +54,18 @@ function PulseMeter({ progress }: DeviceProps) {
   );
 }
 
-function BloodPressureCuff({ progress }: DeviceProps) {
-  // The cuff inflates quickly, then deflates slowly.
-  const cuff = useAnimatedProps(() => ({ ry: interpolate(progress.get(), [0, 0.45, 1], [27, 40, 27]) }));
-  const needle = useAnimatedProps(() => {
-    const angle = interpolate(progress.get(), [0, 0.45, 1], [-2.2, 1.6, -2.2]);
-    return { x2: 150 + 19 * Math.sin(angle), y2: 50 - 19 * Math.cos(angle) };
-  });
+function BloodPressureMonitor({ progress, readings }: DeviceProps) {
+  // The cuff inflates quickly, then deflates before the result.
+  const cuff = useAnimatedProps(() => ({ ry: interpolate(progress.get(), [0, READY * 0.6, READY, 1], [27, 40, 27, 27]) }));
   return (
     <Canvas>
-      <Rect x={10} y={108} width={180} height={44} rx={22} fill={colors.skin} />
-      <Path d="M92 98C92 60 104 50 122 50" fill="none" {...outline} />
-      <AnimatedEllipse cx={84} cy={130} rx={42} fill={colors.border} stroke={colors.accent} strokeWidth={3} animatedProps={cuff} />
-      <Circle cx={150} cy={50} r={28} fill={colors.surfaceRaised} stroke={colors.accent} strokeWidth={3} />
-      <AnimatedLine x1={150} y1={50} stroke={colors.warning} strokeWidth={3} strokeLinecap="round" animatedProps={needle} />
+      <Rect x={10} y={122} width={180} height={44} rx={22} fill={colors.skin} />
+      <Path d="M60 112C60 80 70 60 92 60" fill="none" {...outline} />
+      <AnimatedEllipse cx={60} cy={144} rx={38} fill={colors.border} stroke={colors.accent} strokeWidth={3} animatedProps={cuff} />
+      <Rect x={88} y={14} width={104} height={84} rx={14} fill={colors.border} stroke={colors.accent} strokeWidth={3} />
+      <Rect x={96} y={24} width={88} height={44} rx={6} fill={colors.monitorScreen} />
+      <Circle cx={140} cy={83} r={8} fill={colors.accent} />
+      <ScreenReading progress={progress} x={140} y={54} size={22} color={colors.pressureTrace} value={readings['vital.bloodPressure']} />
     </Canvas>
   );
 }
@@ -92,36 +90,35 @@ function BreathCounter({ progress }: DeviceProps) {
   );
 }
 
-function Thermometer({ progress }: DeviceProps) {
-  const mercury = useAnimatedProps(() => {
-    const height = interpolate(progress.get(), [0, 0.85, 1], [6, 74, 74]);
-    return { y: 138 - height, height };
-  });
+function Thermometer({ progress, readings }: DeviceProps) {
+  const warmth = useAnimatedProps(() => ({
+    r: 12 + 6 * Math.sin(progress.get() * 14) ** 2,
+    opacity: interpolate(progress.get(), [0, READY, 1], [0, 0.6, 0.6]),
+  }));
   return (
     <Canvas>
-      <Rect x={84} y={20} width={32} height={130} rx={16} fill={colors.surfaceRaised} stroke={colors.textMuted} strokeWidth={3} />
-      <AnimatedRect x={94} width={12} rx={6} fill={colors.blood} animatedProps={mercury} />
-      <Circle cx={100} cy={152} r={26} fill={colors.blood} stroke={colors.textMuted} strokeWidth={3} />
-      {[50, 70, 90, 110].map((y) => (
-        <Line key={y} x1={124} x2={136} y1={y} y2={y} {...outline} />
-      ))}
+      <AnimatedCircle cx={100} cy={176} fill={colors.blood} animatedProps={warmth} />
+      <Path d="M92 126h16v44a8 8 0 0 1-16 0z" fill={colors.textMuted} />
+      <Path d="M62 34a22 22 0 0 1 22-22h32a22 22 0 0 1 22 22v62c0 18-14 34-26 34H88c-12 0-26-16-26-34z" fill={colors.text} />
+      <Rect x={70} y={28} width={60} height={40} rx={6} fill={colors.monitorScreen} />
+      <Circle cx={100} cy={94} r={11} fill={colors.accent} />
+      <ScreenReading progress={progress} x={100} y={56} size={24} color={colors.warning} value={readings['vital.temperature']} />
     </Canvas>
   );
 }
 
-function GlucoseMeter({ progress }: DeviceProps) {
+function GlucoseMeter({ progress, readings }: DeviceProps) {
   const drop = useAnimatedProps(() => ({
-    cy: interpolate(progress.get(), [0, 0.4, 1], [20, 58, 58]),
-    r: interpolate(progress.get(), [0, 0.1, 0.4, 0.5, 1], [2, 9, 9, 0, 0]),
+    cy: interpolate(progress.get(), [0, READY * 0.6, 1], [14, 40, 40]),
+    r: interpolate(progress.get(), [0, 0.05, READY * 0.6, READY * 0.8, 1], [2, 9, 9, 0, 0]),
   }));
-  const loading = useAnimatedProps(() => ({ width: interpolate(progress.get(), [0, 0.5, 1], [0, 0, 56]) }));
   return (
     <Canvas>
-      <Rect x={92} y={58} width={16} height={34} fill={colors.text} />
-      <Rect x={56} y={86} width={88} height={102} rx={18} fill={colors.border} stroke={colors.accent} strokeWidth={3} />
-      <Rect x={68} y={100} width={64} height={40} rx={6} fill={colors.monitorScreen} />
-      <AnimatedRect x={72} y={116} height={8} rx={4} fill={colors.accent} animatedProps={loading} />
-      <Circle cx={100} cy={164} r={10} fill={colors.accent} />
+      <Rect x={92} y={40} width={16} height={34} fill={colors.text} />
+      <Rect x={50} y={68} width={100} height={122} rx={20} fill={colors.border} stroke={colors.accent} strokeWidth={3} />
+      <Rect x={62} y={82} width={76} height={54} rx={6} fill={colors.monitorScreen} />
+      <Circle cx={100} cy={163} r={12} fill={colors.accent} />
+      <ScreenReading progress={progress} x={100} y={119} size={30} color={colors.accent} value={readings['vital.bloodGlucose']} />
       <AnimatedCircle cx={100} fill={colors.blood} animatedProps={drop} />
     </Canvas>
   );
@@ -149,7 +146,7 @@ function Stethoscope({ progress }: DeviceProps) {
 
 export const devices: Record<DeviceId, (props: DeviceProps) => ReactElement> = {
   'vital.heartRate': PulseMeter,
-  'vital.bloodPressure': BloodPressureCuff,
+  'vital.bloodPressure': BloodPressureMonitor,
   'vital.oxygenSaturation': PulseOximeter,
   'vital.respiratoryRate': BreathCounter,
   'vital.temperature': Thermometer,
@@ -157,7 +154,9 @@ export const devices: Record<DeviceId, (props: DeviceProps) => ReactElement> = {
   stethoscope: Stethoscope,
 };
 
-/** Devices with a screen stay longer, so their readings can be read. */
+const QUICK_DEVICES: readonly DeviceId[] = ['vital.heartRate', 'vital.respiratoryRate'];
+
+/** Devices with a screen, and the stethoscope with its sound, take longer. */
 export function deviceDuration(device: DeviceId): number {
-  return device === 'vital.oxygenSaturation' ? duration.equipmentWithScreen : duration.equipment;
+  return QUICK_DEVICES.includes(device) ? duration.equipment : duration.equipmentWithScreen;
 }

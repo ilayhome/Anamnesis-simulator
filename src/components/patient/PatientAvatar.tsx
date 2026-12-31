@@ -16,17 +16,21 @@ import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
 
 import type { PatientAppearance } from '@/presentation/patientAppearance';
 import { colors } from '@/theme';
+import type { Condition } from '@/types/medicalCase';
 
 import { expressions, type Expression } from './expressions';
 
 const AnimatedEllipse = Animated.createAnimatedComponent(Ellipse);
 
 const INK = '#2B1D17';
+/** Zero-length strokes with round ends draw as dots. */
+const RASH = 'M70 104h.1M78 114h.1M66 92h.1M130 104h.1M122 115h.1M134 92h.1M92 134h.1M110 133h.1';
 const PALE_SKIN = '#EBCDB8';
 
 interface Props {
   appearance: PatientAppearance;
   size: number;
+  condition?: Condition;
   /** Moves the mouth. */
   talking?: boolean;
   /** Pauses all movement, e.g. while another screen covers this one. */
@@ -34,8 +38,8 @@ interface Props {
 }
 
 /** Decorative 2D patient, drawn in a 200 x 200 box. */
-export function PatientAvatar({ appearance, size, talking = false, paused = false }: Props) {
-  const expression: Expression = expressions[appearance.expression];
+export function PatientAvatar({ appearance, size, condition = 'stable', talking = false, paused = false }: Props) {
+  const expression: Expression = expressions[appearance.expression[condition]];
   const { duration, depth } = expression.breath;
   const skin = expression.pale ? PALE_SKIN : appearance.skin;
   const breath = useLoop(paused, () =>
@@ -84,6 +88,9 @@ export function PatientAvatar({ appearance, size, talking = false, paused = fals
           <Circle cx={57} cy={94} r={9} fill={skin} />
           <Circle cx={143} cy={94} r={9} fill={skin} />
           <Ellipse cx={100} cy={92} rx={43} ry={50} fill={skin} />
+          {appearance.rash && (
+            <Path d={RASH} stroke={colors.blood} strokeWidth={7} strokeLinecap="round" opacity={0.55} />
+          )}
           {appearance.hairstyle === 'short' ? (
             <Path d="M55 88C48 34 84 26 104 30c34-4 48 24 41 58-4-14-8-22-16-28-20 8-44 6-58-2-8 8-12 16-16 30z" fill={appearance.hair} />
           ) : (

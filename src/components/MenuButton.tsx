@@ -3,7 +3,6 @@ import type { ComponentProps } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
 import { PressableScale } from '@/components/motion/PressableScale';
-import { he } from '@/i18n/he';
 import { colors, radius, spacing, typography } from '@/theme';
 
 interface Props {
@@ -15,7 +14,7 @@ interface Props {
   primary?: boolean;
 }
 
-export function MenuButton({ icon, label, onPress, disabledNote = he.comingSoon, primary: isPrimary }: Props) {
+export function MenuButton({ icon, label, onPress, disabledNote, primary: isPrimary }: Props) {
   const primary = isPrimary && onPress !== undefined;
   const color = primary ? colors.onAccent : onPress ? colors.text : colors.textMuted;
   return (
@@ -28,7 +27,7 @@ export function MenuButton({ icon, label, onPress, disabledNote = he.comingSoon,
     >
       <Ionicons name={icon} size={26} color={color} />
       <Text style={[typography.heading, styles.label, { color }]}>{label}</Text>
-      {!onPress && <Text style={typography.caption}>{disabledNote}</Text>}
+      {!onPress && disabledNote && <Text style={typography.caption}>{disabledNote}</Text>}
     </PressableScale>
   );
 }

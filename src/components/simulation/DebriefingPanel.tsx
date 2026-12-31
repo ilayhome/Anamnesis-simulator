@@ -4,11 +4,14 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { MenuButton } from '@/components/MenuButton';
+import { Burst } from '@/components/motion/Burst';
 import { CountUp } from '@/components/motion/CountUp';
 import { FadeInItem } from '@/components/motion/FadeInItem';
 import { ProgressBar } from '@/components/motion/ProgressBar';
-import type { Debriefing } from '@/engine/scoring';
+import { RewardCard } from '@/components/progress/RewardCard';
+import { PENALTIES, type Debriefing } from '@/engine/scoring';
 import { he } from '@/i18n/he';
+import { usePlayer, type Reward } from '@/state/PlayerProvider';
 import { colors, radius, spacing, typography } from '@/theme';
 import { celebrateSpring, duration } from '@/theme/motion';
 
@@ -18,14 +21,25 @@ const outcomeIcons = { victory: 'trophy', solvedWithErrors: 'ribbon', unsolved: 
 
 interface Props {
   debriefing: Debriefing;
+  reward?: Reward;
+  timedOut?: boolean;
   onPlayAgain(): void;
   onBackToCases(): void;
 }
 
-export function DebriefingPanel({ debriefing: d, onPlayAgain, onBackToCases }: Props) {
+export function DebriefingPanel({ debriefing: d, reward, timedOut, onPlayAgain, onBackToCases }: Props) {
   const scale = useSharedValue(0.4);
   useEffect(() => scale.set(withSpring(1, celebrateSpring)), [scale]);
   const iconStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
+
+  const { play, vibrate } = usePlayer();
+  useEffect(() => {
+    if (d.outcome !== 'victory') return;
+    play('success');
+    vibrate('success');
+    // Celebrate once; changing a setting later must not repeat it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const heroColor = d.outcome === 'victory' ? colors.accent : colors.warning;
   const explain = ({ label, rationale }: { label: string; rationale: string }) => `${label}: ${rationale}`;
@@ -35,13 +49,18 @@ export function DebriefingPanel({ debriefing: d, onPlayAgain, onBackToCases }: P
   return (
     <ScrollView contentContainerStyle={styles.content}>
       <View style={styles.hero}>
+        {d.outcome === 'victory' && <Burst radius={150} />}
         <Animated.View style={iconStyle}>
           <Ionicons name={outcomeIcons[d.outcome]} size={72} color={heroColor} />
         </Animated.View>
         <Text accessibilityRole="header" style={[typography.title, styles.centered]}>{t.outcome[d.outcome]}</Text>
+        {timedOut && <Text style={[typography.body, styles.centered]}>{t.timedOut}</Text>}
         <CountUp value={d.score} style={[styles.score, { color: heroColor }]} />
         <Text style={[typography.caption, styles.centered]}>{t.outOf(100)}</Text>
+        <Text style={[typography.caption, styles.centered]}>{t.summary(d.minutes)}</Text>
       </View>
+
+      {reward && <RewardCard reward={reward} />}
 
       <Card title={t.breakdown}>
         {d.categories.map(({ category, points, max }, index) => (
@@ -54,6 +73,7 @@ export function DebriefingPanel({ debriefing: d, onPlayAgain, onBackToCases }: P
             <ProgressBar progress={points / max} delay={duration.reveal + index * 250} />
           </View>
         ))}
+        {d.hints > 0 && <Text style={styles.penalty}>{t.hints(d.hints, d.hints * PENALTIES.hint)}</Text>}
       </Card>
 
       <Card title={t.expectedDiagnosis}>
@@ -72,6 +92,7 @@ export function DebriefingPanel({ debriefing: d, onPlayAgain, onBackToCases }: P
         icon="close-circle"
         color={colors.warning}
         items={[
+          ...d.preventableDeteriorations.map(t.preventable),
           ...d.incorrectActions.map((action) =>
             action.outOfScope ? explain({ ...action, rationale: t.outOfScope }) : explain(action),
           ),
@@ -134,6 +155,7 @@ const styles = StyleSheet.create({
   hero: { alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.md },
   score: { fontSize: 64, lineHeight: 72, fontWeight: '800', textAlign: 'center' },
   card: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface },
+  penalty: { ...typography.body, color: colors.warning },
   category: { gap: spacing.xs },
   categoryRow: { flexDirection: 'row' },
   item: { flexDirection: 'row', gap: spacing.sm },

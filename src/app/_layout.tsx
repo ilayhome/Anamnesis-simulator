@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Platform } from 'react-native';
 
+import { PlayerProvider } from '@/state/PlayerProvider';
 import { SimulationProvider } from '@/state/SimulationProvider';
 import { colors } from '@/theme';
 
@@ -12,16 +13,18 @@ if (Platform.OS === 'web' && typeof document !== 'undefined') {
 
 export default function RootLayout() {
   return (
-    <SimulationProvider>
-      <StatusBar style="light" />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.background },
-          // The direction is absolute: in a right-to-left app, new screens come from the left.
-          animation: 'slide_from_left',
-        }}
-      />
-    </SimulationProvider>
+    <PlayerProvider>
+      <SimulationProvider>
+        <StatusBar style="light" />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.background },
+            // The direction is absolute: in a right-to-left app, new screens come from the left.
+            animation: 'slide_from_left',
+          }}
+        />
+      </SimulationProvider>
+    </PlayerProvider>
   );
 }

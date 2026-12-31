@@ -4,11 +4,15 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { MenuButton } from '@/components/MenuButton';
 import { FadeInItem } from '@/components/motion/FadeInItem';
+import { LevelBar } from '@/components/progress/LevelBar';
 import { Screen } from '@/components/Screen';
+import { totalXp } from '@/engine/progress';
 import { he } from '@/i18n/he';
+import { usePlayer } from '@/state/PlayerProvider';
 import { colors, radius, spacing, typography } from '@/theme';
 
 export default function MainMenu() {
+  const { progress } = usePlayer();
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.content}>
@@ -20,15 +24,19 @@ export default function MainMenu() {
           <Text style={[typography.body, styles.centered, styles.tagline]}>{he.tagline}</Text>
         </View>
 
+        <View style={styles.level}>
+          <LevelBar xp={totalXp(progress)} />
+        </View>
+
         <View style={styles.menu}>
           <FadeInItem index={0}>
             <MenuButton primary icon="people" label={he.menu.start} onPress={() => router.push('/cases')} />
           </FadeInItem>
           <FadeInItem index={1}>
-            <MenuButton icon="stats-chart" label={he.menu.statistics} />
+            <MenuButton icon="stats-chart" label={he.menu.statistics} onPress={() => router.push('/statistics')} />
           </FadeInItem>
           <FadeInItem index={2}>
-            <MenuButton icon="settings" label={he.menu.settings} />
+            <MenuButton icon="settings" label={he.menu.settings} onPress={() => router.push('/settings')} />
           </FadeInItem>
         </View>
 
@@ -55,6 +63,7 @@ const styles = StyleSheet.create({
   },
   centered: { textAlign: 'center' },
   tagline: { color: colors.textMuted },
+  level: { padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface },
   menu: { gap: spacing.md },
   disclaimer: { padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface },
   disclaimerTitle: { fontWeight: '700', color: colors.warning },

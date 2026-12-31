@@ -11,17 +11,18 @@ import { appearanceOf } from '@/presentation/patientAppearance';
 import type { Message } from '@/state/SimulationProvider';
 import { colors, minTouchSize, radius, rtlText, spacing, typography } from '@/theme';
 import { duration } from '@/theme/motion';
-import type { PublicCase } from '@/types/medicalCase';
+import type { Condition, PublicCase } from '@/types/medicalCase';
 
 const t = he.simulation;
 
 interface Props {
   patient: PublicCase;
+  condition: Condition;
   messages: Message[];
   onAsk(question: string): void;
 }
 
-export function ConversationPanel({ patient, messages, onAsk }: Props) {
+export function ConversationPanel({ patient, condition, messages, onAsk }: Props) {
   const [question, setQuestion] = useState('');
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
 
@@ -40,7 +41,12 @@ export function ConversationPanel({ patient, messages, onAsk }: Props) {
     <>
       <View style={styles.avatar}>
         {/* Smaller while typing, so the conversation keeps its space. */}
-        <PatientAvatar appearance={appearanceOf(patient.id)} size={keyboardVisible ? 64 : 136} talking={talking} />
+        <PatientAvatar
+          appearance={appearanceOf(patient.id)}
+          condition={condition}
+          size={keyboardVisible ? 64 : 136}
+          talking={talking}
+        />
       </View>
 
       {/* A plain ScrollView: conversations are short, and scrollToEnd is unreliable in virtualized lists. */}

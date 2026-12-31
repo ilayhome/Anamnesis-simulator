@@ -1,57 +1,80 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
-import { KeyboardAvoidingView, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { KeyboardAvoidingView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ConfirmCard } from '@/components/ConfirmCard';
 import { Header } from '@/components/Header';
 import { IconButton } from '@/components/IconButton';
+import { PressableScale } from '@/components/motion/PressableScale';
 import { ReviewBadge } from '@/components/ReviewBadge';
 import { Screen } from '@/components/Screen';
 import { ConversationPanel } from '@/components/simulation/ConversationPanel';
+import { Countdown } from '@/components/simulation/Countdown';
 import { DebriefingPanel } from '@/components/simulation/DebriefingPanel';
 import { DiagnosisPanel } from '@/components/simulation/DiagnosisPanel';
 import { ExaminationPanel } from '@/components/simulation/ExaminationPanel';
+import { NoticeBanner } from '@/components/simulation/NoticeBanner';
 import { SectionTabs, type Section } from '@/components/simulation/SectionTabs';
 import { TreatmentPanel } from '@/components/simulation/TreatmentPanel';
 import { VitalsPanel } from '@/components/simulation/VitalsPanel';
 import { getCase } from '@/data/caseRepository';
+import { PENALTIES } from '@/engine/scoring';
 import { he } from '@/i18n/he';
+import { usePlayer } from '@/state/PlayerProvider';
 import { useSimulation } from '@/state/SimulationProvider';
 import { colors, minTouchSize, radius, spacing, typography } from '@/theme';
 import { duration } from '@/theme/motion';
+import type { PublicCase } from '@/types/medicalCase';
 
 const t = he.simulation;
 
-export default function Simulation() {
+export default function SimulationScreen() {
   const { caseId } = useLocalSearchParams<{ caseId: string }>();
   const patient = getCase(caseId);
-  const simulation = useSimulation(caseId);
+  if (patient) return <Simulation key={caseId} patient={patient} />;
+  return (
+    <Screen>
+      <Header title={t.notFound} />
+    </Screen>
+  );
+}
+
+function Simulation({ patient }: { patient: PublicCase }) {
+  const { id } = patient;
+  const { session, hasProgress, solved, trainingLevel, setTrainingLevel, actions } = useSimulation(id);
   const [section, setSection] = useState<Section>('conversation');
   const [confirmingRestart, setConfirmingRestart] = useState(false);
   const insets = useSafeAreaInsets();
 
-  if (!patient) {
-    return (
-      <Screen>
-        <Header title={t.notFound} />
-      </Screen>
-    );
-  }
+  // Only when the screen opens; actions change with the settings.
+  const { start } = actions;
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current) return;
+    opened.current = true;
+    start(id);
+  }, [id, start]);
+
+  useConditionFeedback(session.status.events);
 
   const restart = () => {
-    simulation.restart();
+    actions.restart(id);
     setConfirmingRestart(false);
     setSection('conversation');
   };
 
-  if (simulation.debriefing) {
+  if (session.debriefing) {
     return (
       <Screen>
         <Header title={patient.patientName} subtitle={he.cases.age(patient.age)} />
         <ReviewBadge status={patient.reviewStatus} />
         <DebriefingPanel
-          debriefing={simulation.debriefing}
+          debriefing={session.debriefing}
+          reward={session.reward}
+          timedOut={session.timedOut}
           onPlayAgain={restart}
           onBackToCases={() => router.dismissTo('/cases')}
         />
@@ -65,66 +88,87 @@ export default function Simulation() {
       <KeyboardAvoidingView style={styles.fill} behavior="padding" keyboardVerticalOffset={insets.top}>
         <Header
           title={patient.patientName}
-          subtitle={he.cases.age(patient.age)}
+          subtitle={`${he.cases.age(patient.age)} · ${t.minute(session.status.minutes)}`}
           action={
             <IconButton
               icon="refresh"
               label={t.restart}
-              disabled={!simulation.hasProgress}
+              disabled={!hasProgress}
               onPress={() => setConfirmingRestart(true)}
             />
           }
         />
-        <ReviewBadge status={patient.reviewStatus} />
+        <View style={styles.toolbar}>
+          <ReviewBadge status={patient.reviewStatus} />
+          {session.deadline === undefined ? (
+            <PressableScale
+              accessibilityRole="button"
+              accessibilityLabel={t.hintCost(PENALTIES.hint)}
+              onPress={() => actions.hint(id)}
+              hitSlop={8}
+              style={styles.hint}
+            >
+              <Ionicons name="bulb" size={18} color={colors.oxygenTrace} />
+              <Text style={typography.body}>{t.hint}</Text>
+            </PressableScale>
+          ) : (
+            <Countdown deadline={session.deadline} onExpire={() => actions.finish(id, true)} />
+          )}
+        </View>
         <SectionTabs active={section} onChange={setSection} />
 
         {confirmingRestart && (
-          <View style={styles.confirm}>
-            <Text style={typography.body}>{t.restartQuestion}</Text>
-            <View style={styles.confirmActions}>
-              <Pressable accessibilityRole="button" style={styles.confirmButton} onPress={restart}>
-                <Text style={[typography.body, styles.destructive]}>{t.confirm}</Text>
-              </Pressable>
-              <Pressable accessibilityRole="button" style={styles.confirmButton} onPress={() => setConfirmingRestart(false)}>
-                <Text style={typography.body}>{t.cancel}</Text>
-              </Pressable>
-            </View>
-          </View>
+          <ConfirmCard question={t.restartQuestion} onConfirm={restart} onCancel={() => setConfirmingRestart(false)} />
         )}
+        {session.notice && <NoticeBanner notice={session.notice} onDismiss={() => actions.dismissNotice(id)} />}
 
         {/* A new key remounts the section, which plays the fade. */}
         <Animated.View key={section} entering={FadeIn.duration(duration.normal)} style={styles.fill}>
           {section === 'conversation' && (
             <ConversationPanel
               patient={patient}
-              messages={simulation.messages}
-              onAsk={simulation.ask}
+              condition={session.status.condition}
+              messages={session.messages}
+              onAsk={(question) => actions.ask(id, question)}
             />
           )}
-          {section === 'vitals' && <VitalsPanel results={simulation.vitals} onMeasure={simulation.measure} />}
+          {section === 'vitals' && (
+            <VitalsPanel
+              results={session.vitals}
+              measuredAt={session.measuredAt}
+              onMeasure={(vital) => actions.measure(id, vital)}
+            />
+          )}
           {section === 'examination' && (
-            <ExaminationPanel sex={patient.sex} results={simulation.examinations} onExamine={simulation.examine} />
+            <ExaminationPanel
+              patient={patient}
+              results={session.examinations}
+              onExamine={(examination) => actions.examine(id, examination)}
+            />
           )}
           {section === 'diagnosis' && (
             <DiagnosisPanel
-              attempts={simulation.diagnosisAttempts}
-              solved={simulation.solved}
-              alternatives={simulation.alternativeDiagnoses}
-              onSubmit={simulation.diagnose}
-              onChangeAlternatives={(alternativeDiagnoses) => simulation.changePlan({ alternativeDiagnoses })}
+              attempts={session.diagnosisAttempts}
+              solved={solved}
+              alternatives={session.alternativeDiagnoses}
+              onSubmit={(diagnosis) => actions.diagnose(id, diagnosis)}
+              onChangeAlternatives={(alternativeDiagnoses) => actions.changePlan(id, { alternativeDiagnoses })}
               onContinue={() => setSection('treatment')}
             />
           )}
           {section === 'treatment' && (
             <TreatmentPanel
-              level={simulation.trainingLevel}
-              treatments={simulation.treatments}
-              disposition={simulation.disposition}
-              diagnosed={simulation.diagnosisAttempts.length > 0}
-              solved={simulation.solved}
-              onChangeLevel={simulation.setTrainingLevel}
-              onChange={simulation.changePlan}
-              onFinish={simulation.finish}
+              level={trainingLevel}
+              treatments={session.treatments}
+              given={session.givenTreatments}
+              disposition={session.disposition}
+              diagnosed={session.diagnosisAttempts.length > 0}
+              solved={solved}
+              onChangeLevel={setTrainingLevel}
+              onChange={(change) => actions.changePlan(id, change)}
+              onGive={() => actions.giveTreatments(id)}
+              onWait={(minutes) => actions.wait(id, minutes)}
+              onFinish={() => actions.finish(id)}
             />
           )}
         </Animated.View>
@@ -133,10 +177,32 @@ export default function Simulation() {
   );
 }
 
+/** Sound and vibration when the patient changes while the screen is open. */
+function useConditionFeedback(events: readonly { condition: string }[]) {
+  const { play, vibrate } = usePlayer();
+  const heard = useRef(events.length);
+  useEffect(() => {
+    if (events.length > heard.current) {
+      const worse = events[events.length - 1].condition === 'worse';
+      play(worse ? 'alert' : 'better');
+      if (worse) vibrate('warning');
+    }
+    heard.current = events.length;
+  }, [events, play, vibrate]);
+}
+
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  confirm: { marginTop: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surfaceRaised },
-  confirmActions: { flexDirection: 'row', gap: spacing.lg },
-  confirmButton: { minHeight: minTouchSize, justifyContent: 'center' },
-  destructive: { color: colors.warning, fontWeight: '700' },
+  toolbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
+  hint: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    minHeight: minTouchSize - 12,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
 });

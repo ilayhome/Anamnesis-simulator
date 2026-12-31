@@ -1,22 +1,21 @@
 import { StyleSheet, View } from 'react-native';
 import Animated, { interpolate, useAnimatedProps, useAnimatedStyle } from 'react-native-reanimated';
-import { G, Path, Rect, Text } from 'react-native-svg';
+import { Path, Rect, Text } from 'react-native-svg';
 
 import { colors } from '@/theme';
 
 import { Canvas, CANVAS_SIZE } from './Canvas';
 import type { DeviceProps } from './devices';
+import { READY, ScreenReading } from './ScreenReading';
 
-const AnimatedG = Animated.createAnimatedComponent(G);
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
 
 const SKIN_SHADE = '#C98F68';
 const SHELL = '#E8EDF5';
 const SHELL_SHADE = '#9AA8C2';
 
-/** Parts of the animation: the device slides on, searches for a pulse, then shows the readings. */
+/** Part of the animation in which the device slides onto the finger. */
 const ATTACHED = 0.2;
-const READY = 0.45;
 
 /** A finger-clip oximeter. Its screen shows the real readings, like the actual device. */
 export function PulseOximeter({ progress, readings }: DeviceProps) {
@@ -24,11 +23,6 @@ export function PulseOximeter({ progress, readings }: DeviceProps) {
     const y = interpolate(progress.get(), [0, ATTACHED, 1], [-46, 0, 0]);
     return { opacity: interpolate(progress.get(), [0, ATTACHED / 2, 1], [0, 1, 1]), transform: [{ translateY: y }] };
   });
-  const searching = useAnimatedProps(() => {
-    const visible = progress.get() > ATTACHED && progress.get() < READY;
-    return { opacity: visible && (progress.get() * 16) % 1 < 0.6 ? 1 : 0 };
-  });
-  const values = useAnimatedProps(() => ({ opacity: progress.get() < READY ? 0 : 1 }));
   const pulseBar = useAnimatedProps(() => {
     const beat = progress.get() < READY ? 0 : Math.abs(Math.sin(progress.get() * 18));
     return { y: 66 - 38 * beat, height: 2 + 38 * beat };
@@ -55,18 +49,8 @@ export function PulseOximeter({ progress, readings }: DeviceProps) {
           {/* Centered, because "start" flips sides inside the RTL layout. */}
           <Text x={96} y={27} fontSize={8} textAnchor="middle" fill={colors.warning}>SpO2</Text>
           <Text x={96} y={57} fontSize={8} textAnchor="middle" fill={colors.warning}>PR bpm</Text>
-          <AnimatedG animatedProps={searching}>
-            <Text x={96} y={44} fontSize={18} fontWeight="700" textAnchor="middle" fill={colors.oxygenTrace}>--</Text>
-            <Text x={96} y={73} fontSize={16} fontWeight="700" textAnchor="middle" fill={colors.oxygenTrace}>--</Text>
-          </AnimatedG>
-          <AnimatedG animatedProps={values}>
-            <Text x={96} y={46} fontSize={21} fontWeight="700" textAnchor="middle" fill={colors.oxygenTrace}>
-              {readings['vital.oxygenSaturation'] ?? '--'}
-            </Text>
-            <Text x={96} y={74} fontSize={18} fontWeight="700" textAnchor="middle" fill={colors.oxygenTrace}>
-              {readings['vital.heartRate'] ?? '--'}
-            </Text>
-          </AnimatedG>
+          <ScreenReading progress={progress} x={96} y={46} size={21} color={colors.oxygenTrace} value={readings['vital.oxygenSaturation']} />
+          <ScreenReading progress={progress} x={96} y={74} size={18} color={colors.oxygenTrace} value={readings['vital.heartRate']} />
         </Canvas>
       </Animated.View>
     </View>

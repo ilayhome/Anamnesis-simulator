@@ -7,13 +7,18 @@ import { PressableScale } from '@/components/motion/PressableScale';
 import { PatientAvatar } from '@/components/patient/PatientAvatar';
 import { ReviewBadge } from '@/components/ReviewBadge';
 import { Screen } from '@/components/Screen';
+import { SegmentedControl } from '@/components/SegmentedControl';
 import { listCases } from '@/data/caseRepository';
 import { he } from '@/i18n/he';
 import { appearanceOf } from '@/presentation/patientAppearance';
+import { usePlayer } from '@/state/PlayerProvider';
+import { useGameMode } from '@/state/SimulationProvider';
 import { colors, radius, spacing, typography } from '@/theme';
 
 export default function CaseSelection() {
   const isFocused = useIsFocused();
+  const { bestScores } = usePlayer().progress;
+  const { mode, setMode } = useGameMode();
 
   return (
     <Screen>
@@ -22,6 +27,20 @@ export default function CaseSelection() {
         data={listCases()}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
+        ListHeaderComponent={
+          <View style={styles.mode}>
+            <SegmentedControl
+              label={he.cases.modeTitle}
+              options={[
+                { value: 'regular', label: he.cases.mode.regular },
+                { value: 'timed', label: he.cases.mode.timed },
+              ]}
+              value={mode}
+              onChange={setMode}
+            />
+            <Text style={typography.caption}>{he.cases.modeHint[mode]}</Text>
+          </View>
+        }
         renderItem={({ item, index }) => (
           <FadeInItem index={index}>
             <PressableScale
@@ -39,6 +58,7 @@ export default function CaseSelection() {
                   </Text>
                 </View>
               </View>
+              {item.id in bestScores && <Text style={styles.best}>{he.cases.best(bestScores[item.id])}</Text>}
               <Text style={typography.body}>״{item.openingComplaint}״</Text>
               <ReviewBadge status={item.reviewStatus} />
             </PressableScale>
@@ -51,6 +71,8 @@ export default function CaseSelection() {
 
 const styles = StyleSheet.create({
   list: { gap: spacing.md, paddingVertical: spacing.md },
+  mode: { gap: spacing.sm },
+  best: { ...typography.body, color: colors.accent, fontWeight: '700' },
   identity: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   details: { flex: 1 },
   card: {

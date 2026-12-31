@@ -1,9 +1,16 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 
 import { examinations } from '@/engine/clinicalActions';
 import { dispositions, treatments } from '@/engine/managementActions';
 import { he } from '@/i18n/he';
+import { playSound } from '@/services/feedback';
+
+beforeEach(async () => {
+  await AsyncStorage.clear();
+  jest.clearAllMocks();
+});
 
 const answer = 'עכשיו זה בעיקר למטה בצד ימין של הבטן.';
 
@@ -13,7 +20,7 @@ test('player goes from the menu to a case, asks, and restarts', async () => {
 
   await fireEvent.press(screen.getByText(he.menu.start));
   expect(screen).toHavePathname('/cases');
-  expect(screen.getAllByText(he.review.draft)).toHaveLength(2);
+  expect(screen.getAllByText(he.review.draft)).toHaveLength(5);
 
   await fireEvent.press(screen.getByLabelText(/פתיחת המקרה של נועם/));
   expect(screen).toHavePathname('/simulation/abdominal-pain-01');
@@ -42,6 +49,8 @@ test('measurements and findings appear only after the action, and survive switch
 
   await fireEvent.press(screen.getByRole('tab', { name: he.simulation.examination }));
   expect(screen.queryByText(finding)).toBeNull();
+  expect(screen.queryByText('אישונים')).toBeNull();
+  await fireEvent.press(screen.getAllByLabelText(he.simulation.region.head)[0]);
   await fireEvent.press(screen.getByText('אישונים'));
   expect(await screen.findByText(finding)).toBeTruthy();
 
@@ -99,6 +108,7 @@ test('the pulse oximeter shows and records both saturation and heart rate', asyn
 test('a female patient is not offered a testicular examination', async () => {
   await renderRouter('./src/app', { initialUrl: '/simulation/breathlessness-01' });
   await fireEvent.press(screen.getByRole('tab', { name: he.simulation.examination }));
+  await fireEvent.press(screen.getByRole('radio', { name: he.simulation.examinationList }));
   expect(screen.getByText(examinations['exam.lungAuscultation'].label)).toBeTruthy();
   expect(screen.queryByText(examinations['exam.testicular'].label)).toBeNull();
 });
@@ -106,4 +116,83 @@ test('a female patient is not offered a testicular examination', async () => {
 test('an unknown case shows a message instead of crashing', async () => {
   await renderRouter('./src/app', { initialUrl: '/simulation/nope' });
   expect(screen.getByText(he.simulation.notFound)).toBeTruthy();
+});
+
+test('treatment given in time improves the patient, and vital signs can be measured again', async () => {
+  const t = he.simulation;
+  await renderRouter('./src/app', { initialUrl: '/simulation/itching-01' });
+  await fireEvent.press(await screen.findByRole('tab', { name: t.vitals }));
+  await fireEvent.press(screen.getByLabelText(/^לחץ דם/));
+  await fireEvent.press(screen.getByText(t.skipAnimation));
+  expect(await screen.findByLabelText(/^לחץ דם: 92\/56/)).toBeTruthy();
+
+  await fireEvent.press(screen.getByRole('tab', { name: t.treatment }));
+  await fireEvent.press(screen.getByLabelText(treatments['treat.epinephrine']));
+  await fireEvent.press(screen.getByText(t.giveTreatments));
+  const given = await screen.findByLabelText(`${treatments['treat.epinephrine']}, ${t.given}`);
+  expect(given).toBeDisabled();
+  await fireEvent.press(screen.getByText(t.wait(5)));
+  expect(await screen.findByText(/^שירה נושמת בקלות/)).toBeTruthy();
+  expect(playSound).toHaveBeenCalledWith('better');
+
+  await fireEvent.press(screen.getByRole('tab', { name: t.vitals }));
+  // The old reading stays until the player measures again.
+  await fireEvent.press(screen.getByLabelText(/^לחץ דם: 92\/56/));
+  await fireEvent.press(screen.getByText(t.skipAnimation));
+  expect(await screen.findByLabelText(/^לחץ דם: 112\/70/)).toBeTruthy();
+});
+
+test('a hint is offered in regular mode', async () => {
+  await renderRouter('./src/app', { initialUrl: '/simulation/itching-01' });
+  await fireEvent.press(await screen.findByText(he.simulation.hint));
+  expect(await screen.findByText(he.simulation.hintText('בירור אלרגיות'))).toBeTruthy();
+});
+
+test('timed mode has no hints, ends by itself, and saves the result once', async () => {
+  await renderRouter('./src/app', { initialUrl: '/cases' });
+  await fireEvent.press(await screen.findByRole('radio', { name: he.cases.mode.timed }));
+  await fireEvent.press(screen.getByLabelText(/פתיחת המקרה של שירה/));
+  expect(await screen.findByRole('timer')).toBeTruthy();
+  expect(screen.queryByText(he.simulation.hint)).toBeNull();
+
+  const now = Date.now();
+  const clock = jest.spyOn(Date, 'now').mockReturnValue(now + 7 * 60 * 1000);
+  await act(async () => {
+    if (jest.isMockFunction(setTimeout) || 'clock' in setTimeout) jest.advanceTimersByTime(1100);
+    else await new Promise((resolve) => setTimeout(resolve, 1100));
+  });
+  clock.mockRestore();
+  expect(await screen.findByText(he.debriefing.timedOut)).toBeTruthy();
+  const saved = JSON.parse((await AsyncStorage.getItem('progress.v1')) ?? 'null');
+  expect(saved).toMatchObject({ finished: 1, victories: 0, bestScores: { 'itching-01': 0 } });
+});
+
+test('saved records and settings are loaded, and can be changed', async () => {
+  await AsyncStorage.setItem('progress.v1', JSON.stringify({ bestScores: { 'abdominal-pain-01': 80 }, finished: 2, victories: 1 }));
+  await AsyncStorage.setItem('settings.v1', JSON.stringify({ sound: false }));
+  await renderRouter('./src/app');
+  expect(await screen.findByText(he.progress.level(2))).toBeTruthy();
+  await fireEvent.press(screen.getByText(he.menu.statistics));
+  expect(screen).toHavePathname('/statistics');
+  expect(screen.getAllByText('80').length).toBeGreaterThan(0);
+
+  await fireEvent.press(screen.getByLabelText('חזרה'));
+  await fireEvent.press(screen.getByText(he.menu.settings));
+  const sound = screen.getByLabelText(he.settings.sound);
+  expect(sound.props.value).toBe(false);
+  await fireEvent(sound, 'valueChange', true);
+  expect(JSON.parse((await AsyncStorage.getItem('settings.v1')) ?? '')).toEqual({ sound: true, vibration: true });
+
+  await fireEvent.press(screen.getByText(he.settings.reset));
+  await fireEvent.press(screen.getByText(he.simulation.confirm));
+  expect(JSON.parse((await AsyncStorage.getItem('progress.v1')) ?? '')).toEqual({ bestScores: {}, finished: 0, victories: 0 });
+});
+
+test('a finding is played with a matching sound', async () => {
+  await renderRouter('./src/app', { initialUrl: '/simulation/itching-01' });
+  await fireEvent.press(await screen.findByRole('tab', { name: he.simulation.examination }));
+  await fireEvent.press(screen.getByLabelText(he.simulation.region.chest));
+  await fireEvent.press(screen.getByText(examinations['exam.lungAuscultation'].label));
+  expect(playSound).toHaveBeenCalledWith('wheezing');
+  expect(screen.getByText(he.simulation.soundNote)).toBeTruthy();
 });

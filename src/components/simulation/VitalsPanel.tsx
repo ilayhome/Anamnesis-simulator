@@ -22,10 +22,11 @@ const icons: Record<VitalId, ComponentProps<typeof Ionicons>['name']> = {
 
 interface Props {
   results: Session['vitals'];
+  measuredAt: Session['measuredAt'];
   onMeasure(vital: VitalId): void;
 }
 
-export function VitalsPanel({ results, onMeasure }: Props) {
+export function VitalsPanel({ results, measuredAt, onMeasure }: Props) {
   const { active, start, stop } = useEquipmentRun<VitalId>((id) => id);
   // Results stay hidden until their device has finished.
   const shown = { ...results };
@@ -50,8 +51,7 @@ export function VitalsPanel({ results, onMeasure }: Props) {
                 key={id}
                 accessibilityRole="button"
                 accessibilityLabel={measured ? `${label}: ${value} ${unit}` : `${label}, ${he.simulation.measure}`}
-                accessibilityState={{ disabled: measured }}
-                disabled={measured}
+                accessibilityHint={measured ? he.simulation.again : undefined}
                 onPress={() => measure(id)}
                 style={[styles.card, measured && styles.measured]}
               >
@@ -62,6 +62,9 @@ export function VitalsPanel({ results, onMeasure }: Props) {
                 {/* Numbers such as 120/80 must stay left-to-right inside the RTL layout. */}
                 {measured ? <Text style={styles.value}>{value}</Text> : <Text style={styles.action}>{he.simulation.measure}</Text>}
                 <Text style={typography.caption}>{unit}</Text>
+                {measured && (
+                  <Text style={styles.time}>{he.simulation.measuredAt(measuredAt[id] ?? 0)}</Text>
+                )}
               </PressableScale>
             );
           })}
@@ -91,5 +94,6 @@ const styles = StyleSheet.create({
   measured: { borderColor: colors.accent },
   title: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   value: { ...typography.title, lineHeight: 36, writingDirection: 'ltr' },
+  time: { ...typography.caption, fontSize: 12, color: colors.accent },
   action: { ...typography.heading, lineHeight: 36, color: colors.accent },
 });

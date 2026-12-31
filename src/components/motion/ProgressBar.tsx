@@ -7,12 +7,14 @@ import { colors, radius } from '@/theme';
 interface Props {
   /** From 0 to 1. */
   progress: number;
+  /** Where the animation starts. */
+  from?: number;
   delay?: number;
 }
 
 /** Fills from the right in the RTL layout. */
-export function ProgressBar({ progress, delay = 0 }: Props) {
-  const filled = useSharedValue(0);
+export function ProgressBar({ progress, from = 0, delay = 0 }: Props) {
+  const filled = useSharedValue(from);
 
   useEffect(() => {
     filled.set(withDelay(delay, withTiming(progress, { duration: 500, easing: Easing.out(Easing.cubic) })));

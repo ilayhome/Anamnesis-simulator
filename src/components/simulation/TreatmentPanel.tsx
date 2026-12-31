@@ -24,19 +24,26 @@ const t = he.simulation;
 interface Props {
   level: TrainingLevel;
   treatments: TreatmentId[];
+  /** Already given; these cannot be taken back. */
+  given: TreatmentId[];
   disposition?: DispositionId;
   diagnosed: boolean;
   solved: boolean;
   onChangeLevel(level: TrainingLevel): void;
   onChange(change: Partial<Plan>): void;
+  onGive(): void;
+  onWait(minutes: number): void;
   onFinish(): void;
 }
 
+const WAIT_MINUTES = 5;
+
 export function TreatmentPanel(props: Props) {
-  const { level, treatments, disposition, diagnosed, solved, onChangeLevel, onChange, onFinish } = props;
+  const { level, treatments, given, disposition, diagnosed, solved, onChangeLevel, onChange, onGive, onWait, onFinish } = props;
 
   const toggle = (id: TreatmentId) =>
     onChange({ treatments: treatments.includes(id) ? treatments.filter((other) => other !== id) : [...treatments, id] });
+  const hasNewTreatment = treatments.some((id) => !given.includes(id));
   const canFinish = diagnosed && disposition !== undefined;
 
   return (
@@ -48,8 +55,17 @@ export function TreatmentPanel(props: Props) {
       </Section>
       <Section title={t.treatmentsTitle} hint={t.treatmentsHint}>
         {treatmentIds.map((id) => (
-          <Choice key={id} kind="checkbox" label={treatmentLabels[id]} selected={treatments.includes(id)} onPress={() => toggle(id)} />
+          <Choice
+            key={id}
+            kind="checkbox"
+            label={treatmentLabels[id]}
+            selected={treatments.includes(id)}
+            note={given.includes(id) ? t.given : undefined}
+            onPress={() => toggle(id)}
+          />
         ))}
+        <MenuButton icon="medkit" label={t.giveTreatments} onPress={hasNewTreatment ? onGive : undefined} disabledNote={t.nothingToGive} />
+        <MenuButton icon="hourglass" label={t.wait(WAIT_MINUTES)} onPress={() => onWait(WAIT_MINUTES)} />
       </Section>
       <Section title={t.dispositionTitle}>
         {dispositionIds.map((id) => (
@@ -81,6 +97,8 @@ interface ChoiceProps {
   kind: 'radio' | 'checkbox';
   label: string;
   selected: boolean;
+  /** Explains why the choice is locked. */
+  note?: string;
   onPress(): void;
 }
 
@@ -89,12 +107,13 @@ const choiceIcons = {
   checkbox: { on: 'checkbox', off: 'square-outline' },
 } as const;
 
-function Choice({ kind, label, selected, onPress }: ChoiceProps) {
+function Choice({ kind, label, selected, note, onPress }: ChoiceProps) {
   return (
     <PressableScale
       accessibilityRole={kind}
-      accessibilityLabel={label}
-      accessibilityState={{ checked: selected }}
+      accessibilityLabel={note ? `${label}, ${note}` : label}
+      accessibilityState={{ checked: selected, disabled: note !== undefined }}
+      disabled={note !== undefined}
       onPress={onPress}
       style={[styles.choice, selected && styles.selected]}
     >
@@ -104,6 +123,7 @@ function Choice({ kind, label, selected, onPress }: ChoiceProps) {
         color={selected ? colors.accent : colors.textMuted}
       />
       <Text style={[typography.body, styles.choiceLabel]}>{label}</Text>
+      {note && <Text style={typography.caption}>{note}</Text>}
     </PressableScale>
   );
 }
