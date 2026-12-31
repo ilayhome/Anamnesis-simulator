@@ -17,6 +17,7 @@ import { DebriefingPanel } from '@/components/simulation/DebriefingPanel';
 import { DiagnosisPanel } from '@/components/simulation/DiagnosisPanel';
 import { ExaminationPanel } from '@/components/simulation/ExaminationPanel';
 import { NoticeBanner } from '@/components/simulation/NoticeBanner';
+import { PatientPane } from '@/components/simulation/PatientPane';
 import { SectionTabs, type Section } from '@/components/simulation/SectionTabs';
 import { TutorialCard } from '@/components/simulation/TutorialCard';
 import { TreatmentPanel } from '@/components/simulation/TreatmentPanel';
@@ -131,6 +132,7 @@ function Simulation({ patient }: { patient: PublicCase }) {
             )
           )}
         </View>
+        <PatientPane caseId={id} session={session} compact={keyboardVisible} />
         <SectionTabs active={section} onChange={setSection} />
 
         {confirmingRestart && (
@@ -151,7 +153,6 @@ function Simulation({ patient }: { patient: PublicCase }) {
           {section === 'conversation' && (
             <ConversationPanel
               patient={patient}
-              condition={session.status.condition}
               messages={session.messages}
               onAsk={(question) => actions.ask(id, question)}
             />

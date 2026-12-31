@@ -2,10 +2,12 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { EquipmentOverlay } from '@/components/equipment/EquipmentOverlay';
-import { useEquipmentRun } from '@/components/equipment/useEquipmentRun';
+import { ActionOverlay } from '@/components/ActionOverlay';
+import { deviceDuration, devices } from '@/components/equipment/devices';
+import { READY } from '@/components/equipment/ScreenReading';
 import { VitalsMonitor } from '@/components/monitor/VitalsMonitor';
 import { PressableScale } from '@/components/motion/PressableScale';
+import { useActionRun } from '@/components/useActionRun';
 import { measuredBy, vitalIds, vitals, type VitalId } from '@/engine/clinicalActions';
 import { he } from '@/i18n/he';
 import type { Session } from '@/state/SimulationProvider';
@@ -27,10 +29,11 @@ interface Props {
 }
 
 export function VitalsPanel({ results, measuredAt, onMeasure }: Props) {
-  const { active, start, stop } = useEquipmentRun<VitalId>((id) => id);
+  const { active, start, stop } = useActionRun<VitalId>(deviceDuration);
   // Results stay hidden until their device has finished.
   const shown = { ...results };
   if (active) for (const id of measuredBy(active)) delete shown[id];
+  const Device = active && devices[active];
   const measure = (id: VitalId) => {
     onMeasure(id);
     start(id);
@@ -70,8 +73,15 @@ export function VitalsPanel({ results, measuredAt, onMeasure }: Props) {
           })}
         </View>
       </ScrollView>
-      {active && (
-        <EquipmentOverlay key={active} device={active} label={he.simulation.measuring(vitals[active].label)} readings={results} onSkip={stop} />
+      {active && Device && (
+        <ActionOverlay
+          key={active}
+          label={he.simulation.measuring(vitals[active].label)}
+          time={deviceDuration(active)}
+          beepAt={READY}
+          render={(progress) => <Device progress={progress} readings={results} />}
+          onSkip={stop}
+        />
       )}
     </View>
   );

@@ -53,6 +53,8 @@ test('measurements and findings appear only after the action, and survive switch
   expect(screen.queryByText('אישונים')).toBeNull();
   await fireEvent.press(screen.getAllByLabelText(he.simulation.region.head)[0]);
   await fireEvent.press(screen.getByText('אישונים'));
+  expect(screen.queryByText(finding)).toBeNull();
+  await fireEvent.press(screen.getByText(he.simulation.skipAnimation));
   expect(await screen.findByText(finding)).toBeTruthy();
 
   await fireEvent.press(screen.getByRole('tab', { name: he.simulation.vitals }));

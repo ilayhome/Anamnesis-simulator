@@ -3,31 +3,23 @@ import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { FadeIn, LayoutAnimationConfig } from 'react-native-reanimated';
 
 import { IconButton } from '@/components/IconButton';
-import { PatientAvatar } from '@/components/patient/PatientAvatar';
-import { useTalking } from '@/components/patient/useTalking';
-import { useKeyboardVisible } from '@/components/useKeyboardVisible';
 import { he } from '@/i18n/he';
-import { appearanceOf } from '@/presentation/patientAppearance';
 import type { Message } from '@/state/SimulationProvider';
 import { colors, minTouchSize, radius, rtlText, spacing, typography } from '@/theme';
 import { duration } from '@/theme/motion';
-import type { Condition, PublicCase } from '@/types/medicalCase';
+import type { PublicCase } from '@/types/medicalCase';
 
 const t = he.simulation;
 
 interface Props {
   patient: PublicCase;
-  condition: Condition;
   messages: Message[];
   onAsk(question: string): void;
 }
 
-export function ConversationPanel({ patient, condition, messages, onAsk }: Props) {
+export function ConversationPanel({ patient, messages, onAsk }: Props) {
   const [question, setQuestion] = useState('');
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-
-  const talking = useTalking(messages);
-  const keyboardVisible = useKeyboardVisible();
 
   const canSend = question.trim().length > 0;
   const send = () => {
@@ -39,16 +31,6 @@ export function ConversationPanel({ patient, condition, messages, onAsk }: Props
 
   return (
     <>
-      <View style={styles.avatar}>
-        {/* Smaller while typing, so the conversation keeps its space. */}
-        <PatientAvatar
-          appearance={appearanceOf(patient.id)}
-          condition={condition}
-          size={keyboardVisible ? 64 : 136}
-          talking={talking}
-        />
-      </View>
-
       {/* A plain ScrollView: conversations are short, and scrollToEnd is unreliable in virtualized lists. */}
       <ScrollView
         ref={scroll}
@@ -108,7 +90,6 @@ function Bubble({ author, name, text }: Pick<Message, 'author' | 'text'> & { nam
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  avatar: { alignItems: 'center', marginTop: spacing.md },
   messages: { gap: spacing.sm, paddingVertical: spacing.md },
   hint: { marginVertical: spacing.sm, textAlign: 'center' },
   bubble: { maxWidth: '85%', paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.md },

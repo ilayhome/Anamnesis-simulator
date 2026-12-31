@@ -2,12 +2,13 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { ActionOverlay } from '@/components/ActionOverlay';
 import { BodyMap } from '@/components/bodyMap/BodyMap';
 import { examinationRegions, type BodySide, type RegionId } from '@/components/bodyMap/regions';
-import { EquipmentOverlay } from '@/components/equipment/EquipmentOverlay';
-import { useEquipmentRun } from '@/components/equipment/useEquipmentRun';
+import { examinationScenes, examinationTime } from '@/components/examination/scenes';
 import { PressableScale } from '@/components/motion/PressableScale';
 import { SegmentedControl } from '@/components/SegmentedControl';
+import { useActionRun } from '@/components/useActionRun';
 import {
   examinationCategories,
   examinationCategoryIds,
@@ -17,6 +18,7 @@ import {
 } from '@/engine/clinicalActions';
 import { he } from '@/i18n/he';
 import { auscultationSound } from '@/presentation/auscultationSounds';
+import { appearanceOf } from '@/presentation/patientAppearance';
 import type { Session } from '@/state/SimulationProvider';
 import { colors, minTouchSize, radius, spacing, typography } from '@/theme';
 import type { PublicCase } from '@/types/medicalCase';
@@ -33,14 +35,17 @@ export function ExaminationPanel({ patient, results, onExamine }: Props) {
   const [view, setView] = useState<'map' | 'list'>('map');
   const [side, setSide] = useState<BodySide>('front');
   const [region, setRegion] = useState<RegionId>('general');
-  const { active, start, stop } = useEquipmentRun<ExaminationId>(() => 'stethoscope');
+  const soundOf = (id: ExaminationId) => auscultationSound(patient.id, id);
+  const { active, start, stop } = useActionRun<ExaminationId>((id) => examinationTime(soundOf(id) !== undefined));
+  const Scene = active && examinationScenes[active];
+  const sound = active && soundOf(active);
 
   const offered = examinationsFor(patient.sex);
   const available = new Set(offered.flatMap((id) => examinationRegions[id]));
 
   const examine = (id: ExaminationId) => {
     onExamine(id);
-    if (examinations[id].category === 'auscultation') start(id);
+    start(id);
   };
   const turn = (next: BodySide) => {
     setSide(next);
@@ -49,7 +54,7 @@ export function ExaminationPanel({ patient, results, onExamine }: Props) {
   };
   const rows = (ids: ExaminationId[]) =>
     ids.map((id) => (
-      // A finding stays hidden until the stethoscope has finished.
+      // A finding stays hidden until its animation has finished.
       <ExaminationRow key={id} id={id} finding={id === active ? undefined : results[id]} onPress={() => examine(id)} />
     ));
 
@@ -105,13 +110,14 @@ export function ExaminationPanel({ patient, results, onExamine }: Props) {
           ))
         )}
       </ScrollView>
-      {active && (
-        <EquipmentOverlay
+      {active && Scene && (
+        <ActionOverlay
           key={active}
-          device="stethoscope"
           label={examinations[active].label}
-          sound={auscultationSound(patient.id, active)}
-          note={t.soundNote}
+          time={examinationTime(sound !== undefined)}
+          sound={sound}
+          note={sound ? t.soundNote : t.examinationNote}
+          render={(progress) => <Scene progress={progress} appearance={appearanceOf(patient.id)} />}
           onSkip={stop}
         />
       )}

@@ -26,7 +26,7 @@ export interface DeviceProps {
  * Apart from readings on a screen, a device always plays the same way, so it
  * never hints at the result.
  */
-export type DeviceId = VitalId | 'stethoscope';
+export type DeviceId = VitalId;
 
 const outline = { stroke: colors.textMuted, strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 
@@ -124,26 +124,6 @@ function GlucoseMeter({ progress, readings }: DeviceProps) {
   );
 }
 
-function SoundRing({ progress, delay }: Pick<DeviceProps, 'progress'> & { delay: number }) {
-  const ring = useAnimatedProps(() => {
-    const phase = (progress.get() * 2 + delay) % 1;
-    return { r: 24 + phase * 40, opacity: 0.8 * (1 - phase) };
-  });
-  return <AnimatedCircle cx={100} cy={136} fill="none" stroke={colors.accent} strokeWidth={3} animatedProps={ring} />;
-}
-
-function Stethoscope({ progress }: DeviceProps) {
-  return (
-    <Canvas>
-      <SoundRing progress={progress} delay={0} />
-      <SoundRing progress={progress} delay={0.5} />
-      <Path d="M60 14v34c0 26 80 26 80 0V14M100 68v46" fill="none" {...outline} strokeWidth={6} />
-      <Circle cx={100} cy={136} r={24} fill={colors.surfaceRaised} stroke={colors.text} strokeWidth={5} />
-      <Circle cx={100} cy={136} r={12} fill={colors.accent} />
-    </Canvas>
-  );
-}
-
 export const devices: Record<DeviceId, (props: DeviceProps) => ReactElement> = {
   'vital.heartRate': PulseMeter,
   'vital.bloodPressure': BloodPressureMonitor,
@@ -151,12 +131,11 @@ export const devices: Record<DeviceId, (props: DeviceProps) => ReactElement> = {
   'vital.respiratoryRate': BreathCounter,
   'vital.temperature': Thermometer,
   'vital.bloodGlucose': GlucoseMeter,
-  stethoscope: Stethoscope,
 };
 
 const QUICK_DEVICES: readonly DeviceId[] = ['vital.heartRate', 'vital.respiratoryRate'];
 
-/** Devices with a screen, and the stethoscope with its sound, take longer. */
+/** Devices with a screen take longer. */
 export function deviceDuration(device: DeviceId): number {
   return QUICK_DEVICES.includes(device) ? duration.equipment : duration.equipmentWithScreen;
 }

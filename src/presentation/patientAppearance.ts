@@ -1,4 +1,5 @@
 import type { ExpressionId } from '@/components/patient/expressions';
+import type { PoseId } from '@/components/patient/poses';
 import type { Condition } from '@/types/medicalCase';
 
 /** How a patient is drawn. Visual only: it never affects answers or scoring. */
@@ -11,6 +12,8 @@ export interface PatientAppearance {
   rash?: boolean;
   /** Chosen per case; must match the opening complaint and not reveal more than it. */
   expression: Record<Condition, ExpressionId>;
+  /** Same rule as `expression`. */
+  pose: Record<Condition, PoseId>;
 }
 
 const DEFAULT_APPEARANCE: PatientAppearance = {
@@ -19,12 +22,14 @@ const DEFAULT_APPEARANCE: PatientAppearance = {
   hairstyle: 'short',
   shirt: '#4F6BB5',
   expression: { stable: 'calm', worse: 'weak', better: 'calm' },
+  pose: { stable: 'rest', worse: 'slumped', better: 'rest' },
 };
 
 const appearances: Record<string, PatientAppearance> = {
   'abdominal-pain-01': {
     ...DEFAULT_APPEARANCE,
     expression: { stable: 'strongPain', worse: 'strongPain', better: 'mildPain' },
+    pose: { stable: 'holdingBelly', worse: 'holdingBelly', better: 'rest' },
   },
   'shakiness-01': {
     skin: '#C68A62',
@@ -32,6 +37,7 @@ const appearances: Record<string, PatientAppearance> = {
     hairstyle: 'short',
     shirt: '#3E8E6E',
     expression: { stable: 'unwell', worse: 'weak', better: 'calm' },
+    pose: { stable: 'trembling', worse: 'slumped', better: 'rest' },
   },
   'chest-pain-01': {
     skin: '#E6BB9A',
@@ -39,6 +45,7 @@ const appearances: Record<string, PatientAppearance> = {
     hairstyle: 'short',
     shirt: '#7A5548',
     expression: { stable: 'strongPain', worse: 'weak', better: 'mildPain' },
+    pose: { stable: 'handOnChest', worse: 'slumped', better: 'handOnChest' },
   },
   'itching-01': {
     skin: '#EDC2A2',
@@ -47,6 +54,7 @@ const appearances: Record<string, PatientAppearance> = {
     shirt: '#C06A7A',
     rash: true,
     expression: { stable: 'respiratoryDistress', worse: 'weak', better: 'calm' },
+    pose: { stable: 'scratching', worse: 'slumped', better: 'rest' },
   },
   'weakness-01': {
     skin: '#EBC4A6',
@@ -54,6 +62,7 @@ const appearances: Record<string, PatientAppearance> = {
     hairstyle: 'long',
     shirt: '#5C7FA3',
     expression: { stable: 'mildPain', worse: 'weak', better: 'calm' },
+    pose: { stable: 'rubbingHands', worse: 'slumped', better: 'rest' },
   },
   'dizziness-01': {
     skin: '#D88F6C',
@@ -61,6 +70,7 @@ const appearances: Record<string, PatientAppearance> = {
     hairstyle: 'short',
     shirt: '#D9822B',
     expression: { stable: 'unwell', worse: 'weak', better: 'calm' },
+    pose: { stable: 'fanning', worse: 'slumped', better: 'rest' },
   },
   'arm-pain-01': {
     skin: '#B97A56',
@@ -68,6 +78,7 @@ const appearances: Record<string, PatientAppearance> = {
     hairstyle: 'long',
     shirt: '#3C9A8F',
     expression: { stable: 'strongPain', worse: 'strongPain', better: 'mildPain' },
+    pose: { stable: 'holdingWrist', worse: 'holdingWrist', better: 'holdingWrist' },
   },
   'breathlessness-01': {
     skin: '#D9A07A',
@@ -75,6 +86,7 @@ const appearances: Record<string, PatientAppearance> = {
     hairstyle: 'long',
     shirt: '#8E5BA6',
     expression: { stable: 'respiratoryDistress', worse: 'weak', better: 'calm' },
+    pose: { stable: 'leaningOnKnees', worse: 'leaningOnKnees', better: 'rest' },
   },
 };
 
