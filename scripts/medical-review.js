@@ -264,7 +264,7 @@ const extras = [
   h(1, 'שולחן התרופות', { pageBreakBefore: true }),
   table(['פריט', 'למה זה מיועד', 'לפני שנותנים'], [2.4, 3, 4, 2.4], [
     ...Object.entries(medicines).map(([id, { use, check }]) => [labelOf(id), use, check]),
-    ...supplies.map(({ short, use, check }) => [short, use, check]),
+    ...supplies.map(({ name, use, check }) => [name, use, check]),
   ]),
 ];
 

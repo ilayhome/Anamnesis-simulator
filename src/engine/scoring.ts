@@ -2,7 +2,6 @@ import type { ActionAssessment, HiddenProfile, ScoreCategory } from '@/types/med
 
 import {
   dispositions,
-  isAntiInflammatory,
   isPainRelief,
   isWithinScope,
   needsConsultation,
@@ -85,16 +84,8 @@ export interface Debriefing {
   report?: ReportResult;
 }
 
-const ANTI_INFLAMMATORY = 'תרופה נוגדת דלקת: רק באישור רופא. לא מתאימה בבעיה בקיבה או בכליות, בהתייבשות, בהיריון או ברגישות לתרופות כאלה.';
-
-export function assessTreatment({ treatments: assessed }: HiddenProfile, id: TreatmentId): ActionAssessment {
-  if (!isPainRelief(id)) return assessed[id];
-  const own = assessed[id];
-  if (own) return own;
-  const relief = assessed['treat.analgesia'];
-  const helps = relief.verdict === 'appropriate' || relief.verdict === 'acceptable';
-  return isAntiInflammatory(id) && helps ? { verdict: 'acceptable', rationale: ANTI_INFLAMMATORY } : relief;
-}
+export const assessTreatment = ({ treatments: assessed }: HiddenProfile, id: TreatmentId): ActionAssessment =>
+  isPainRelief(id) ? (assessed[id] ?? assessed['treat.analgesia']) : assessed[id];
 
 export function evaluate(profile: HiddenProfile, record: PlayerRecord, plan: ManagementPlan): Debriefing {
   const done = new Set<string>([...record.performed, ...plan.treatments, ...(plan.disposition ? [plan.disposition] : [])]);

@@ -20,8 +20,6 @@ export const treatments = {
   'treat.monitoring': 'ניטור ומדידה חוזרת של מדדים',
   'treat.dipyrone': 'דיפירון (אופטלגין)',
   'treat.paracetamol': 'פרצטמול (אקמול)',
-  'treat.ibuprofen': 'איבופרופן',
-  'treat.diclofenac': 'דיקלופנק בבליעה',
   'treat.lozenges': 'לכסניות לגרון (סטרפסילס)',
   'treat.intravenousAccess': 'פתיחת עירוי',
   'treat.oxygen': 'מתן חמצן',
@@ -30,9 +28,9 @@ export const treatments = {
   'treat.epinephrine': 'אפינפרין (אדרנלין) במזרק אוטומטי',
   'treat.oralGlucose': 'סוכר דרך הפה',
   'treat.oralFluids': 'עידוד שתייה מרובה',
-  'treat.laxative': 'תרופה משלשלת',
+  'treat.laxative': 'שמן פראפין לעצירות',
   'treat.antidiarrheal': 'לופרמיד נגד שלשול (סטופיט)',
-  'treat.antacid': 'סותר חומצה לצרבת (רני)',
+  'treat.antacid': 'סותר חומצה לצרבת (רני, צרבת X)',
   'treat.cooling': 'קירור הגוף',
   'treat.immobilization': 'קיבוע גפה',
   'treat.activity': 'עידוד פעילות גופנית',
@@ -40,12 +38,13 @@ export const treatments = {
   'treat.woundCare': 'ניקוי, חיטוי וחבישה',
   'treat.localCooling': 'קירור מקומי',
   'treat.painGel': 'ג׳ל דיקלופנק למריחה (וולטרן)',
-  'treat.antifungal': 'משחה נגד פטרייה (פטריון)',
+  'treat.antifungal': 'משחה נגד פטרייה (פטריון, דקטרין)',
   'treat.soothingLotion': 'תרחיץ קלמין',
   'treat.antiseptic': 'חיטוי עור ביוד (יודיפלור)',
-  'treat.footPowder': 'אבקה לכפות הרגליים',
+  'treat.footPowder': 'אבקה נגד פטרייה (אונדציל)',
+  'treat.vaseline': 'וזלין ליובש בשפתיים',
+  'treat.sunscreen': 'קרם הגנה מהשמש',
   'treat.nasalDrops': 'טיפות לגודש באף (קסילומטזולין)',
-  'treat.earDrops': 'טיפות אוזניים',
   'treat.dietAdvice': 'הדרכה לתזונה קלה, בלי הרבה סיבים',
   'treat.smokingAdvice': 'הדרכה להפחתת עישון',
   'treat.rehabSheet': 'דף תרגילי שיקום',
@@ -61,14 +60,12 @@ export const treatmentIds = Object.keys(treatments) as TreatmentId[];
 
 /** Relief of pain with any medicine by mouth. Cases assess and score it once, for all of them. */
 export type TreatmentClass = 'treat.analgesia';
-const painRelief = ['treat.dipyrone', 'treat.paracetamol', 'treat.ibuprofen', 'treat.diclofenac'] as const satisfies readonly TreatmentId[];
+const painRelief = ['treat.dipyrone', 'treat.paracetamol'] as const satisfies readonly TreatmentId[];
 export type PainReliefId = (typeof painRelief)[number];
 export const isPainRelief = (id: TreatmentId): id is PainReliefId => painRelief.some((relief) => relief === id);
-/** Anti-inflammatory medicines have more reasons not to be given. */
-export const isAntiInflammatory = (id: TreatmentId) => id === 'treat.ibuprofen' || id === 'treat.diclofenac';
 export const reliefOf = (id: TreatmentId): TreatmentClass | undefined => (isPainRelief(id) ? 'treat.analgesia' : undefined);
 
-/** How the treatments are arranged on the screen; the medicines are laid out on a table in this order. Every treatment appears exactly once; a test enforces this. */
+/** How the treatments are arranged on the screen; what is on the medicine table is drawn there instead of listed. Every treatment appears exactly once; a test enforces this. */
 export const treatmentGroups: readonly { label: string; onTable?: true; treatments: readonly TreatmentId[] }[] = [
   {
     label: 'תמיכה וטיפול מקומי',
@@ -78,10 +75,10 @@ export const treatmentGroups: readonly { label: string; onTable?: true; treatmen
     label: 'שולחן התרופות',
     onTable: true,
     treatments: [
-      'treat.antiviral', 'treat.antifungal', 'treat.painGel', 'treat.soothingLotion', 'treat.antiseptic', 'treat.footPowder',
-      'treat.dipyrone', 'treat.paracetamol', 'treat.ibuprofen', 'treat.diclofenac', 'treat.aspirin', 'treat.antidiarrheal',
-      'treat.antacid', 'treat.laxative', 'treat.lozenges', 'treat.nasalDrops', 'treat.earDrops', 'treat.oralGlucose',
-      'treat.rinsing', 'treat.woundCare', 'treat.localCooling', 'treat.inhaler', 'treat.epinephrine', 'treat.intravenousAccess',
+      'treat.antiviral', 'treat.vaseline', 'treat.antifungal', 'treat.footPowder', 'treat.painGel', 'treat.soothingLotion', 'treat.sunscreen',
+      'treat.paracetamol', 'treat.dipyrone', 'treat.antidiarrheal', 'treat.antacid', 'treat.lozenges', 'treat.nasalDrops',
+      'treat.woundCare', 'treat.localCooling', 'treat.rinsing', 'treat.antiseptic', 'treat.laxative',
+      'treat.epinephrine', 'treat.inhaler', 'treat.aspirin', 'treat.oralGlucose', 'treat.intravenousAccess',
     ],
   },
   { label: 'הדרכה ופטורים', treatments: ['treat.hygieneAdvice', 'treat.dietAdvice', 'treat.smokingAdvice', 'treat.rehabSheet', 'treat.restExemption', 'treat.shoeExemption'] },
@@ -94,18 +91,12 @@ export const treatmentGroups: readonly { label: string; onTable?: true; treatmen
 const restrictedTo: Partial<Record<TreatmentId, readonly TrainingLevel[]>> = {
   'treat.intravenousAccess': ['advancedMedic', 'physician'],
   'treat.antidiarrheal': ['advancedMedic', 'physician'],
-  'treat.earDrops': ['advancedMedic', 'physician'],
-  'treat.ibuprofen': ['advancedMedic', 'physician'],
-  'treat.diclofenac': ['advancedMedic', 'physician'],
 };
 
 /** Levels that may give a restricted treatment once a senior caregiver has been consulted. */
 const afterConsultation: Partial<Record<TreatmentId, readonly TrainingLevel[]>> = {
   'treat.intravenousAccess': ['basicMedic'],
   'treat.antidiarrheal': ['basicMedic'],
-  'treat.earDrops': ['basicMedic'],
-  'treat.ibuprofen': ['basicMedic'],
-  'treat.diclofenac': ['basicMedic'],
 };
 
 export function isWithinScope(treatment: TreatmentId, level: TrainingLevel, consulted = false): boolean {

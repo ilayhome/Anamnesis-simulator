@@ -199,7 +199,8 @@ export const complaintCards: readonly ComplaintCard[] = [
     redFlags: ['שינוי בצורת הכתף', 'חוסר תחושה או חולשה ביד'],
     common: ['כאב ברקמות הרכות: שריר או רצועה'],
     dangerous: ['פריקה', 'שבר'],
-    care: ['treat.dipyrone', 'treat.rest', 'treat.diclofenac'],
+    care: ['treat.dipyrone', 'treat.painGel', 'treat.rest'],
+    note: 'תרופה נוגדת דלקת בבליעה היא החלטה של רופא.',
   },
   {
     id: 'knee',
@@ -315,8 +316,8 @@ export const complaintCards: readonly ComplaintCard[] = [
     redFlags: ['אפרכסת אדומה או בולטת', 'חשיפה לרעש חזק', 'חום גבוה', 'ירידה בשמיעה', 'כאב שנמשך כמה ימים'],
     common: ['דלקת אוזן חיצונית', 'דלקת אוזן תיכונה', 'גוף זר בתעלת השמע'],
     dangerous: ['נזק מרעש', 'דלקת בעצם מאחורי האוזן (מסטואידיטיס)', 'קרע בעור התוף'],
-    care: ['treat.earDrops', 'treat.paracetamol'],
-    note: 'טיפות לאוזן רק באישור רופא, כי צריך לדעת שעור התוף שלם.',
+    care: ['treat.paracetamol', 'treat.dipyrone'],
+    note: 'טיפות לאוזן הן החלטה של רופא, כי צריך לדעת שעור התוף שלם.',
   },
   {
     id: 'back',
@@ -340,8 +341,8 @@ export const complaintCards: readonly ComplaintCard[] = [
     redFlags: ['חום', 'הזעות לילה', 'ירידה במשקל', 'בריחת שתן או צואה', 'רגישות ממוקדת על עמוד השדרה', 'חולשה או נימול', 'כאב שמעיר משינה'],
     common: ['כאב גב מכני', 'בלט דיסק'],
     dangerous: ['תסמונת זנב הסוס', 'גידול', 'זיהום'],
-    care: ['treat.dipyrone', 'treat.rest', 'treat.ibuprofen', 'treat.diclofenac'],
-    note: 'בודקים בידיים את קו האמצע של הגב ומחפשים נקודה רגישה.',
+    care: ['treat.dipyrone', 'treat.painGel', 'treat.rest'],
+    note: 'בודקים בידיים את קו האמצע של הגב ומחפשים נקודה רגישה. תרופה נוגדת דלקת בבליעה היא החלטה של רופא.',
   },
   {
     id: 'headInjury',

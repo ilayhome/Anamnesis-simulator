@@ -40,7 +40,7 @@ const fungus: Problem = {
   },
   redFlags: ['הפרשה, שלפוחיות או פצעים', 'אודם בלי גבולות ברורים או נגע מורם', 'חום מקומי או חום גוף', 'התפשטות או חוסר שיפור אחרי טיפול'],
   treatments: {
-    'treat.footPowder': ['acceptable', 'עוזרת לשמור על רגל יבשה, אבל לא מחליפה טיפול נגד פטרייה.'],
+    'treat.footPowder': ['appropriate', 'מטפלת בפטרייה וגם עוזרת למנוע אותה. לא על עור פצוע.'],
     'treat.antifungal': ['appropriate', 'מטפל בגורם. מורחים על עור נקי ויבש, לפי הסמכות ואחרי בירור אלרגיות, ולא על עור פצוע.'],
     'treat.hygieneAdvice': ['appropriate', 'מייבשים היטב בין האצבעות, מחליפים גרביים ולא חולקים מגבות.'],
     'treat.soothingLotion': ['unnecessary', 'מקל על הגירוד בלבד ולא מטפל בפטרייה.'],
@@ -72,7 +72,7 @@ const fungus: Problem = {
       [4, 'שלילת נפיחות או רגישות ברגל', ['exam.limbInjury']],
     ],
     management: [
-      [10, 'תכשיר נגד פטרייה', ['treat.antifungal']],
+      [10, 'תכשיר נגד פטרייה', ['treat.antifungal', 'treat.footPowder']],
       [8, 'הדרכה: ייבוש, גרביים והיגיינה', ['treat.hygieneAdvice']],
       [7, 'שחרור עם הסבר מתי לחזור, או תור רגיל', ['refer.none', 'refer.routine']],
     ],
@@ -303,6 +303,7 @@ const scald: Problem = {
   },
   redFlags: ['שלפוחיות או עור לבן ושחור', 'פגיעה בפנים, בצוואר, בכפות הידיים או באיברי המין', 'חומר כימי או חשמל', 'שטח גדול מכף היד'],
   treatments: {
+    'treat.sunscreen': ['unnecessary', 'לא מורחים קרם הגנה על כווייה.'],
     'treat.antiseptic': ['unnecessary', 'חיטוי ביוד מגרה כווייה טרייה. קירור במים וחבישה נקייה מספיקים.'],
     'treat.rinsing': ['appropriate', 'מים קרירים זורמים עוצרים את המשך הפגיעה ומקלים על הכאב. מתחילים בזה מיד.'],
     'treat.woundCare': ['appropriate', 'חבישה נקייה ורפויה מגינה על העור. לא מפוצצים שלפוחיות.'],

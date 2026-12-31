@@ -283,39 +283,6 @@ function Drinking({ progress, appearance }: SceneProps) {
   );
 }
 
-/** Powder is stirred into a glass of water. */
-function Dissolving({ progress }: SceneProps) {
-  const mixed = useAnimatedProps(() => ({ opacity: interpolate(progress.get(), [0.35, 0.8], [0, 0.8], 'clamp') }));
-  const bubbles = (delay: number) => () => {
-    'worklet';
-    const phase = (progress.get() * 3 + delay) % 1;
-    return { cy: 164 - phase * 56, opacity: progress.get() > 0.4 ? 1 - phase : 0 };
-  };
-  const first = useAnimatedProps(bubbles(0));
-  const second = useAnimatedProps(bubbles(0.4));
-  const third = useAnimatedProps(bubbles(0.7));
-  return (
-    <Stage>
-      <Drawing>
-        <Path d="M56 82h88l-10 104H66z" fill="#FFFFFF" fillOpacity={0.6} {...inked} />
-        <Path d="M60 104h80l-7 78H67z" fill={WATER} />
-        <AnimatedPath d="M60 104h80l-7 78H67z" fill="#F0E2B8" animatedProps={mixed} />
-        <AnimatedCircle cx={84} r={5} fill="#FFFFFF" {...inked} strokeWidth={2.5} animatedProps={first} />
-        <AnimatedCircle cx={104} r={4} fill="#FFFFFF" {...inked} strokeWidth={2.5} animatedProps={second} />
-        <AnimatedCircle cx={120} r={6} fill="#FFFFFF" {...inked} strokeWidth={2.5} animatedProps={third} />
-        <Drip progress={progress} x={92} y={66} fall={34} color="#F0E2B8" />
-      </Drawing>
-      <Moving progress={progress} at={[0, 0.2, 0.7, 1]} x={[150, 100, 104, 170]} y={[-10, 40, 40, -20]}>
-        <G transform="rotate(200 100 100)">
-          <Path d="M80 68h44v58H80z" fill="#9C7BD0" {...inked} />
-          <Path d="M88 84h28M88 94h20" {...detail} stroke="#FFFFFF" strokeWidth={4} />
-          <Path d="M80 126l22-6 22 6" {...detail} strokeWidth={4} />
-        </G>
-      </Moving>
-    </Stage>
-  );
-}
-
 function Cooling({ progress, appearance }: SceneProps) {
   const air = useAnimatedProps(() => {
     const shift = ((progress.get() * 4) % 1) * 26;
@@ -532,23 +499,6 @@ function NasalDrops({ progress, appearance }: SceneProps) {
   );
 }
 
-/** The bottle is held above the ear, with the head tilted. */
-function EarDrops({ progress, appearance }: SceneProps) {
-  return (
-    <Stage>
-      <Drawing><G transform="rotate(38 100 120)"><Portrait appearance={appearance} /></G></Drawing>
-      <Moving progress={progress} at={[0, 0.3, 1]} x={[190, 80, 80]} y={[-40, 20, 20]}>
-        <G transform="rotate(180 100 100)">
-          <Path d="M96 100h8l4 20H92z" fill="#FFFFFF" {...inked} strokeWidth={3} />
-          <Path d="M84 120h32v44a6 6 0 0 1-6 6H90a6 6 0 0 1-6-6z" fill="#7BC47F" {...inked} />
-          <Path d="M84 132h32v18H84z" fill="#FFFFFF" {...inked} strokeWidth={3} />
-        </G>
-      </Moving>
-      <Drawing><Drip progress={progress} x={80} y={24} fall={42} /></Drawing>
-    </Stage>
-  );
-}
-
 /** Powder is shaken over a clean, dry foot. */
 function FootPowder({ progress, appearance }: SceneProps) {
   const dust = useAnimatedProps(() => ({ opacity: interpolate(progress.get(), [0.25, 0.8], [0, 0.85], 'clamp') }));
@@ -700,12 +650,11 @@ export const treatmentScenes: Record<TreatmentId, Scene> = {
   'treat.monitoring': Monitoring,
   'treat.dipyrone': tablets('#3E7CC0', roundTablet),
   'treat.paracetamol': tablets('#E4572E', capsule('#E4572E', '#FFFFFF')),
-  'treat.ibuprofen': tablets('#8E5BB5', capsule('#8E5BB5', '#D9C2EC')),
-  'treat.diclofenac': tablets('#E08A2C', roundTablet),
   'treat.lozenges': tablets('#F2C14E', lozenge),
-  'treat.earDrops': EarDrops,
   'treat.antiseptic': cream('#8A4B2A', '#B9682F'),
   'treat.footPowder': FootPowder,
+  'treat.vaseline': LipCream,
+  'treat.sunscreen': cream('#E08A2C', '#FFFFFF'),
   'treat.dietAdvice': leaflet(meal),
   'treat.smokingAdvice': leaflet(cigarette, true),
   'treat.rehabSheet': leaflet(exercise),
@@ -716,9 +665,9 @@ export const treatmentScenes: Record<TreatmentId, Scene> = {
   'treat.epinephrine': AutoInjector,
   'treat.oralGlucose': spoon('#FFFFFF'),
   'treat.oralFluids': Drinking,
-  'treat.laxative': Dissolving,
+  'treat.laxative': spoon('#E9C95B'),
   'treat.antidiarrheal': tablets('#4A90D9', capsule('#4A90D9', MEDICINE)),
-  'treat.antacid': spoon('#F4A6B7'),
+  'treat.antacid': tablets('#3BB3A0', roundTablet),
   'treat.cooling': Cooling,
   'treat.immobilization': Splinting,
   'treat.activity': Activity,

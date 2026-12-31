@@ -186,3 +186,15 @@ test('a case saved when pain relief was one treatment still opens', async () => 
   const { sessions } = await restoreSessions();
   expect(sessions['practice-ankle-0']).toMatchObject({ treatments: ['treat.paracetamol'], status: { minutes: 2 } });
 });
+
+test('a saved case in which a removed medicine was given can still be finished', async () => {
+  const given = ['treat.ibuprofen', 'treat.paracetamol'];
+  await AsyncStorage.setItem('sessions.v1', JSON.stringify({
+    trainingLevel: 'basicMedic',
+    sessions: { 'practice-ankle-0': { treatments: given, log: [{ method: 'treat', argument: given }] } },
+  }));
+  const { sessions, patients } = await restoreSessions();
+  expect(sessions['practice-ankle-0'].treatments).toEqual(['treat.paracetamol']);
+  const debrief = await patients['practice-ankle-0'].finish({ level: 'basicMedic', treatments: [], alternativeDiagnoses: [], disposition: 'refer.routine' });
+  expect(debrief.score).toBeGreaterThanOrEqual(0);
+});

@@ -29,7 +29,7 @@ Each phase ends with a stop for the owner's approval.
   times, a larger shaded patient scene that lists only measured values, and a "known information" card.
   Voice input would need a native module, so a new APK.
 - [x] **Study cards and medicine table:** 24 narrower questions that every patient answers, 12 new problems,
-  study cards for 14 complaints, and an animated table with 24 medicines and treatment items and 6 supplies.
+  study cards for 14 complaints, and an animated table with only the medicines that a medic may give, an emergency drawer and supplies.
 - [ ] **5. Backend:** Supabase, sign-in, hidden case data moved to the server
 - [ ] **6. AI patient:** server-side Claude API (paid; needs explicit approval)
 - [ ] **7. More game modes and store release** (needs explicit approval)

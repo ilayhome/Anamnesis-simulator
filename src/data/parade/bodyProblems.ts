@@ -226,8 +226,6 @@ const darkUrine: Problem = {
   },
   redFlags: ['שתן כהה אחרי מאמץ', 'חולשת שרירים משמעותית', 'מיעוט שתן', 'נפיחות קשה של השרירים'],
   treatments: {
-    'treat.ibuprofen': ['unsafe', 'נוגדי דלקת עלולים לפגוע בכליות, שכבר עמוסות.'],
-    'treat.diclofenac': ['unsafe', 'נוגדי דלקת עלולים לפגוע בכליות, שכבר עמוסות.'],
     'treat.oralFluids': ['appropriate', 'נוזלים מגינים על הכליות. מתחילים מיד, בלי לעכב את הפינוי.'],
     'treat.rest': ['appropriate', 'מפסיקים כל מאמץ.'],
     'treat.monitoring': ['appropriate', 'הדופק ולחץ הדם עלולים להשתנות.'],

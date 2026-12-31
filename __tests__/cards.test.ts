@@ -48,15 +48,15 @@ test('a medicine the patient is allergic to harms, and another one helps', async
   expect((await treated.status()).condition).toBe('better');
 });
 
-test('anti-inflammatory medicines need approval and do not fit every pain', async () => {
+test('a medicine for diarrhoea needs approval, and harms when there is blood', async () => {
   const finish = async (consult: boolean, problem: string) => {
     const patient = createPatient(`practice-${problem}-0`)!;
     if (consult) await patient.consult();
-    await patient.treat(['treat.ibuprofen']);
+    await patient.treat(['treat.antidiarrheal']);
     return patient.finish({ level: 'basicMedic', treatments: [], alternativeDiagnoses: [], disposition: 'refer.urgent' });
   };
-  const label = treatments['treat.ibuprofen'];
-  expect((await finish(false, 'back')).incorrectActions).toContainEqual(expect.objectContaining({ label, notConsulted: true }));
-  expect((await finish(true, 'back')).incorrectActions.map((action) => action.label)).not.toContain(label);
-  expect((await finish(true, 'headInjury')).unsafeActions).toHaveLength(1);
+  const label = treatments['treat.antidiarrheal'];
+  expect((await finish(false, 'loose')).incorrectActions).toContainEqual(expect.objectContaining({ label, notConsulted: true }));
+  expect((await finish(true, 'loose')).incorrectActions.map((action) => action.label)).not.toContain(label);
+  expect((await finish(true, 'bloody')).unsafeActions.map((action) => action.label)).toContain(label);
 });

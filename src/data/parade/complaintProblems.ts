@@ -141,8 +141,6 @@ const bloody: Problem = {
     'treat.monitoring': ['appropriate', 'דופק ולחץ דם מראים אם אובדים הרבה נוזלים או דם.'],
     'treat.dietAdvice': ['acceptable', 'אפשר להקל, אבל זה לא מסביר את הדם.'],
     'treat.antidiarrheal': ['unsafe', 'אסור לעצור שלשול עם דם וחום. זה עלול לגרום לסיבוך במעי.'],
-    'treat.ibuprofen': ['unsafe', 'נוגדי דלקת עלולים להחמיר דימום ודלקת במעי.'],
-    'treat.diclofenac': ['unsafe', 'נוגדי דלקת עלולים להחמיר דימום ודלקת במעי.'],
   },
   dispositions: {
     'refer.none': ['unsafe', 'דם בצואה וירידה במשקל חייבים בירור של רופא.'],
@@ -747,8 +745,6 @@ const ribs: Problem = {
   treatments: {
     'treat.analgesia': ['appropriate', 'מקל על הכאב. בוחרים תרופה שאין אליה אלרגיה.'],
     'treat.dipyrone': ['unsafe', 'יש אלרגיה ידועה לתרופה הזאת, עם נפיחות בשפתיים.'],
-    'treat.ibuprofen': ['acceptable', 'רק באישור רופא. הרופא צריך לדעת על האלרגיה למשכך כאבים אחר.'],
-    'treat.diclofenac': ['acceptable', 'רק באישור רופא. הרופא צריך לדעת על האלרגיה למשכך כאבים אחר.'],
     'treat.rest': ['appropriate', 'הפסקה קצרה מאימוני כוח.'],
     'treat.restExemption': ['appropriate', 'פטור קצר מהרמות, עד הבדיקה של הרופא.'],
     'treat.painGel': ['acceptable', 'אפשרי על עור שלם, לפי הסמכות ובעדכון על האלרגיה.'],
@@ -837,7 +833,6 @@ const ringing: Problem = {
   treatments: {
     'treat.rest': ['appropriate', 'מנוחה משמיעתית: מתרחקים מכל רעש.'],
     'treat.restExemption': ['appropriate', 'לא חוזרים למטווח או לרעש עד בדיקה של רופא.'],
-    'treat.earDrops': ['unsafe', 'ייתכן קרע בעור התוף. לא מכניסים טיפות בלי שרופא הסתכל.'],
     'treat.rinsing': ['unsafe', 'ייתכן קרע בעור התוף. לא שוטפים את האוזן.'],
     'treat.analgesia': ['acceptable', 'אפשר לפי הסמכות, אם הכאב מפריע.'],
   },
