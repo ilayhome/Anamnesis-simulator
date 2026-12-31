@@ -185,4 +185,80 @@ export const medicalTerms = {
     names: ['פגיעה בגיד', 'Tendon injury'],
     variants: ['קרע בגיד', 'פגיעת גיד', 'גיד קרוע'],
   },
+  ankleFracture: {
+    names: ['שבר בקרסול', 'Ankle fracture'],
+    variants: ['שבר', 'שבר ברגל', 'שבר בכף הרגל', 'רגל שבורה'],
+  },
+  pharyngitis: {
+    names: ['דלקת גרון', 'פרינגיטיס', 'דלקת שקדים', 'Pharyngitis'],
+    variants: ['דלקת בגרון', 'דלקת של הגרון', 'דלקת לוע', 'דלקת בלוע', 'דלקת בשקדים', 'טונסיליטיס', 'סטרפטוקוק', 'סטרפטוקוקוס', 'tonsillitis'],
+  },
+  mononucleosis: {
+    names: ['מחלת הנשיקה', 'מונונוקלאוזיס', 'Mononucleosis'],
+    variants: ['מונו', 'מונונוקלאוזה', 'EBV'],
+  },
+  commonCold: {
+    names: ['צינון', 'הצטננות', 'Common cold'],
+    variants: ['נזלת', 'מצונן', 'מצוננת'],
+  },
+  influenza: {
+    names: ['שפעת', 'Influenza'],
+    variants: ['שפעת עונתית', 'flu'],
+  },
+  tensionHeadache: {
+    names: ['כאב ראש מתחי', 'כאב ראש ממתח', 'Tension headache'],
+    variants: ['כאב ראש מסוג מתח', 'כאבי ראש מתחיים', 'כאב ראש שרירי', 'כאב ראש ממתח נפשי'],
+  },
+  backStrain: {
+    names: ['מתיחת שריר בגב', 'כאב גב שרירי', 'Low back strain'],
+    variants: ['מתיחה בגב', 'מתיחת שריר', 'מתיחה בשריר', 'שריר תפוס בגב', 'שריר תפוס', 'תפיסת שריר', 'גב תפוס', 'כאב שרירי בגב', 'כאב גב מכני', 'לומבגו'],
+  },
+  discHerniation: {
+    names: ['פריצת דיסק', 'Disc herniation'],
+    variants: ['פריצת דיסק בגב', 'בלט דיסק', 'דיסק', 'סיאטיקה'],
+  },
+  vertebralFracture: {
+    names: ['שבר בחוליה', 'Vertebral fracture'],
+    variants: ['שבר בעמוד השדרה', 'שבר מאמץ בחוליה', 'שבר בגב'],
+  },
+  constipation: {
+    names: ['עצירות', 'Constipation'],
+    variants: ['עצור', 'עצורה', 'קושי ביציאות', 'צואה קשה'],
+  },
+  bowelObstruction: {
+    names: ['חסימת מעיים', 'Bowel obstruction'],
+    variants: ['חסימה במעיים', 'חסימה במעי', 'חסימת מעי'],
+  },
+  irritableBowel: {
+    names: ['מעי רגיז', 'תסמונת המעי הרגיז', 'IBS'],
+    variants: ['המעי הרגיז', 'irritable bowel'],
+  },
+  pepticUlcer: {
+    names: ['כיב קיבה', 'אולקוס', 'Peptic ulcer'],
+    variants: ['כיב', 'כיב בקיבה', 'כיב פפטי', 'גסטריטיס'],
+  },
+  cellulitis: {
+    names: ['צלוליטיס', 'זיהום בעור', 'Cellulitis'],
+    variants: ['צלוליטיס ברגל', 'זיהום עור', 'זיהום ברגל', 'זיהום בכף הרגל', 'זיהום בעקב', 'שלפוחית מזוהמת', 'פצע מזוהם', 'דלקת בעור'],
+  },
+  contactDermatitis: {
+    names: ['דלקת עור ממגע', 'Contact dermatitis'],
+    variants: ['אלרגיה ממגע', 'דרמטיטיס'],
+  },
+  deepVeinThrombosis: {
+    names: ['פקקת ורידים', 'קריש דם ברגל', 'Deep vein thrombosis'],
+    variants: ['פקקת', 'פקקת ורידים עמוקים', 'קריש ברגל', 'DVT'],
+  },
+  footFungus: {
+    names: ['פטרייה בכף הרגל', 'Tinea pedis'],
+    variants: ['פטרייה', 'פטריה', 'פטרת', 'פטרת כף הרגל'],
+  },
+  epididymitis: {
+    names: ['דלקת יותרת האשך', 'Epididymitis'],
+    variants: ['דלקת באשך', 'דלקת אשכים', 'אפידידימיטיס'],
+  },
+  inguinalHernia: {
+    names: ['בקע מפשעתי', 'Inguinal hernia'],
+    variants: ['בקע', 'הרניה', 'קילה', 'בקע במפשעה', 'hernia'],
+  },
 } as const satisfies Record<string, MedicalTerm>;
