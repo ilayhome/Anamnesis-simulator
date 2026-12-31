@@ -8,6 +8,7 @@ import { withAchievements } from '@/engine/achievements';
 import { replay } from '@/engine/actionLog';
 import { EMPTY_PROGRESS } from '@/engine/progress';
 import { createVirtualPatient } from '@/engine/virtualPatient';
+import { restoreSessions } from '@/state/savedSessions';
 import { he } from '@/i18n/he';
 
 const t = he.simulation;
@@ -175,4 +176,13 @@ test('only the medic level is offered, also to a player who saved another one', 
   expect(screen.queryByText(he.simulation.trainingLevel)).toBeNull();
   expect(screen.getByText(he.simulation.scopeOf('חובש'))).toBeTruthy();
   expect(JSON.parse((await AsyncStorage.getItem('sessions.v1'))!).trainingLevel).toBe('basicMedic');
+});
+
+test('a case saved when pain relief was one treatment still opens', async () => {
+  await AsyncStorage.setItem('sessions.v1', JSON.stringify({
+    trainingLevel: 'basicMedic',
+    sessions: { 'practice-ankle-0': { treatments: ['treat.analgesia'], log: [{ method: 'treat', argument: ['treat.analgesia'] }] } },
+  }));
+  const { sessions } = await restoreSessions();
+  expect(sessions['practice-ankle-0']).toMatchObject({ treatments: ['treat.paracetamol'], status: { minutes: 2 } });
 });

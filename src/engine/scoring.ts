@@ -1,9 +1,12 @@
-import type { HiddenProfile, ScoreCategory } from '@/types/medicalCase';
+import type { ActionAssessment, HiddenProfile, ScoreCategory } from '@/types/medicalCase';
 
 import {
   dispositions,
+  isAntiInflammatory,
+  isPainRelief,
   isWithinScope,
   needsConsultation,
+  reliefOf,
   treatments,
   type DispositionId,
   type TrainingLevel,
@@ -82,8 +85,23 @@ export interface Debriefing {
   report?: ReportResult;
 }
 
+const ANTI_INFLAMMATORY = 'תרופה נוגדת דלקת: רק באישור רופא. לא מתאימה בבעיה בקיבה או בכליות, בהתייבשות, בהיריון או ברגישות לתרופות כאלה.';
+
+export function assessTreatment({ treatments: assessed }: HiddenProfile, id: TreatmentId): ActionAssessment {
+  if (!isPainRelief(id)) return assessed[id];
+  const own = assessed[id];
+  if (own) return own;
+  const relief = assessed['treat.analgesia'];
+  const helps = relief.verdict === 'appropriate' || relief.verdict === 'acceptable';
+  return isAntiInflammatory(id) && helps ? { verdict: 'acceptable', rationale: ANTI_INFLAMMATORY } : relief;
+}
+
 export function evaluate(profile: HiddenProfile, record: PlayerRecord, plan: ManagementPlan): Debriefing {
   const done = new Set<string>([...record.performed, ...plan.treatments, ...(plan.disposition ? [plan.disposition] : [])]);
+  for (const id of plan.treatments) {
+    const relief = reliefOf(id);
+    if (relief && assessTreatment(profile, id).verdict !== 'unsafe') done.add(relief);
+  }
   const matchedDifferentials = profile.differentialDiagnoses.filter((term) =>
     plan.alternativeDiagnoses.some((text) => mentionsTerm(text, term, [profile.diagnosisTerm, ...profile.differentialDiagnoses])),
   ).length;
@@ -124,7 +142,7 @@ export function evaluate(profile: HiddenProfile, record: PlayerRecord, plan: Man
   const chosen = [
     ...plan.treatments.map((id) => ({
       label: treatments[id] as string,
-      ...profile.treatments[id],
+      ...assessTreatment(profile, id),
       outOfScope: !isWithinScope(id, plan.level, record.approved.has(id)),
       notConsulted: needsConsultation(id, plan.level) && !record.approved.has(id),
     })),

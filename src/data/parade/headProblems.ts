@@ -9,6 +9,8 @@ const ear: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'האוזן שלי הורגת אותי מאז אתמול.',
   answers: {
+    wakes: 'כן, בגלל זה לא ישנתי טוב.',
+    loudNoise: 'לא, לא היה רעש חזק.',
     chiefComplaint: 'כואבת לי האוזן, והיא מרגישה סתומה.',
     onset: 'זה התחיל אתמול בערב והתחזק בלילה.',
     location: 'בתוך האוזן הימנית. השנייה בסדר.',
@@ -39,6 +41,7 @@ const ear: Problem = {
   },
   redFlags: ['כאב בלתי נסבל', 'סחרחורת או איבוד שיווי משקל', 'חום גבוה', 'נפיחות ואודם מאחורי האוזן'],
   treatments: {
+    'treat.earDrops': ['acceptable', 'אפשר רק אחרי התייעצות עם רופא, כי חובש לא רואה אם עור התוף שלם.'],
     'treat.analgesia': ['appropriate', 'מקל על הכאב עד הבדיקה. נותנים לפי הסמכות ואחרי בירור אלרגיות.'],
     'treat.hygieneAdvice': ['appropriate', 'שומרים על אוזן יבשה, ולא מכניסים מקלונים או כל דבר אחר.'],
     'treat.rinsing': ['unnecessary', 'לא שוטפים אוזן כואבת ומפרישה, כי ייתכן שעור התוף פגוע.'],
@@ -89,6 +92,9 @@ const eye: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'קמתי עם עין אדומה ודבוקה.',
   answers: {
+    itch: 'קצת, בעיקר שורף.',
+    lightNoise: 'לא, האור לא כואב לי.',
+    foreignBody: 'יש תחושה של חול, אבל לא נכנס לי כלום.',
     chiefComplaint: 'העין אדומה, מגרדת ודומעת.',
     onset: 'זה התחיל אתמול. הבוקר היא הייתה דבוקה.',
     location: 'בעין שמאל. עכשיו גם השנייה מתחילה לגרד.',
@@ -136,6 +142,7 @@ const eye: Problem = {
   },
   redFlags: ['ירידה או טשטוש בראייה', 'כאב חזק או רגישות לאור', 'חבלה, גוף זר או חומר כימי', 'עדשות מגע'],
   treatments: {
+    'treat.antiseptic': ['unsafe', 'חומר חיטוי לעור פוגע בקרנית.'],
     'treat.hygieneAdvice': ['appropriate', 'לא לשפשף, לשטוף ידיים ולא לחלוק מגבות או טיפות. דלקת כזאת מדבקת מאוד.'],
     'treat.rinsing': ['acceptable', 'ניקוי עדין של ההפרשה מקל, אבל לא מחליף רופא.'],
     'treat.woundCare': ['unnecessary', 'לא מחטאים ולא חובשים עין שיש בה הפרשה.'],
@@ -185,6 +192,8 @@ const splash: Problem = {
   difficulty: 'intermediate',
   openingComplaint: 'ניתז לי משהו לעין! זה שורף!',
   answers: {
+    lightNoise: 'כן, האור שורף לי בעין.',
+    foreignBody: 'רק הנוזל שניתז. אני לא {מרגיש|מרגישה} משהו תקוע.',
     chiefComplaint: 'העין שורפת לי מאוד, ואני בקושי {פותח|פותחת} אותה.',
     onset: 'לפני כמה דקות. באתי ישר לכאן.',
     location: 'בעין ימין. קצת גם על הלחי.',
@@ -216,6 +225,7 @@ const splash: Problem = {
   },
   redFlags: ['מגע של חומר כימי עם העין', 'ירידה או טשטוש בראייה', 'כאב חזק ורגישות לאור'],
   treatments: {
+    'treat.antiseptic': ['unsafe', 'חומר נוסף בעין יחמיר את הפגיעה. רק שוטפים במים.'],
     'treat.rinsing': ['appropriate', 'שטיפה מיידית וממושכת היא הטיפול שקובע. שוכבים, העין פתוחה, והנוזל זורם ממנה החוצה.'],
     'treat.analgesia': ['acceptable', 'אפשר לפי הסמכות, אבל אסור שיעכב את השטיפה.'],
     'treat.woundCare': ['unsafe', 'חיטוי או חבישה לוחצת כולאים את החומר ומחמירים את הפגיעה.'],
@@ -274,6 +284,10 @@ const headInjury: Problem = {
   difficulty: 'intermediate',
   openingComplaint: 'כואב לי הראש, ואני קצת לא {מאופס|מאופסת}.',
   answers: {
+    consciousness: 'נראה לי שכן, לכמה שניות. אני לא {זוכר|זוכרת} את סוף המשחק.',
+    witness: 'כן, חברים ראו. אמרו שלא עניתי להם כמה שניות.',
+    lightNoise: 'רעש מפריע לי, וגם האור קצת.',
+    swelling: 'יש לי גוש כואב במקום של המכה.',
     chiefComplaint: 'כאב ראש ובחילה מאז הצהריים.',
     onset: 'זה התחיל לפני שלוש שעות, קצת אחרי משחק הכדורגל.',
     location: 'בצד של הראש, מעל אוזן ימין.',
@@ -308,6 +322,8 @@ const headInjury: Problem = {
   },
   redFlags: ['כאב ראש אחרי מכה', 'איבוד הכרה או חוסר זיכרון', 'הקאה, סחרחורת או ישנוניות', 'נוזל או דם מהאוזן או מהאף'],
   treatments: {
+    'treat.ibuprofen': ['unsafe', 'נוגדי דלקת מגבירים דימום, ויש חבלת ראש עם סימני אזהרה.'],
+    'treat.diclofenac': ['unsafe', 'נוגדי דלקת מגבירים דימום, ויש חבלת ראש עם סימני אזהרה.'],
     'treat.monitoring': ['appropriate', 'ההכרה עלולה להידרדר. בודקים שוב ושוב ולא משאירים לבד.'],
     'treat.rest': ['appropriate', 'שוכבים בשקט עד הפינוי, בהשגחה.'],
     'treat.nilByMouth': ['acceptable', 'סביר כשיש הקאה וייתכן טיפול בהרדמה.'],
@@ -370,6 +386,8 @@ const cold: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'האף שלי סתום ואני לא {מצליח|מצליחה} לישון.',
   answers: {
+    sputum: 'כמעט אין ליחה.',
+    wakes: 'האף הסתום מעיר אותי לפעמים.',
     chiefComplaint: 'האף סתום ונוזל, ואני {מתעטש|מתעטשת} המון.',
     onset: 'זה התחיל אתמול.',
     location: 'באף. אין כאב במצח או בלחיים.',
@@ -400,6 +418,7 @@ const cold: Problem = {
   },
   redFlags: ['חום או דופק חריגים', 'קוצר נשימה או כאב בחזה', 'החמרה או חוסר שיפור אחרי טיפול'],
   treatments: {
+    'treat.lozenges': ['unnecessary', 'הגרון לא כואב.'],
     'treat.nasalDrops': ['appropriate', 'מקלות על הגודש. לשימוש קצר בלבד, כי שימוש ממושך גורם לתלות ולגודש חוזר.'],
     'treat.oralFluids': ['appropriate', 'שתייה מדללת את ההפרשות.'],
     'treat.hygieneAdvice': ['appropriate', 'שטיפת ידיים, אוורור החדר ועיטוש למרפק מפחיתים הדבקה.'],
@@ -453,6 +472,7 @@ const tooth: Problem = {
   difficulty: 'intermediate',
   openingComplaint: 'קיבלתי מרפק בפה, ועכשיו השן שלי ביד.',
   answers: {
+    swelling: 'כן, השפה קצת נפוחה.',
     chiefComplaint: 'השן הקדמית שלי בחוץ. היא אצלי ביד.',
     onset: 'לפני רבע שעה, במשחק כדורסל.',
     location: 'למעלה, מקדימה.',

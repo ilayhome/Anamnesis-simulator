@@ -2,6 +2,7 @@ import { medicalTerms } from '@/data/medicalTerms';
 
 import { bodyProblems } from './bodyProblems';
 import type { Problem } from './build';
+import { complaintProblems } from './complaintProblems';
 import { everydayProblems } from './everydayProblems';
 import { headProblems } from './headProblems';
 import { skinProblems } from './skinProblems';
@@ -19,6 +20,9 @@ const ankle: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'עיקמתי את הרגל באימון וקשה לי לדרוך.',
   answers: {
+    swelling: 'כן, הצד החיצוני התנפח ומתחיל להכחיל.',
+    weightBearing: 'אני {מצליח|מצליחה} לדרוך כמה צעדים, אבל אני {צולע|צולעת}.',
+    movement: 'אפשר להזיז, אבל לסובב את כף הרגל כואב.',
     chiefComplaint: 'הקרסול הימני כואב לי ומתנפח.',
     onset: 'זה קרה לפני שעה, באמצע ריצה.',
     location: 'בצד החיצוני של הקרסול הימני. העצם עצמה פחות כואבת.',
@@ -49,6 +53,7 @@ const ankle: Problem = {
   },
   redFlags: ['חוסר יכולת לדרוך', 'רגישות על העצם או עיוות', 'חוסר דופק או תחושה בכף הרגל'],
   treatments: {
+    'treat.rehabSheet': ['appropriate', 'תרגילים הדרגתיים אחרי שהכאב נרגע מורידים את הסיכון לנקע חוזר.'],
     'treat.rest': ['appropriate', 'מנוחה והרמת הרגל מפחיתות נפיחות.'],
     'treat.immobilization': ['appropriate', 'חבישה תומכת או קיבוע מקלים על הכאב ומגנים על הרצועה.'],
     'treat.localCooling': ['appropriate', 'קירור דרך בד מפחית נפיחות, אבל רק בהתחלה, סמוך לפציעה.'],
@@ -108,6 +113,8 @@ const throat: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'כואב לי לבלוע ואין לי קול לצעוק.',
   answers: {
+    neckGlands: 'כן, אני {מרגיש|מרגישה} גוש קטן ורגיש מתחת ללסת.',
+    nightSweats: 'אתמול בלילה הזעתי קצת מהחום.',
     chiefComplaint: 'כואב לי הגרון, בעיקר כשאני {בולע|בולעת}.',
     onset: 'זה התחיל לפני יומיים והחמיר לאט.',
     location: 'בגרון, משני הצדדים.',
@@ -160,6 +167,7 @@ const throat: Problem = {
   },
   redFlags: ['קושי לנשום או לבלוע רוק', 'קושי לפתוח את הפה או נפיחות בצד אחד', 'קשיון עורף'],
   treatments: {
+    'treat.lozenges': ['appropriate', 'מקלות על הכאב בבליעה. לא מטפלות בסיבה.'],
     'treat.oralFluids': ['appropriate', 'שתייה מונעת התייבשות ומקלה על הגרון.'],
     'treat.analgesia': ['acceptable', 'מקל על הבליעה ומוריד חום. כשהכאב נמשך יותר מיממה, ההפניה לרופא היא העיקר.'],
     'treat.hygieneAdvice': ['appropriate', 'יש כמה חולים באותו חדר. שטיפת ידיים, אוורור ובלי לחלוק בקבוקים מפחיתים הדבקה.'],
@@ -269,6 +277,9 @@ const stomach: Problem = {
   },
   redFlags: ['דם בצואה או בהקאה', 'סימני התייבשות', 'כאב שמתמקם ברבע הימני התחתון'],
   treatments: {
+    'treat.dietAdvice': ['appropriate', 'לוגמים מעט ולעיתים קרובות, וחוזרים לאט לאוכל קל.'],
+    'treat.ibuprofen': ['unsafe', 'נוגדי דלקת מגרים את הקיבה ופוגעים בכליות כשיש חוסר בנוזלים.'],
+    'treat.diclofenac': ['unsafe', 'נוגדי דלקת מגרים את הקיבה ופוגעים בכליות כשיש חוסר בנוזלים.'],
     'treat.oralFluids': ['appropriate', 'החזר נוזלים בלגימות קטנות הוא הטיפול העיקרי.'],
     'treat.rest': ['appropriate', 'מנוחה עד שיש שיפור.'],
     'treat.monitoring': ['appropriate', 'מוודאים שהדופק ולחץ הדם לא מחמירים.'],
@@ -333,6 +344,7 @@ const headache: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'הראש לוחץ לי ואני לא {מצליח|מצליחה} להתרכז.',
   answers: {
+    lightNoise: 'האור לא מפריע לי. רעש חזק קצת מציק.',
     chiefComplaint: 'כואב לי הראש מאז הצהריים.',
     severity: '4 מתוך 10. מפריע, אבל נסבל, ולא מעיר אותי משינה.',
     eyes: 'הראייה תקינה, והאור לא מפריע לי.',
@@ -420,6 +432,9 @@ const back: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'הגב נתפס לי ואני בקושי {מתכופף|מתכופפת}.',
   answers: {
+    movement: 'כן, קשה לי להתכופף.',
+    weightBearing: 'אני {הולך|הולכת} לאט, אבל בלי צליעה.',
+    swelling: 'לא ראיתי שם משהו.',
     chiefComplaint: 'כואב לי הגב התחתון.',
     onset: 'זה התחיל אתמול, כשהרמתי ארגז.',
     location: 'בגב התחתון, בעיקר בצד ימין.',
@@ -452,6 +467,7 @@ const back: Problem = {
   },
   redFlags: ['חולשה או נימול ברגליים', 'חוסר שליטה בשתן או בצואה', 'נימול במפשעה', 'חום או חבלה קשה'],
   treatments: {
+    'treat.rehabSheet': ['acceptable', 'תנועה ותרגול קל עוזרים, אחרי שהכאב החד נרגע.'],
     'treat.analgesia': ['appropriate', 'מאפשר להמשיך לזוז. נותנים לפי הסמכות ואחרי בירור אלרגיות.'],
     'treat.painGel': ['appropriate', 'מתאים לכאב שרירי על עור שלם. נותנים לפי הסמכות ואחרי בירור אלרגיות.'],
     'treat.rest': ['appropriate', 'מנוחה קצרה מקלה. לא מומלץ לשכב ימים שלמים.'],
@@ -504,6 +520,8 @@ const heartburn: Problem = {
   difficulty: 'intermediate',
   openingComplaint: 'שורף לי באמצע החזה, במיוחד בלילה.',
   answers: {
+    satiety: 'לא, רק שורף לי אחרי ארוחה גדולה.',
+    wakes: 'לפעמים, אם אכלתי ממש לפני השינה.',
     chiefComplaint: 'שורף לי בחזה אחרי האוכל.',
     onset: 'זה התחיל לפני שבוע, ומופיע כמעט כל ערב.',
     location: 'מאחורי עצם החזה, מלמטה למעלה.',
@@ -533,6 +551,9 @@ const heartburn: Problem = {
   },
   redFlags: ['לחץ בחזה במאמץ או הקרנה ליד', 'קוצר נשימה או הזעה', 'הקאה דמית או צואה שחורה', 'קושי בבליעה'],
   treatments: {
+    'treat.dietAdvice': ['acceptable', 'ארוחות קטנות ולא סמוך לשינה עוזרות.'],
+    'treat.ibuprofen': ['unsafe', 'נוגדי דלקת מגרים את הקיבה ועלולים להחמיר את הצריבה.'],
+    'treat.diclofenac': ['unsafe', 'נוגדי דלקת מגרים את הקיבה ועלולים להחמיר את הצריבה.'],
     'treat.antacid': ['unnecessary', 'כשהצרבת מלווה בכאב בחזה חובש לא מסתפק בתרופה אלא מפנה. הקלה לא שוללת סיבה לבבית.'],
     'treat.rest': ['appropriate', 'מנוחה בישיבה עד ההערכה. שכיבה אחרי אוכל מחמירה.'],
     'treat.monitoring': ['appropriate', 'בכל כאב בחזה מוודאים שהמדדים נשארים תקינים.'],
@@ -618,6 +639,7 @@ const bowel: Problem = {
   },
   redFlags: ['הקאות עם בטן תפוחה', 'התחלה אחרי תרופה חדשה', 'חוסר יציאת גזים', 'דם בצואה', 'חום או התנגדות בבטן'],
   treatments: {
+    'treat.dietAdvice': ['unnecessary', 'בעצירות דווקא צריך יותר סיבים, לא פחות.'],
     'treat.oralFluids': ['appropriate', 'שתייה מרככת את הצואה.'],
     'treat.laxative': ['unnecessary', 'אחרי כמה ימים ועם כאב בטן, ההחלטה על תרופה היא של הרופא. החובש מסתפק בטיפול תומך.'],
     'treat.activity': ['appropriate', 'הליכה ותנועה עוזרות לפעילות המעיים.'],
@@ -674,6 +696,9 @@ const chest: Problem = {
   difficulty: 'intermediate',
   openingComplaint: 'אני {משתעל|משתעלת} כבר כמה ימים, ועכשיו גם צמרמורות.',
   answers: {
+    sputum: 'כן, רטוב. הליחה צהובה-ירוקה.',
+    nightSweats: 'כן, הלילה החלפתי חולצה.',
+    palpitations: 'כן, הלב דופק מהר.',
     chiefComplaint: 'שיעול חזק וחום, ואני {מתנשף|מתנשפת} במדרגות.',
     onset: 'השיעול התחיל לפני חמישה ימים. מאתמול זה הרבה יותר גרוע.',
     location: 'כואב לי בצד ימין של החזה כשאני {נושם|נושמת} עמוק.',
@@ -762,6 +787,8 @@ const foot: Problem = {
   difficulty: 'intermediate',
   openingComplaint: 'יש לי שלפוחית מהמסע, והיא נראית רע.',
   answers: {
+    swelling: 'כן, מסביב לשלפוחית אדום ונפוח.',
+    weightBearing: 'כל דריכה כואבת, ואני {צולע|צולעת}.',
     chiefComplaint: 'העקב שמאל כואב, אדום וחם.',
     onset: 'השלפוחית הופיעה לפני ארבעה ימים. מאתמול האודם מתפשט.',
     location: 'בעקב שמאל, ועולה קצת לכיוון הקרסול.',
@@ -796,6 +823,7 @@ const foot: Problem = {
   },
   redFlags: ['אודם שמתפשט במהירות או פס אדום', 'חום גבוה או הרגשה כללית רעה', 'כאב חזק מאוד ביחס למראה'],
   treatments: {
+    'treat.antiseptic': ['acceptable', 'חיטוי מתאים, אבל כאן צריך גם חבישה והפניה.'],
     'treat.rest': ['appropriate', 'מורידים עומס מהרגל ומרימים אותה.'],
     'treat.woundCare': ['appropriate', 'חיטוי וחבישה מגינים על הפצע עד הרופא. לא מנקזים שלפוחית מזוהמת.'],
     'treat.rinsing': ['acceptable', 'שטיפה עדינה לפני החיטוי מתאימה.'],
@@ -853,6 +881,9 @@ const fever: Problem = {
   difficulty: 'advanced',
   openingComplaint: 'אני על הפנים, הראש מתפוצץ. אפשר לקבל כדור ולחזור לישון?',
   answers: {
+    wakes: 'כן, לא הצלחתי לישון.',
+    nightSweats: 'כן, הייתי {רטוב|רטובה} כולי.',
+    lightNoise: 'כן, האור מפריע לי מאוד. גם רעש.',
     chiefComplaint: 'כאב ראש נוראי וחום.',
     onset: 'זה התחיל הבוקר והחמיר מהר, תוך כמה שעות.',
     location: 'כל הראש, וגם העורף.',
@@ -959,6 +990,8 @@ const groin: Problem = {
   difficulty: 'advanced',
   openingComplaint: 'כואב לי למטה בבטן... לא נעים לי לדבר על זה.',
   answers: {
+    swelling: 'כן, נראה לי שיש שם נפיחות.',
+    wakes: 'כן, הכאב העיר אותי.',
     chiefComplaint: 'כואב לי חזק למטה, וזה התחיל בבת אחת.',
     onset: 'לפני שעתיים, פתאום, באמצע השינה.',
     location: 'האמת? זה באשך השמאלי, ועולה לבטן התחתונה.',
@@ -1044,4 +1077,5 @@ export const problems: readonly Problem[] = [
   ...skinProblems,
   ...bodyProblems,
   ...everydayProblems,
+  ...complaintProblems,
 ];

@@ -1,11 +1,11 @@
 import type { Condition, ConditionChange, HiddenProfile, ScoreCategory } from '@/types/medicalCase';
 
 import { EXAMINATION_ANSWERS, measuredBy, vitals, type ExaminationId, type VitalId } from './clinicalActions';
-import type { TreatmentId } from './managementActions';
+import { reliefOf, type TreatmentClass, type TreatmentId } from './managementActions';
 import { containsPhrase, mentionsTerm, tokenize } from './matchTopics';
 import { createLocalResponder, type PatientResponder } from './patientResponder';
-import { evaluate, type Debriefing, type ManagementPlan } from './scoring';
-import type { TopicId } from './topics';
+import { assessTreatment, evaluate, type Debriefing, type ManagementPlan } from './scoring';
+import { detailOf, type BaseTopicId, type TopicId } from './topics';
 
 export type DiagnosisResult = 'correct' | 'partial' | 'incorrect';
 export type Readings = Partial<Record<VitalId, string>>;
@@ -56,7 +56,7 @@ function assessDiagnosis(profile: HiddenProfile, diagnosis: string): DiagnosisRe
 export function createVirtualPatient(profile: HiddenProfile): VirtualPatient {
   const performed = new Set<string>();
   const measured: Readings = {};
-  const givenAt = new Map<TreatmentId, number>();
+  const givenAt = new Map<TreatmentId | TreatmentClass, number>();
   const givenBeforeConsultation = new Set<TreatmentId>();
   let consulted = false;
   const hinted = new Set<string>();
@@ -90,18 +90,23 @@ export function createVirtualPatient(profile: HiddenProfile): VirtualPatient {
     }
   };
 
-  const answerFor = (topic: TopicId) => {
+  const answerFor = (topic: TopicId): string => {
+    const detail = detailOf(topic);
+    if (detail) return profile.answers[topic] ?? detail.usual ?? answerFor(detail.parent);
     if (topic === 'progress' && condition !== 'stable') return profile.progressAnswers[condition];
     // Once a vital sign is measured, the patient has seen the result and may refer to it.
     const updated = profile.answersAfterVitals[topic];
     const value = updated && measured[updated.after];
-    return updated && value ? updated.text.replace('{value}', value) : profile.answers[topic];
+    return updated && value ? updated.text.replace('{value}', value) : profile.answers[topic as BaseTopicId];
   };
   const responder = createLocalResponder(answerFor);
 
   return {
     async reply(question) {
-      const reply = await responder.reply(question);
+      const answer = await responder.reply(question);
+      // Asking for a detail also covers its wider topic.
+      const covered = answer.topics.flatMap((topic) => [topic, ...(detailOf(topic) ? [detailOf(topic)!.parent] : [])]);
+      const reply = { ...answer, topics: [...new Set(covered)] };
       if (reply.topics.length > 0) advance(ACTION_MINUTES.question);
       reply.topics.forEach((topic) => performed.add(topic));
       return reply;
@@ -127,6 +132,8 @@ export function createVirtualPatient(profile: HiddenProfile): VirtualPatient {
       if (added.length === 0) return;
       added.forEach((id) => {
         givenAt.set(id, minutes);
+        const relief = reliefOf(id);
+        if (relief && !givenAt.has(relief) && assessTreatment(profile, id).verdict !== 'unsafe') givenAt.set(relief, minutes);
         if (!consulted) givenBeforeConsultation.add(id);
       });
       advance(ACTION_MINUTES.treatment);
@@ -154,7 +161,7 @@ export function createVirtualPatient(profile: HiddenProfile): VirtualPatient {
     },
     status: async () => ({ minutes, condition, events: [...events] }),
     finish: async (plan) => {
-      const treatments = [...new Set([...givenAt.keys(), ...plan.treatments])];
+      const treatments = [...new Set([...[...givenAt.keys()].filter((id) => id !== 'treat.analgesia'), ...plan.treatments])];
       const approved = new Set(consulted ? treatments.filter((id) => !givenBeforeConsultation.has(id)) : []);
       const record = { performed, approved, wrongDiagnoses, hints: hinted.size, minutes, preventableDeteriorations };
       return evaluate(profile, record, { ...plan, treatments });

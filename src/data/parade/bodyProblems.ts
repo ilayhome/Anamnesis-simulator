@@ -9,6 +9,10 @@ const knee: Problem = {
   difficulty: 'intermediate',
   openingComplaint: 'הברך הסתובבה לי, ואני לא {יכול|יכולה} לדרוך.',
   answers: {
+    swelling: 'כן, היא התנפחה מהר מאוד.',
+    movement: 'אני לא {מצליח|מצליחה} לכופף או ליישר עד הסוף.',
+    weightBearing: 'לא. הברך בורחת לי כשאני {מנסה|מנסה} לדרוך.',
+    deformity: 'היא נפוחה, אבל לא נראית עקומה.',
     chiefComplaint: 'הברך נפוחה וכואבת מאוד.',
     onset: 'לפני שעתיים, במשחק. הנפיחות הגיעה תוך שעה.',
     location: 'בברך ימין, בפנים ומסביב.',
@@ -40,6 +44,7 @@ const knee: Problem = {
   },
   redFlags: ['חוסר יכולת לדרוך', 'נפיחות גדולה', 'כאב חזק מאוד', 'חוסר דופק או תחושה בכף הרגל'],
   treatments: {
+    'treat.rehabSheet': ['unnecessary', 'קודם בודקים אם יש קרע. תרגילים יתאימו אחרי הבדיקה.'],
     'treat.immobilization': ['appropriate', 'מגביל תנועה עד הבדיקה ומקל על הכאב. לא מנסים ליישר בכוח.'],
     'treat.localCooling': ['appropriate', 'קירור דרך בד סמוך לפציעה מפחית נפיחות.'],
     'treat.rest': ['appropriate', 'לא דורכים, והרגל מורמת.'],
@@ -95,6 +100,8 @@ const legs: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'הרגליים שלי גמורות אחרי המסע.',
   answers: {
+    weightBearing: 'אני {הולך|הולכת}, רק לאט ובמוזר.',
+    movement: 'קצת נוקשה, אבל הכול זז.',
     chiefComplaint: 'הירכיים תפוסות וכואבות בכל צעד.',
     onset: 'זה התחיל אתמול בבוקר, יום אחרי המסע.',
     location: 'בשתי הירכיים, מקדימה.',
@@ -180,6 +187,9 @@ const darkUrine: Problem = {
   difficulty: 'advanced',
   openingComplaint: 'הרגליים תפוסות לי מהאימון. אפשר משהו למרוח?',
   answers: {
+    weightBearing: 'קשה לי ללכת. הרגליים כואבות וחלשות.',
+    movement: 'כל תנועה של הרגליים כואבת.',
+    swelling: 'השרירים קשים ונפוחים.',
     chiefComplaint: 'הרגליים נפוחות וכואבות, הרבה יותר מתמיד.',
     onset: 'מאתמול בערב, כמה שעות אחרי אימון קשה במיוחד.',
     location: 'בשתי הירכיים ובתאומים.',
@@ -216,6 +226,8 @@ const darkUrine: Problem = {
   },
   redFlags: ['שתן כהה אחרי מאמץ', 'חולשת שרירים משמעותית', 'מיעוט שתן', 'נפיחות קשה של השרירים'],
   treatments: {
+    'treat.ibuprofen': ['unsafe', 'נוגדי דלקת עלולים לפגוע בכליות, שכבר עמוסות.'],
+    'treat.diclofenac': ['unsafe', 'נוגדי דלקת עלולים לפגוע בכליות, שכבר עמוסות.'],
     'treat.oralFluids': ['appropriate', 'נוזלים מגינים על הכליות. מתחילים מיד, בלי לעכב את הפינוי.'],
     'treat.rest': ['appropriate', 'מפסיקים כל מאמץ.'],
     'treat.monitoring': ['appropriate', 'הדופק ולחץ הדם עלולים להשתנות.'],
@@ -359,6 +371,7 @@ const stinging: Problem = {
   difficulty: 'intermediate',
   openingComplaint: 'יש לי משהו קצת מביך... שורף לי בשירותים.',
   answers: {
+    nightSweats: 'לא שמתי לב.',
     chiefComplaint: 'שורף לי בזמן שאני משתין.',
     onset: 'מאתמול, וזה לא עובר.',
     location: 'בקצה, בזמן ההשתנה.',

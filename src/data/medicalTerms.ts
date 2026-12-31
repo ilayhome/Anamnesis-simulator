@@ -453,4 +453,39 @@ export const medicalTerms = {
     names: ['שין ספלינט', 'דלקת בקרום עצם השוק', 'Shin splints'],
     variants: ['שינספלינט', 'כאב שוק ממאמץ', 'דלקת קרום העצם'],
   },
+  postViralCough: {
+    names: ['שיעול אחרי מחלה נגיפית', 'שיעול פוסט ויראלי', 'Post-viral cough'],
+    variants: ['שיעול ממושך אחרי צינון', 'שיעול אחרי צינון', 'שיעול אחרי וירוס', 'פוסט ויראלי', 'post viral'],
+  },
+  peritonsillarAbscess: {
+    names: ['מורסה ליד השקד', 'אבצס פריטונסילרי', 'Peritonsillar abscess'],
+    variants: ['מורסה בגרון', 'מורסה בשקד', 'מורסה סביב השקד', 'אבצס בגרון', 'אבצס בשקד', 'quinsy', 'abscess'],
+  },
+  shoulderDislocation: {
+    names: ['פריקת כתף', 'Shoulder dislocation'],
+    variants: ['פריקה בכתף', 'פריקה של הכתף', 'כתף פרוקה', 'כתף שיצאה מהמקום'],
+  },
+  clavicleFracture: { names: ['שבר בבריח', 'Clavicle fracture'], variants: ['שבר בעצם הבריח', 'שבר בכתף', 'בריח שבור'] },
+  shoulderStrain: {
+    names: ['פגיעה בשרירי הכתף', 'Shoulder strain'],
+    variants: ['מתיחת שריר בכתף', 'מתיחה בכתף', 'פגיעה בשרוול המסובב', 'rotator cuff'],
+  },
+  patellofemoralPain: {
+    names: ['כאב סביב הפיקה', 'תסמונת פטלופמורלית', 'Patellofemoral pain syndrome'],
+    variants: ['פטלופמורלי', 'פטלו פמורלי', 'תסמונת הפיקה', 'כאב בפיקה', 'כאב פיקה', 'ברך של רצים', 'runners knee'],
+  },
+  keratitis: {
+    names: ['דלקת קרנית', 'קרטיטיס', 'Keratitis'],
+    variants: ['דלקת בקרנית', 'דלקת של הקרנית', 'זיהום בקרנית', 'כיב בקרנית'],
+  },
+  noiseInjury: {
+    names: ['נזק לשמיעה מרעש', 'טראומה אקוסטית', 'Acoustic trauma'],
+    variants: ['פגיעה מרעש', 'נזק מרעש', 'נזקי רעש', 'פגיעת רעש', 'חבלה אקוסטית', 'פגיעה בשמיעה מרעש'],
+  },
+  caudaEquina: {
+    names: ['תסמונת זנב הסוס', 'Cauda equina syndrome'],
+    variants: ['זנב הסוס', 'זנב סוס', 'קאודה אקווינה', 'לחץ על עצבי הגב', 'cauda equina'],
+  },
+  myocarditis: { names: ['דלקת שריר הלב', 'מיוקרדיטיס', 'Myocarditis'], variants: ['דלקת בשריר הלב', 'דלקת בלב'] },
+  celiac: { names: ['צליאק', 'Celiac disease'], variants: ['כרסת', 'רגישות לגלוטן', 'celiac'] },
 } as const satisfies Record<string, MedicalTerm>;

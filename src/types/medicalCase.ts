@@ -1,6 +1,6 @@
 import type { ExaminationId, VitalId } from '@/engine/clinicalActions';
-import type { DispositionId, TreatmentId } from '@/engine/managementActions';
-import type { TopicId } from '@/engine/topics';
+import type { DispositionId, PainReliefId, TreatmentClass, TreatmentId } from '@/engine/managementActions';
+import type { BaseTopicId, DetailId, TopicId } from '@/engine/topics';
 
 export type ReviewStatus = 'draft' | 'reviewed' | 'approved';
 export type Difficulty = 'beginner' | 'intermediate' | 'advanced';
@@ -77,9 +77,9 @@ export interface ConditionChange {
   /** Counted from the start of the case, or from giving the treatment in `after`. */
   afterMinutes: number;
   /** The change happens only if this treatment was given. */
-  after?: TreatmentId;
+  after?: TreatmentId | TreatmentClass;
   /** The change does not happen if any of these was given in time. */
-  preventedBy?: TreatmentId[];
+  preventedBy?: (TreatmentId | TreatmentClass)[];
   condition: Condition;
   /** What the player notices. Must not mention a result that needs a measurement. */
   description: string;
@@ -89,8 +89,8 @@ export interface ConditionChange {
 
 /** Source of truth for a case. Never revealed to the player during a simulation. */
 export interface HiddenProfile {
-  /** One scripted answer per topic; the compiler enforces that none is missing. */
-  answers: Record<TopicId, string>;
+  /** One scripted answer per topic; the compiler enforces that none is missing. Details have usual answers. */
+  answers: Record<BaseTopicId, string> & Partial<Record<DetailId, string>>;
   /** Replaces the `progress` answer once the patient has changed. */
   progressAnswers: Record<Exclude<Condition, 'stable'>, string>;
   answersAfterVitals: Partial<Record<TopicId, AnswerAfterVital>>;
@@ -109,7 +109,8 @@ export interface HiddenProfile {
   partialDiagnoses: string[];
   differentialDiagnoses: MedicalTerm[];
   redFlags: string[];
-  treatments: Record<TreatmentId, ActionAssessment>;
+  /** Pain relief is assessed once, and again only for a medicine that differs. */
+  treatments: Record<Exclude<TreatmentId, PainReliefId> | TreatmentClass, ActionAssessment> & Partial<Record<PainReliefId, ActionAssessment>>;
   dispositions: Record<DispositionId, ActionAssessment>;
   scoring: ScoringCriterion[];
   conditionChanges: ConditionChange[];

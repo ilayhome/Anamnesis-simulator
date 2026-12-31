@@ -39,9 +39,12 @@ function validParade(parade?: Partial<Parade>): Parade | undefined {
   return { caseIds, results: readable, closed, outbreak, outbreakReport: report };
 }
 
+/** Pain relief was one treatment before each medicine got its own; saved cases keep it as paracetamol. */
+const withSeparateMedicines = (saved: unknown): unknown => JSON.parse(JSON.stringify(saved ?? null).replaceAll('"treat.analgesia"', '"treat.paracetamol"'));
+
 /** A case that no longer fits this version of the app is dropped; the others are kept. */
 export async function restoreSessions(): Promise<Restored> {
-  const saved = (await load(KEY)) as Partial<Saved> | null;
+  const saved = withSeparateMedicines(await load(KEY)) as Partial<Saved> | null;
   const level = saved?.trainingLevel;
   const restored: Restored = {
     trainingLevel: level && offeredLevelIds.includes(level) ? level : 'basicMedic',

@@ -3,7 +3,7 @@ import { buildParadeCase } from '@/data/parade/build';
 import { problems } from '@/data/parade/problems';
 import { soldiers } from '@/data/parade/soldiers';
 import { examinationIds, vitalIds, type ExaminationId, type VitalId } from '@/engine/clinicalActions';
-import { dispositionIds, treatmentIds, type DispositionId, type TreatmentId } from '@/engine/managementActions';
+import { dispositionIds, needsConsultation, treatmentIds, type DispositionId, type TreatmentId } from '@/engine/managementActions';
 import { matchTopics, mentionsTerm } from '@/engine/matchTopics';
 import { parseSoldierId, recordKeyOf } from '@/engine/parade';
 import { keywordsOf, topicIds, type TopicId } from '@/engine/topics';
@@ -33,7 +33,7 @@ describe.each(variants)('%s', (id, medicalCase) => {
   });
 
   test('scoring uses existing actions and the category weights', () => {
-    const known = new Set<string>([...topicIds, ...vitalIds, ...examinationIds, ...treatmentIds, ...dispositionIds]);
+    const known = new Set<string>([...topicIds, ...vitalIds, ...examinationIds, ...treatmentIds, 'treat.analgesia', ...dispositionIds]);
     const totals: Record<string, number> = {};
     for (const { category, points, satisfiedByAny, partial } of scoring) {
       totals[category] = (totals[category] ?? 0) + points;
@@ -75,7 +75,10 @@ describe.each(variants)('%s', (id, medicalCase) => {
     await patient.diagnose(diagnosisTerm.names[0]);
     expect((await patient.status()).condition).toBe('stable');
     const management = actionsOf('management');
-    await patient.treat(management.filter((action) => action.startsWith('treat.')) as TreatmentId[]);
+    // Paracetamol stands for pain relief: no case has a reason against it alone.
+    const given = management.filter((action) => action.startsWith('treat.')).map((action) => (action === 'treat.analgesia' ? 'treat.paracetamol' : action)) as TreatmentId[];
+    if (given.some((id) => needsConsultation(id, 'basicMedic'))) await patient.consult();
+    await patient.treat(given);
     const debriefing = await patient.finish({
       level: 'basicMedic',
       treatments: [],

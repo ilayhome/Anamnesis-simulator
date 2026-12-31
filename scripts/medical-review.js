@@ -27,8 +27,8 @@ require.extensions['.ts'] = (module, file) =>
 
 const { vitals, vitalIds, examinations, examinationsFor } = require('@/engine/clinicalActions');
 const management = require('@/engine/managementActions');
-const { topicIds } = require('@/engine/topics');
-const { PENALTIES, VICTORY_SCORE } = require('@/engine/scoring');
+const { detailOf, topicIds } = require('@/engine/topics');
+const { assessTreatment, PENALTIES, VICTORY_SCORE } = require('@/engine/scoring');
 
 // In the order in which the player meets them.
 const caseFiles = ['abdominalPain01', 'shakiness01', 'armPain01', 'breathlessness01', 'chestPain01', 'weakness01', 'dizziness01', 'itching01'];
@@ -40,6 +40,8 @@ const { buildParadeCase } = require('@/data/parade/build');
 const { problems } = require('@/data/parade/problems');
 const { soldiers } = require('@/data/parade/soldiers');
 const { triageScenarios } = require('@/data/triage');
+const { complaintCards, painQuestions } = require('@/data/complaintCards');
+const { medicines, supplies } = require('@/data/medicines');
 const { outbreakSteps } = require('@/engine/parade');
 // Soldiers change in every sick parade, so each problem is shown with one example.
 const paradeCases = problems.map((problem, index) => {
@@ -59,6 +61,10 @@ const TOPICS = {
   vaccinations: 'חיסונים', otherComplaints: 'תלונות נוספות', medicalProfile: 'פרופיל ומגבלות רפואיות', neurological: 'תסמינים נוירולוגיים', neckStiffness: 'התקשות בעורף', progress: 'איך עכשיו', inhaler: 'שימוש במשאף', pregnancy: 'היריון ומחזור',
   injury: 'חבלה או פציעה', previousEpisodes: 'אירועים קודמים', exposure: 'מקרים דומים בסביבה', medicalHistory: 'מחלות רקע', medications: 'תרופות קבועות',
   allergies: 'אלרגיות', surgeries: 'ניתוחים ואשפוזים', familyHistory: 'מחלות במשפחה', diagnosisGuess: 'המטופל נשאל על אבחנה', substances: 'עישון, אלכוהול וסמים',
+  nightSweats: 'הזעות לילה', weightLoss: 'ירידה במשקל', sphincters: 'שליטה על סוגרים', consciousness: 'איבוד הכרה וזיכרון', witness: 'עדים לאירוע',
+  lightNoise: 'רגישות לאור ולרעש', contactLenses: 'עדשות מגע', foreignBody: 'גוף זר', wakes: 'כאב שמעיר משינה', swelling: 'נפיחות ושינוי צבע', deformity: 'שינוי צורה',
+  weightBearing: 'דריכה והליכה', movement: 'הגבלה בתנועה', physiotherapy: 'פיזיותרפיה', satiety: 'שובע מוקדם', jaundice: 'צהבת וצואה בהירה', sputum: 'ליחה', loudNoise: 'חשיפה לרעש',
+  neckGlands: 'נפיחות בצוואר', rashLook: 'מראה הפריחה', itch: 'גירוד', recentIllness: 'מחלה לאחרונה', palpitations: 'דפיקות לב', jointPain: 'כאבי מפרקים',
 };
 const VERDICTS = { appropriate: 'מתאים', acceptable: 'סביר, בלי נקודות', unnecessary: 'מיותר', unsafe: 'מסוכן, טעות קריטית' };
 const CATEGORIES = { history: 'תשאול', vitals: 'מדדים', examination: 'בדיקה', diagnosis: 'אבחנה', management: 'טיפול והפניה' };
@@ -72,7 +78,7 @@ const missing = topicIds.filter((id) => !TOPICS[id]);
 if (missing.length) throw new Error(`Missing topic labels: ${missing}`);
 
 const labelOf = (id) =>
-  TOPICS[id] ?? vitals[id]?.label ?? examinations[id]?.label ?? management.treatments[id] ?? management.dispositions[id] ?? DIAGNOSIS_CRITERIA[id] ??
+  (id === 'treat.analgesia' ? 'משכך כאבים כלשהו' : TOPICS[id]) ?? vitals[id]?.label ?? examinations[id]?.label ?? management.treatments[id] ?? management.dispositions[id] ?? DIAGNOSIS_CRITERIA[id] ??
   (() => { throw new Error(`No label for ${id}`); })();
 
 const FONT = 'Arial';
@@ -159,7 +165,7 @@ function caseSection({ public: patient, hidden }, index) {
     h(2, 'ממצאי הבדיקה הגופנית'),
     table(['בדיקה', 'ממצא'], [2.4, 5, 2.6], examinationsFor(patient.sex).map((id) => [examinations[id].label, hidden.examination[id]])),
     h(2, 'טיפולים'),
-    table(['טיפול', 'הערכה', 'הסבר לשחקן'], [2.6, 1.7, 4, 2.4], assessments(management.treatments, hidden.treatments)),
+    table(['טיפול', 'הערכה', 'הסבר לשחקן'], [2.6, 1.7, 4, 2.4], assessments(management.treatments, Object.fromEntries(management.treatmentIds.map((id) => [id, assessTreatment(hidden, id)])))),
     h(2, 'הפניה'),
     table(['הפניה', 'הערכה', 'הסבר לשחקן'], [2.6, 1.7, 4, 2.4], assessments(management.dispositions, hidden.dispositions)),
     h(2, 'ניקוד'),
@@ -173,7 +179,7 @@ function caseSection({ public: patient, hidden }, index) {
     ...hidden.learningPoints.map(bullet),
     h(2, 'תשובות בתשאול'),
     table(['נושא', 'תשובה'], [2.2, 5.3, 2.5], [
-      ...topicIds.map((id) => [TOPICS[id], hidden.answers[id]]),
+      ...topicIds.map((id) => [TOPICS[id], hidden.answers[id] ?? detailOf(id)?.usual]),
       ['איך עכשיו, אחרי החמרה', hidden.progressAnswers.worse],
       ['איך עכשיו, אחרי שיפור', hidden.progressAnswers.better],
       ...answersAfter,
@@ -242,6 +248,24 @@ const extras = [
   table(['מצב', 'תשובה', 'הסבר לשחקן'], [4, 2, 4, 2], triageScenarios.map(({ text: situation, answer, alsoFine, why }) => [
     situation, alsoFine ? `${URGENCY[answer]}. מתקבל גם: ${URGENCY[alsoFine]}` : URGENCY[answer], why,
   ])),
+  h(1, 'כרטיסיות לימוד', { pageBreakBefore: true }),
+  ...complaintCards.flatMap((card) => [
+    h(2, card.title),
+    table(['נושא', 'תוכן'], [2, 6, 3], [
+      ['מדדים', card.vitals.map(labelOf).join(', ')],
+      ['שאלות', [...(card.pain ? painQuestions : []), ...card.questions].map(({ text: question }) => question).join(' ')],
+      ['דגלים אדומים', card.redFlags.join('; ')],
+      ['אבחנות נפוצות', card.common.join(', ')],
+      ['אבחנות מסוכנות', card.dangerous.join(', ')],
+      ['טיפול של חובש', card.care.map(labelOf).join(', ')],
+      ...(card.note ? [['חשוב לדעת', card.note]] : []),
+    ]),
+  ]),
+  h(1, 'שולחן התרופות', { pageBreakBefore: true }),
+  table(['פריט', 'למה זה מיועד', 'לפני שנותנים'], [2.4, 3, 4, 2.4], [
+    ...Object.entries(medicines).map(([id, { use, check }]) => [labelOf(id), use, check]),
+    ...supplies.map(({ short, use, check }) => [short, use, check]),
+  ]),
 ];
 
 const heading = (size, before, after) => ({

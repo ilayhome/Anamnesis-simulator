@@ -9,6 +9,7 @@ const nose: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'האף שלי מטפטף אדום, והטישו כבר מלא.',
   answers: {
+    swelling: 'לא, האף לא נפוח.',
     chiefComplaint: 'יורד לי דם, וזה לא מפסיק.',
     onset: 'לפני עשר דקות, באמצע ארוחת הבוקר.',
     location: 'מהנחיר הימני בלבד.',
@@ -95,6 +96,9 @@ const lips: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'יצאו לי בועות קטנות על השפה, וזה שורף.',
   answers: {
+    itch: 'קצת עקצוץ וגירוד בשפה.',
+    rashLook: 'בועות קטנות יחד, רק בשפה.',
+    swelling: 'רק מעט סביב הבועות.',
     chiefComplaint: 'שלפוחיות בשפה, עם עקצוץ וצריבה.',
     onset: 'אתמול היה רק עקצוץ, והבוקר ראיתי את הבועות.',
     location: 'בקצה השפה התחתונה, בצד שמאל.',
@@ -212,8 +216,9 @@ const loose: Problem = {
   },
   redFlags: ['סימני התייבשות', 'דם ביציאה', 'הקאות או חום', 'משך של יותר מיממה'],
   treatments: {
+    'treat.dietAdvice': ['appropriate', 'אוכל קל, ופחות פירות, ירקות ודגנים מלאים עד שזה עובר.'],
     'treat.oralFluids': ['appropriate', 'החזר נוזלים הוא הטיפול העיקרי, גם כשאין התייבשות.'],
-    'treat.antidiarrheal': ['appropriate', 'מתאימה כשאין דם, חום או הקאות. נותנים לפי הסמכות ואחרי בירור אלרגיות.'],
+    'treat.antidiarrheal': ['appropriate', 'מתאימה כשאין דם, חום או הקאות, אחרי התייעצות עם רופא ובירור אלרגיות.'],
     'treat.rest': ['appropriate', 'מגבילים מאמץ היום.'],
     'treat.restExemption': ['appropriate', 'פטור קצר לפי הסמכות, עם גישה לשירותים ולמים.'],
     'treat.hygieneAdvice': ['appropriate', 'שטיפת ידיים אחרי שירותים ולפני אוכל, ואוכל קל שעוצר.'],
@@ -267,6 +272,9 @@ const shin: Problem = {
   difficulty: 'intermediate',
   openingComplaint: 'השוק כואבת לי בכל ריצה, ועכשיו גם בהליכה.',
   answers: {
+    weightBearing: 'אני {הולך|הולכת}, אבל {צולע|צולעת} אחרי מאמץ.',
+    swelling: 'אולי קצת נפוח בנקודה שכואבת.',
+    wakes: 'בלילות האחרונים כן, לפעמים.',
     chiefComplaint: 'כאב בשוק שהולך ומחמיר.',
     onset: 'לפני שלושה שבועות זה היה רק בסוף ריצה. השבוע זה כבר בכל צעד.',
     location: 'בשוק ימין מקדימה. אני {יכול|יכולה} להצביע על הנקודה עם אצבע אחת.',

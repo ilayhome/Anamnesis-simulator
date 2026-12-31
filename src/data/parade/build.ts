@@ -1,6 +1,6 @@
 import type { ExaminationId } from '@/engine/clinicalActions';
-import type { DispositionId, TreatmentId } from '@/engine/managementActions';
-import type { TopicId } from '@/engine/topics';
+import type { DispositionId, PainReliefId, TreatmentClass, TreatmentId } from '@/engine/managementActions';
+import type { BaseTopicId, TopicId } from '@/engine/topics';
 import type { ActionAssessment, HiddenProfile, MedicalCase, PublicCase, ScoringCriterion, VitalSigns } from '@/types/medicalCase';
 
 import type { Soldier } from './soldiers';
@@ -33,7 +33,7 @@ export interface Problem {
   examination: Partial<Record<ExaminationId, string>>;
   diagnosis: Pick<HiddenProfile, 'expectedDiagnosis' | 'diagnosisTerm' | 'partialDiagnoses' | 'differentialDiagnoses'>;
   redFlags: string[];
-  treatments: Partial<Record<TreatmentId, Assessment>>;
+  treatments: Partial<Record<TreatmentId | TreatmentClass, Assessment>>;
   dispositions: Record<DispositionId, Assessment>;
   scoring: Record<'history' | 'vitals' | 'examination' | 'management', readonly Item[]> & {
     /** Referral that earns some of the points of the last management item. */
@@ -43,7 +43,7 @@ export interface Problem {
   learningPoints: string[];
 }
 
-const healthyAnswers: Omit<Record<TopicId, string>, 'chiefComplaint' | 'onset' | 'location' | 'character'> = {
+const healthyAnswers: Omit<Record<BaseTopicId, string>, 'chiefComplaint' | 'onset' | 'location' | 'character'> = {
   greeting: 'שלום.',
   name: 'קוראים לי {name}.',
   age: 'אני {בן|בת} {age}.',
@@ -130,7 +130,7 @@ const healthyExamination: Record<ExaminationId, string> = {
   'exam.jointRange': 'טווחי תנועה מלאים.',
 };
 
-const usualTreatments: Record<TreatmentId, Assessment> = {
+const usualTreatments: Record<Exclude<TreatmentId, PainReliefId> | TreatmentClass, Assessment> = {
   'treat.nilByMouth': ['unnecessary', 'אין חשד למצב שדורש ניתוח או הרדמה.'],
   'treat.rest': ['acceptable', 'לא מזיק, אבל לא מחליף את הטיפול העיקרי.'],
   'treat.monitoring': ['acceptable', 'סביר. המדדים יציבים, ומספיקה מדידה חוזרת אם משהו משתנה.'],
@@ -159,6 +159,13 @@ const usualTreatments: Record<TreatmentId, Assessment> = {
   'treat.restExemption': ['acceptable', 'סביר לפי הסמכות ולזמן קצר, עד שרופא בודק.'],
   'treat.shoeExemption': ['unnecessary', 'אין פצע בכף הרגל.'],
   'treat.nosePressure': ['unnecessary', 'אין דימום מהאף.'],
+  'treat.antiseptic': ['unnecessary', 'אין פצע שצריך חיטוי.'],
+  'treat.footPowder': ['unnecessary', 'אין בעיה של לחות בכפות הרגליים.'],
+  'treat.lozenges': ['unnecessary', 'אין כאב גרון.'],
+  'treat.earDrops': ['unnecessary', 'אין בעיה באוזן שמתאימה לטיפות.'],
+  'treat.dietAdvice': ['acceptable', 'לא מזיק, אבל לא עוזר לתלונה הזאת.'],
+  'treat.smokingAdvice': ['acceptable', 'תמיד עצה טובה, אבל לא הטיפול בתלונה הזאת.'],
+  'treat.rehabSheet': ['unnecessary', 'אין פגיעה שדורשת תרגילי שיקום עכשיו.'],
   'treat.antiviral': ['unnecessary', 'אין שלפוחיות של נגיף על השפתיים.'],
 };
 
@@ -236,7 +243,7 @@ export function buildParadeCase(id: string, problem: Problem, soldier: Soldier, 
         examination: { ...healthyExamination, ...problem.examination },
         ...problem.diagnosis,
         redFlags: problem.redFlags,
-        treatments: assessed({ ...usualTreatments, ...problem.treatments }),
+        treatments: assessed<keyof typeof usualTreatments | PainReliefId>({ ...usualTreatments, ...problem.treatments } as Record<TreatmentId | TreatmentClass, Assessment>),
         dispositions: assessed(problem.dispositions),
         scoring: scoringOf(problem),
         conditionChanges: problem.conditionChanges,

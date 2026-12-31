@@ -44,7 +44,7 @@ describe.each(cases.map((medicalCase) => [medicalCase.public.id, medicalCase] as
   });
 
   test('scoring refers only to actions that exist', () => {
-    const known = new Set<string>([...topicIds, ...vitalIds, ...examinationIds, ...treatmentIds, ...dispositionIds]);
+    const known = new Set<string>([...topicIds, ...vitalIds, ...examinationIds, ...treatmentIds, 'treat.analgesia', ...dispositionIds]);
     const unknown = scoring
       .filter(({ category }) => category !== 'diagnosis')
       .flatMap(({ satisfiedByAny, partial }) => [...satisfiedByAny, ...(partial?.satisfiedByAny ?? [])])
@@ -149,7 +149,7 @@ describe('a complete investigation and timely treatment scores 100', () => {
       vitals: ['vital.heartRate', 'vital.bloodPressure'],
       exams: ['exam.limbInjury', 'exam.peripheralPulses', 'exam.limbStrength'],
       diagnosis: 'שבר ביד',
-      treatments: ['treat.immobilization', 'treat.analgesia', 'treat.monitoring'],
+      treatments: ['treat.immobilization', 'treat.dipyrone', 'treat.monitoring'],
       disposition: 'refer.urgent',
       alternatives: ['נקע', 'פריקה'],
     },

@@ -133,6 +133,7 @@ const roundTablet = (
     <Path d="M93 100h14" {...detail} />
   </>
 );
+const lozenge = <Path d="M100 86l12 8v13l-12 8-12-8V94z" fill={MEDICINE} {...inked} strokeWidth={3.5} />;
 const capsule = (first: string, second: string) => (
   <G transform="rotate(-25 100 100)">
     <Path d="M100 91h-8a9 9 0 0 0 0 18h8z" fill={first} {...inked} strokeWidth={3.5} />
@@ -531,6 +532,43 @@ function NasalDrops({ progress, appearance }: SceneProps) {
   );
 }
 
+/** The bottle is held above the ear, with the head tilted. */
+function EarDrops({ progress, appearance }: SceneProps) {
+  return (
+    <Stage>
+      <Drawing><G transform="rotate(38 100 120)"><Portrait appearance={appearance} /></G></Drawing>
+      <Moving progress={progress} at={[0, 0.3, 1]} x={[190, 80, 80]} y={[-40, 20, 20]}>
+        <G transform="rotate(180 100 100)">
+          <Path d="M96 100h8l4 20H92z" fill="#FFFFFF" {...inked} strokeWidth={3} />
+          <Path d="M84 120h32v44a6 6 0 0 1-6 6H90a6 6 0 0 1-6-6z" fill="#7BC47F" {...inked} />
+          <Path d="M84 132h32v18H84z" fill="#FFFFFF" {...inked} strokeWidth={3} />
+        </G>
+      </Moving>
+      <Drawing><Drip progress={progress} x={80} y={24} fall={42} /></Drawing>
+    </Stage>
+  );
+}
+
+/** Powder is shaken over a clean, dry foot. */
+function FootPowder({ progress, appearance }: SceneProps) {
+  const dust = useAnimatedProps(() => ({ opacity: interpolate(progress.get(), [0.25, 0.8], [0, 0.85], 'clamp') }));
+  return (
+    <Stage>
+      <Drawing>
+        <Foot appearance={appearance} />
+        <AnimatedPath d="M74 132h.1M88 126h.1M100 134h.1M114 128h.1M126 138h.1M82 144h.1M108 146h.1M94 116h.1M120 118h.1" stroke="#FFFFFF" strokeWidth={9} strokeLinecap="round" animatedProps={dust} />
+      </Drawing>
+      <Moving progress={progress} at={[0, 0.2, 0.35, 0.5, 0.65, 0.8, 1]} x={[210, 100, 88, 112, 88, 100, 220]} y={[-20, 62, 70, 62, 70, 62, -20]}>
+        <G transform="rotate(200 100 60)">
+          <Path d="M82 34h36v58a8 8 0 0 1-8 8H90a8 8 0 0 1-8-8z" fill="#FFFFFF" {...inked} />
+          <Path d="M82 52h36v26H82z" fill="#4A90D9" {...inked} strokeWidth={3} />
+          <Path d="M86 20h28v14H86z" fill={clinic.metal} {...inked} strokeWidth={3} />
+        </G>
+      </Moving>
+    </Stage>
+  );
+}
+
 /** Fingers press the soft part of the nose, with the head leaning forward. */
 function NosePressure({ progress, appearance }: SceneProps) {
   return (
@@ -606,6 +644,30 @@ const crossedOut = 'M62 58L138 122';
 const dumbbell = <Path d="M78 90h44M72 74v32M64 80v20M128 74v32M136 80v20" {...detail} strokeWidth={8} />;
 const boot = <Path d="M82 62h26v34l24 8q8 4 6 14H82zM82 110h56M92 74h16M92 84h16" {...detail} strokeWidth={5} />;
 
+const cigarette = <Path d="M66 92h50v12H66zM116 92h16v12h-16zM136 84q8-10 0-20" {...detail} strokeWidth={5} />;
+const meal = <Path d="M70 92h60q-4 26-30 26t-30-26zM86 84q-6-8 0-16M100 84q-6-8 0-16M114 84q-6-8 0-16" {...detail} strokeWidth={5} />;
+const exercise = <Path d="M74 74h.1M74 84v22l-10 18M74 106l20-2 6 20M74 92l22-4M112 76v40M112 76l8 8M112 76l-8 8" {...detail} strokeWidth={5} />;
+
+/** A page of advice that is explained line by line. */
+function leaflet(icon: ReactElement, crossed = false): Scene {
+  return function Leaflet({ progress }) {
+    const cross = useAnimatedProps(() => ({ strokeDashoffset: interpolate(progress.get(), [0.12, 0.35], [102, 0], 'clamp') }));
+    const lines = useAnimatedProps(() => ({ strokeDashoffset: interpolate(progress.get(), [0.3, 0.9], [216, 0], 'clamp') }));
+    return (
+      <Stage>
+        <Drawing>
+          <Path d="M36 22h128v164H36z" fill="#FFFFFF" {...inked} />
+          <Path d="M76 36h48" {...detail} stroke={clinic.highlight} strokeWidth={6} />
+          {icon}
+          {crossed && <AnimatedPath d={crossedOut} stroke="#D93636" strokeWidth={9} strokeLinecap="round" strokeDasharray={102} animatedProps={cross} />}
+          <AnimatedPath d="M52 142h72M52 155h72M52 168h72" {...detail} strokeWidth={4} strokeDasharray={216} animatedProps={lines} />
+        </Drawing>
+        <Moving progress={progress} at={[0, 0.25, 0.5, 0.7, 0.9, 1]} x={[190, 130, 130, 130, 130, 170]} y={[190, 140, 142, 155, 168, 200]}><GloveHand /></Moving>
+      </Stage>
+    );
+  };
+}
+
 /** A short exemption slip that is stamped. */
 function exemption(icon: ReactElement): Scene {
   return function Exemption({ progress }) {
@@ -636,7 +698,17 @@ export const treatmentScenes: Record<TreatmentId, Scene> = {
   'treat.nilByMouth': Fasting,
   'treat.rest': Rest,
   'treat.monitoring': Monitoring,
-  'treat.analgesia': tablets('#E4572E', capsule('#E4572E', '#FFFFFF')),
+  'treat.dipyrone': tablets('#3E7CC0', roundTablet),
+  'treat.paracetamol': tablets('#E4572E', capsule('#E4572E', '#FFFFFF')),
+  'treat.ibuprofen': tablets('#8E5BB5', capsule('#8E5BB5', '#D9C2EC')),
+  'treat.diclofenac': tablets('#E08A2C', roundTablet),
+  'treat.lozenges': tablets('#F2C14E', lozenge),
+  'treat.earDrops': EarDrops,
+  'treat.antiseptic': cream('#8A4B2A', '#B9682F'),
+  'treat.footPowder': FootPowder,
+  'treat.dietAdvice': leaflet(meal),
+  'treat.smokingAdvice': leaflet(cigarette, true),
+  'treat.rehabSheet': leaflet(exercise),
   'treat.intravenousAccess': IntravenousAccess,
   'treat.oxygen': Oxygen,
   'treat.inhaler': Inhaler,

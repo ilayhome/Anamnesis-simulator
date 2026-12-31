@@ -78,7 +78,8 @@ test('a parade goes soldier by soldier, only when the player calls the next one,
   await fireEvent.press(screen.getByText(he.parade.start));
   const next = (await readSaved('sessions.v1')).parade.caseIds as string[];
   expect(next.filter((id) => parade.caseIds.includes(id))).toEqual([]);
-});
+  // Plays three whole cases, and is the first to load the app.
+}, 20_000);
 
 test('a parade can be stopped after a confirmation', async () => {
   await renderRouter('./src/app', { initialUrl: '/parade' });
@@ -106,6 +107,8 @@ test('results saved by an older version are shown without details', async () => 
 test('a consultation is offered to a medic, recorded, and survives closing the app', async () => {
   const game = await renderRouter('./src/app', { initialUrl: '/simulation/itching-01' });
   await fireEvent.press(await screen.findByRole('tab', { name: t.treatment }));
+  const infusion = () => fireEvent.press(screen.getByLabelText(treatments['treat.intravenousAccess']));
+  await infusion();
   expect(screen.getByText(t.needsConsultation)).toBeTruthy();
   await fireEvent.press(screen.getByText(t.consult));
   expect(await screen.findByText(t.approved)).toBeTruthy();
@@ -113,6 +116,7 @@ test('a consultation is offered to a medic, recorded, and survives closing the a
   await game.unmount();
   await renderRouter('./src/app', { initialUrl: '/simulation/itching-01' });
   await fireEvent.press(await screen.findByRole('tab', { name: t.treatment }));
+  await infusion();
   expect(screen.getByText(t.approved)).toBeTruthy();
 });
 

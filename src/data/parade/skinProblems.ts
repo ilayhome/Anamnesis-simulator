@@ -9,6 +9,8 @@ const fungus: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'מגרד לי בטירוף בין האצבעות של הרגל.',
   answers: {
+    itch: 'כן, מאוד, בין האצבעות.',
+    rashLook: 'בין האצבעות העור לבן ומתקלף.',
     chiefComplaint: 'גירוד בכף הרגל, והעור שם מתקלף.',
     onset: 'בערך שבועיים, מאז שאנחנו עם נעליים כל היום.',
     location: 'בין האצבעות של רגל ימין.',
@@ -38,6 +40,7 @@ const fungus: Problem = {
   },
   redFlags: ['הפרשה, שלפוחיות או פצעים', 'אודם בלי גבולות ברורים או נגע מורם', 'חום מקומי או חום גוף', 'התפשטות או חוסר שיפור אחרי טיפול'],
   treatments: {
+    'treat.footPowder': ['acceptable', 'עוזרת לשמור על רגל יבשה, אבל לא מחליפה טיפול נגד פטרייה.'],
     'treat.antifungal': ['appropriate', 'מטפל בגורם. מורחים על עור נקי ויבש, לפי הסמכות ואחרי בירור אלרגיות, ולא על עור פצוע.'],
     'treat.hygieneAdvice': ['appropriate', 'מייבשים היטב בין האצבעות, מחליפים גרביים ולא חולקים מגבות.'],
     'treat.soothingLotion': ['unnecessary', 'מקל על הגירוד בלבד ולא מטפל בפטרייה.'],
@@ -88,6 +91,8 @@ const nail: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'הבוהן שלי ברגל כואבת בתוך הנעל.',
   answers: {
+    swelling: 'כן, הצד של הבוהן קצת נפוח ואדום.',
+    weightBearing: 'אני {הולך|הולכת}, אבל הנעל לוחצת.',
     chiefComplaint: 'הבוהן כואבת ואדומה ליד הציפורן.',
     onset: 'לפני יומיים, אחרי שגזרתי ציפורניים.',
     location: 'בצד הפנימי של הבוהן, ברגל שמאל.',
@@ -117,6 +122,7 @@ const nail: Problem = {
   },
   redFlags: ['דלקת שמתפשטת מעבר לציפורן', 'חום', 'התחלה אחרי חבלה', 'מקרים חוזרים או חוסר שיפור אחרי טיפול'],
   treatments: {
+    'treat.antiseptic': ['acceptable', 'חלק מהטיפול, יחד עם השריה וחבישה.'],
     'treat.woundCare': ['appropriate', 'השריה בתמיסת חיטוי, חיטוי וחבישה מפחיתים את הדלקת.'],
     'treat.hygieneAdvice': ['appropriate', 'גוזרים ציפורניים בקו ישר ולא קצר מדי, ולובשים נעל שלא לוחצת.'],
     'treat.rinsing': ['acceptable', 'שטיפה לפני החיטוי מתאימה.'],
@@ -167,6 +173,8 @@ const crusts: Problem = {
   difficulty: 'intermediate',
   openingComplaint: 'יצאו לי פצעים על הידיים, וזה לא נעלם.',
   answers: {
+    itch: 'כן, הפצעים מגרדים.',
+    rashLook: 'פצעים קטנים עם גלד צהבהב.',
     chiefComplaint: 'פצעים אדומים בידיים, עם קרום צהוב.',
     onset: 'לפני ארבעה ימים היה אחד, ועכשיו יש חמישה.',
     location: 'בגב כף היד ועל האצבעות, בשתי הידיים.',
@@ -213,6 +221,7 @@ const crusts: Problem = {
   },
   redFlags: ['כמה חולים באותה יחידה', 'חום או הרגשה כללית רעה', 'פצעים בפנים או ליד העיניים', 'אודם ונפיחות מפושטים'],
   treatments: {
+    'treat.antiseptic': ['acceptable', 'אפשר לנקות סביב הפצעים, אבל זה לא מחליף רופא.'],
     'treat.hygieneAdvice': ['appropriate', 'שטיפת ידיים, לא לגרד, לא לחלוק ציוד ומגבות, וכביסה של מה שנגע בפצעים.'],
     'treat.woundCare': ['acceptable', 'ניקוי וכיסוי הפצעים מפחיתים הדבקה, אבל לא מחליפים רופא.'],
     'treat.rinsing': ['acceptable', 'שטיפה עדינה במים וסבון מתאימה.'],
@@ -261,6 +270,8 @@ const scald: Problem = {
   difficulty: 'intermediate',
   openingComplaint: 'נשפך לי סיר רותח על היד!',
   answers: {
+    swelling: 'כן, אדום ונפוח, עם שלפוחיות.',
+    movement: 'אני {מזיז|מזיזה} הכול, אבל זה כואב.',
     chiefComplaint: 'היד אדומה, כואבת, ויוצאות בה שלפוחיות.',
     onset: 'לפני עשר דקות, במטבח.',
     location: 'על גב כף היד הימנית ועל שתי אצבעות.',
@@ -292,6 +303,7 @@ const scald: Problem = {
   },
   redFlags: ['שלפוחיות או עור לבן ושחור', 'פגיעה בפנים, בצוואר, בכפות הידיים או באיברי המין', 'חומר כימי או חשמל', 'שטח גדול מכף היד'],
   treatments: {
+    'treat.antiseptic': ['unnecessary', 'חיטוי ביוד מגרה כווייה טרייה. קירור במים וחבישה נקייה מספיקים.'],
     'treat.rinsing': ['appropriate', 'מים קרירים זורמים עוצרים את המשך הפגיעה ומקלים על הכאב. מתחילים בזה מיד.'],
     'treat.woundCare': ['appropriate', 'חבישה נקייה ורפויה מגינה על העור. לא מפוצצים שלפוחיות.'],
     'treat.analgesia': ['appropriate', 'הכאב חזק. נותנים לפי הסמכות ואחרי בירור אלרגיות.'],
@@ -346,6 +358,9 @@ const rash: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'קמתי עם נקודות אדומות שמגרדות נורא.',
   answers: {
+    itch: 'כן, מאוד.',
+    rashLook: 'נקודות אדומות ובולטות, רק במקומות שהיו חשופים.',
+    swelling: 'רק בליטות קטנות. אין נפיחות בפנים.',
     chiefComplaint: 'פריחה ברגליים ובזרועות, וזה מגרד מאוד.',
     onset: 'שמתי לב לזה הבוקר, אחרי לילה בשטח.',
     location: 'בשוקיים ובזרועות, איפה שהעור היה חשוף.',
@@ -427,6 +442,7 @@ const cut: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'נחתכתי מגדר חלודה. אפשר פלסטר?',
   answers: {
+    foreignBody: 'לא נראה לי שנשאר משהו בפנים.',
     chiefComplaint: 'השתפשפתי באמה מגדר, וזה דימם קצת.',
     onset: 'לפני שעה, בזמן ניקיונות.',
     location: 'באמה הימנית, מבחוץ.',
@@ -456,6 +472,7 @@ const cut: Problem = {
   },
   redFlags: ['חיסון טטנוס לא בתוקף', 'חולשה או נימול מעבר לפגיעה', 'דימום שלא נעצר', 'סימני זיהום או חום'],
   treatments: {
+    'treat.antiseptic': ['acceptable', 'אחרי שטיפה, ויחד עם חבישה. קודם מבררים רגישות ליוד.'],
     'treat.rinsing': ['appropriate', 'שטיפה במים וסבון מוציאה לכלוך, וזה הצעד החשוב ביותר נגד זיהום.'],
     'treat.woundCare': ['appropriate', 'אחרי השטיפה מחטאים וחובשים.'],
     'treat.hygieneAdvice': ['acceptable', 'שומרים על חבישה נקייה ויבשה וחוזרים אם יש אודם או מוגלה.'],

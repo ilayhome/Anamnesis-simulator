@@ -168,6 +168,19 @@ export const problemLooks: Record<string, Look> = {
   shin: { ...look('mildPain', 'rest'), injuredLimb: 'leg' },
   burning: look('mildPain', 'holdingBelly'),
   stinging: look('mildPain', 'rest'),
+  cough: look('unwell', 'rest'),
+  bloody: look('unwell', 'holdingBelly', 'mildPain'),
+  hives: { ...look('mildPain', 'scratching'), rash: true },
+  migraine: look('strongPain', 'slumped', 'mildPain'),
+  mumble: look('strongPain', 'slumped', 'mildPain'),
+  shoulder: look('strongPain', 'holdingWrist', 'mildPain'),
+  stairs: { ...look('mildPain', 'rest'), injuredLimb: 'leg' },
+  lens: look('strongPain', 'rest', 'mildPain'),
+  ribs: look('mildPain', 'handOnChest'),
+  ringing: look('unwell', 'rest'),
+  legsNumb: look('strongPain', 'leaningOnKnees', 'mildPain'),
+  // The same look as `ankle`: only the history and the examination tell them apart.
+  twisted: { ...look('mildPain', 'rest'), injuredLimb: 'leg' },
 };
 
 export function appearanceOf(caseId: string): PatientAppearance {

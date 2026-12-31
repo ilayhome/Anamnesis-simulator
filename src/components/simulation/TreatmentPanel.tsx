@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ActionOverlay } from '@/components/ActionOverlay';
 import { MenuButton } from '@/components/MenuButton';
+import { MedicineTable } from '@/components/medicine/MedicineTable';
 import { PressableScale } from '@/components/motion/PressableScale';
 import { treatmentScenes } from '@/components/treatment/scenes';
 import { useActionRun } from '@/components/useActionRun';
@@ -79,10 +80,11 @@ export function TreatmentPanel(props: Props) {
         )}
         <Section title={t.treatmentsTitle} hint={t.treatmentsHint}>
           <Text style={typography.caption}>{t.scopeOf(trainingLevels[level])}</Text>
-          {treatmentGroups.map(({ label, treatments: ids }) => (
+          {treatmentGroups.map(({ label, onTable, treatments: ids }) => (
             <View key={label} style={styles.group}>
               <Text accessibilityRole="header" style={styles.groupTitle}>{label}</Text>
-              {ids.map((id) => (
+              {onTable && <MedicineTable chosen={treatments} given={given} level={level} consulted={consulted} onToggle={toggle} />}
+              {!onTable && ids.map((id) => (
                 <Choice
                   key={id}
                   kind="checkbox"

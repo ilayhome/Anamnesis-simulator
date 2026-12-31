@@ -11,9 +11,10 @@ fictional patient, examines, diagnoses and treats them, and gets a scored debrie
 Phases 1–4: Hebrew patient conversation, vital signs, body map, diagnosis, treatment and referral,
 a patient whose condition changes, debriefing, XP, hints, a timed mode, sound and vibration.
 It also has a patient record, a guide for new players, achievements and a summary to share.
-There are eight extended draft cases and 32 common draft problems. The problems can be practised one
+There are eight extended draft cases and 44 common draft problems. The problems can be practised one
 at a time, by subject, or in a sick parade, which may hide an outbreak. The player can also write a
-visit note, report to a doctor, use a history-taking guide, and practise urgency on 47 short situations.
+visit note, report to a doctor, use a history-taking guide, practise urgency on 47 short situations, and
+read study cards for 14 common complaints. Medicines are chosen from an animated table.
 See [docs/ROADMAP.md](docs/ROADMAP.md). To try it on a phone, see
 [docs/PREVIEW.md](docs/PREVIEW.md).
 
@@ -40,6 +41,8 @@ React Native, Expo SDK 58, TypeScript, Expo Router. No backend, accounts, paid s
 | `src/components/patient/`, `src/presentation/` | Patient drawings (`PatientScene` is the pane at the top), poses, expressions and the look of each case |
 | `src/components/drawing/comic.ts` | The drawing style (outlines, tones, clinic colors) shared by every drawing; `Shading.tsx` adds soft gradients |
 | `src/components/examination/` | One animation per examination; it shows the technique, never the finding |
+| `src/components/medicine/`, `src/data/medicines.ts` | The medicine table, our own package drawings, and general information on each item |
+| `src/data/complaintCards.ts` | Study cards; a test checks that every patient can answer every question on them |
 | `src/components/treatment/` | One animation per treatment; the same whether or not it suits the patient |
 | `src/data/parade/` | Common problems and soldiers, for the sick parade and for practice by subject |
 | `src/data/triage.ts` | Short situations for practising urgency |
@@ -61,6 +64,10 @@ React Native, Expo SDK 58, TypeScript, Expo Router. No backend, accounts, paid s
   profile is never passed to a screen.
 - The local responder matches Hebrew key phrases to topics, then returns the scripted answer. A
   server-side AI can later implement the same interface.
+- **Details:** `detailTopics` are narrower questions, each with a `usual` answer. A case adds an answer only where the
+  usual one does not fit, and asking a detail also covers its `parent` for the score.
+- **Pain relief:** every medicine is its own treatment, but a case assesses and scores the class `treat.analgesia` once.
+  It adds an assessment for one medicine only when that medicine differs (an allergy, for example).
 - Measuring a vital sign changes some later answers (`answersAfterVitals` in the case).
 - The player finishes the case after submitting a diagnosis and choosing a referral. `scoring.ts`
   then applies the case's own criteria (100 points) plus the fixed `PENALTIES`. Victory needs the
@@ -70,7 +77,7 @@ React Native, Expo SDK 58, TypeScript, Expo Router. No backend, accounts, paid s
   treatment or when time passes. A deterioration that treatment would have prevented costs points.
 - **Scope of practice:** `managementActions.ts` lists the levels that may give each treatment. For now only the
   medic level is offered (`offeredLevelIds`). A medic
-  may open an infusion only after the *consult a senior caregiver* action, which reveals nothing about the case.
+  may open an infusion, or give loperamide, ear drops, ibuprofen or diclofenac by mouth, only after the *consult a senior caregiver* action, which reveals nothing about the case.
 - **Case ids:** `parade-<problem>-<soldier>` and `practice-<problem>-<soldier>` are the same problem with
   separate sessions; both keep one best score. A case's `subject` follows the complaint, never the diagnosis.
 - **Report to the doctor:** `report.ts` scores it apart from the case, from the same criteria. It never changes the case score.
@@ -102,6 +109,6 @@ Copy `src/data/cases/abdominalPain01.ts`, keep `reviewStatus: 'draft'`, and add 
 `patientAppearance.ts` and, if a finding needs it, its sound in `auscultationSounds.ts`. The type checker reports any missing answer or finding. Only a qualified clinician's
 review justifies changing the status.
 
-To add a sick parade problem, add it to `src/data/parade/problems.ts` and its look to `problemLooks`
+To add a sick parade problem, add it to one of the files that `src/data/parade/problems.ts` joins and its look to `problemLooks`
 in `patientAppearance.ts`. New soldiers go only at the end of `soldiers.ts`, because saved cases refer
 to them by index.

@@ -15,14 +15,14 @@ describe('matchTopics', () => {
     ['מתי קיבלת חיסון טטנוס?', ['vaccinations']],
     ['יש עוד משהו שמפריע לך?', ['otherComplaints']],
     ['מה הפרופיל הרפואי שלך?', ['medicalProfile']],
-    ['אתה מרכיב עדשות מגע?', ['eyes']],
+    ['אתה מרכיב עדשות מגע?', ['contactLenses']],
     ['האף סתום?', ['nose']],
     ['כואבות לך השיניים?', ['teeth']],
     ['מה צבע השתן?', ['hydration']],
-    ['אתה יכול לדרוך על הרגל?', ['aggravating']],
+    ['אתה יכול לדרוך על הרגל?', ['weightBearing']],
     ['הכאב מחמיר כשאתה מתכופף?', ['aggravating']],
-    ['הכאב מעיר אותך משינה?', ['severity']],
-    ['הברך נפוחה?', ['chiefComplaint']],
+    ['הכאב מעיר אותך משינה?', ['wakes']],
+    ['הברך נפוחה?', ['swelling']],
     ['החלפת נעליים?', ['triggers']],
     ['שלום, מה הביא אותך אלינו?', ['chiefComplaint']],
     ['מתי התחיל הכאב?', ['onset']],
@@ -101,7 +101,7 @@ describe('matchTopics', () => {
     ['מה את מרגישה?', ['chiefComplaint']],
     ['את משתעלת?', ['cough']],
     ['יש לך צפצופים?', ['cough']],
-    ['יש ליחה?', ['cough']],
+    ['יש ליחה?', ['sputum']],
     ['קשה לך לנשום?', ['chestBreathing']],
     ['יש לחץ בחזה?', ['chestBreathing']],
     ['יש לך משאף?', ['inhaler']],
@@ -119,7 +119,7 @@ describe('matchTopics', () => {
     ['יש לך סוכרת?', ['medicalHistory']],
     ['הכאב עובר ליד שמאל?', ['radiation']],
     ['אכלת אגוזים?', ['appetite', 'triggers']],
-    ['יש לך גירוד?', ['generalSymptoms']],
+    ['יש לך גירוד?', ['itch']],
     ['האם היו מקרים דומים לאחרונה', ['previousEpisodes']],
     ['היה לך משהו כזה לאחרונה?', ['previousEpisodes']],
     ['היו מקרים דומים סביבך?', ['exposure']],
@@ -132,18 +132,18 @@ describe('matchTopics', () => {
 
 describe('local responder', () => {
   test('answers only what was asked', async () => {
-    const reply = await createLocalResponder((topic) => answers[topic]).reply('איפה כואב?');
+    const reply = await createLocalResponder((topic) => answers[topic] ?? '').reply('איפה כואב?');
     expect(reply).toEqual({ text: answers.location, topics: ['location'] });
   });
 
   test('reveals at most two topics per question', async () => {
-    const reply = await createLocalResponder((topic) => answers[topic]).reply('יש חום, בחילה, שלשול או אלרגיות?');
+    const reply = await createLocalResponder((topic) => answers[topic] ?? '').reply('יש חום, בחילה, שלשול או אלרגיות?');
     expect(reply.topics).toEqual(['fever', 'nauseaVomiting']);
     expect(reply.text).not.toContain(answers.allergies);
   });
 
   test('reveals nothing for an unclear question', async () => {
-    const reply = await createLocalResponder((topic) => answers[topic]).reply('בלה בלה');
+    const reply = await createLocalResponder((topic) => answers[topic] ?? '').reply('בלה בלה');
     expect(reply.topics).toEqual([]);
     expect(Object.values(answers)).not.toContain(reply.text);
   });

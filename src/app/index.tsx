@@ -36,9 +36,12 @@ export default function MainMenu() {
             <MenuButton icon="timer" label={he.menu.triage} onPress={() => router.push('/triage')} />
           </FadeInItem>
           <FadeInItem index={3}>
-            <MenuButton icon="stats-chart" label={he.menu.statistics} onPress={() => router.push('/statistics')} />
+            <MenuButton icon="albums" label={he.menu.cards} onPress={() => router.push('/cards')} />
           </FadeInItem>
           <FadeInItem index={4}>
+            <MenuButton icon="stats-chart" label={he.menu.statistics} onPress={() => router.push('/statistics')} />
+          </FadeInItem>
+          <FadeInItem index={5}>
             <MenuButton icon="settings" label={he.menu.settings} onPress={() => router.push('/settings')} />
           </FadeInItem>
         </View>
