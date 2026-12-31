@@ -1,86 +1,35 @@
-import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { createPatient } from '@/data/caseRepository';
+import { runAction, type Argument, type LoggedMethod, type Result } from '@/engine/actionLog';
 import type { ExaminationId, VitalId } from '@/engine/clinicalActions';
-import type { DispositionId, TrainingLevel, TreatmentId } from '@/engine/managementActions';
-import type { Debriefing } from '@/engine/scoring';
-import type { TopicId } from '@/engine/topics';
-import type { DiagnosisResult, PatientStatus, Readings, VirtualPatient } from '@/engine/virtualPatient';
+import type { TrainingLevel } from '@/engine/managementActions';
+import type { PatientStatus, VirtualPatient } from '@/engine/virtualPatient';
 
 import { usePlayer, type Reward } from './PlayerProvider';
+import { restoreSessions, saveSessions, type Restored } from './savedSessions';
+import { EMPTY_SESSION, hasProgress, isInProgress, type GameMode, type Message, type Notice, type Plan, type Session } from './session';
+
+export type { GameMode, Message, Notice, Plan, Session } from './session';
 
 /** Real time allowed for a whole case in timed mode. */
 export const TIMED_MODE_SECONDS = 6 * 60;
 
-export type GameMode = 'regular' | 'timed';
-
-export interface Message {
-  id: number;
-  author: 'player' | 'patient';
-  text: string;
-  topics: TopicId[];
-}
-
-/** Choices the player can still change before finishing. */
-export interface Plan {
-  alternativeDiagnoses: string[];
-  /** Selected treatments, given or not. */
-  treatments: TreatmentId[];
-  disposition?: DispositionId;
-}
-
-/** Something the player should notice, shown above every section. */
-export interface Notice {
-  kind: 'worse' | 'better' | 'hint' | 'noHint';
-  text?: string;
-}
-
-/** What the player has done and discovered so far in one case. */
-export interface Session extends Plan {
-  messages: Message[];
-  vitals: Readings;
-  /** Simulated minute of each vital sign's latest measurement. */
-  measuredAt: Partial<Record<VitalId, number>>;
-  examinations: Partial<Record<ExaminationId, string>>;
-  diagnosisAttempts: { text: string; result: DiagnosisResult }[];
-  givenTreatments: TreatmentId[];
-  status: PatientStatus;
-  notice?: Notice;
-  mode: GameMode;
-  /** Timed mode only: when the real time runs out, in epoch milliseconds. */
-  deadline?: number;
-  timedOut?: boolean;
-  /** Present only once the case has been finished. */
-  debriefing?: Debriefing;
-  reward?: Reward;
-}
-
-const EMPTY_SESSION: Session = {
-  messages: [],
-  vitals: {},
-  measuredAt: {},
-  examinations: {},
-  diagnosisAttempts: [],
-  givenTreatments: [],
-  status: { minutes: 0, condition: 'stable', events: [] },
-  mode: 'regular',
-  alternativeDiagnoses: [],
-  treatments: [],
-};
-
-const hasProgress = ({ messages, status, diagnosisAttempts }: Session) =>
-  messages.length > 0 || status.minutes > 0 || diagnosisAttempts.length > 0;
-
-/** Keeps sessions in memory, so leaving a screen does not lose progress. */
-function useSimulationState() {
+/** Leaving a screen or closing the app does not lose a started case. */
+function useSimulationState(restored: Restored) {
   const player = usePlayer();
-  const [sessions, setSessions] = useState<Record<string, Session>>({});
-  const [trainingLevel, setTrainingLevel] = useState<TrainingLevel>('basicMedic');
+  const { recordUnclear } = player;
+  const [sessions, setSessions] = useState(restored.sessions);
+  const [trainingLevel, setTrainingLevel] = useState<TrainingLevel>(restored.trainingLevel);
   const [mode, setMode] = useState<GameMode>('regular');
-  const patients = useRef<Record<string, VirtualPatient>>({});
+  const patients = useRef(restored.patients);
   /** Finished cases are recorded once, even if time runs out during a press on finish. */
   const recorded = useRef(new WeakSet<VirtualPatient>());
-  const nextId = useRef(1);
+  const nextId = useRef(
+    1 + Math.max(0, ...Object.values(restored.sessions).flatMap(({ messages }) => messages.map(({ id }) => id))),
+  );
+
+  useEffect(() => saveSessions({ sessions, trainingLevel }), [sessions, trainingLevel]);
 
   const latest = useRef(sessions);
   useLayoutEffect(() => {
@@ -117,6 +66,29 @@ function useSimulationState() {
     [update],
   );
 
+  /** An action that is also logged, so the case can be rebuilt after the app closes. */
+  const act = useCallback(
+    async <Method extends LoggedMethod>(
+      caseId: string,
+      method: Method,
+      argument: Argument<Method>,
+      apply: (session: Session, result: Result<Method>, status: PatientStatus) => Partial<Session>,
+    ): Promise<Result<Method> | undefined> => {
+      let returned: Result<Method> | undefined;
+      await perform(
+        caseId,
+        async (patient): Promise<Result<Method>> => {
+          const result = await runAction(patient, method, argument);
+          returned = result;
+          return result;
+        },
+        (session, result, status) => ({ ...apply(session, result, status), log: [...session.log, { method, argument }] }),
+      );
+      return returned;
+    },
+    [perform],
+  );
+
   const actions = useMemo(() => {
     const begin = (caseId: string) => {
       delete patients.current[caseId];
@@ -129,6 +101,10 @@ function useSimulationState() {
       start(caseId: string) {
         const session = latest.current[caseId];
         if (!session || (!session.debriefing && !hasProgress(session))) begin(caseId);
+        else if (isInProgress(session) && session.remainingMs !== undefined) {
+          const deadline = Date.now() + session.remainingMs;
+          update(caseId, () => ({ deadline, remainingMs: undefined }));
+        }
       },
       restart: begin,
 
@@ -141,59 +117,43 @@ function useSimulationState() {
         const questionId = nextId.current++;
         const replyId = nextId.current++;
         update(caseId, (session) => withMessage(session, { author: 'player', text, topics: [] }, questionId));
-        await perform(
-          caseId,
-          (patient) => patient.reply(text),
-          (session, reply) => withMessage(session, { author: 'patient', ...reply }, replyId),
+        const reply = await act(caseId, 'reply', text, (session, result) =>
+          withMessage(session, { author: 'patient', ...result }, replyId),
         );
+        if (reply?.topics.length === 0) recordUnclear(text);
       },
 
       measure: (caseId: string, vital: VitalId) =>
-        perform(
-          caseId,
-          (patient) => patient.measure(vital),
-          (session, readings, { minutes }) => ({
-            vitals: { ...session.vitals, ...readings },
-            measuredAt: { ...session.measuredAt, ...Object.fromEntries(Object.keys(readings).map((id) => [id, minutes])) },
-          }),
-        ),
+        act(caseId, 'measure', vital, (session, readings, { minutes }) => ({
+          vitals: { ...session.vitals, ...readings },
+          measuredAt: { ...session.measuredAt, ...Object.fromEntries(Object.keys(readings).map((id) => [id, minutes])) },
+          vitalHistory: [...session.vitalHistory, { minute: minutes, readings }],
+        })),
 
       examine: (caseId: string, examination: ExaminationId) =>
-        perform(
-          caseId,
-          (patient) => patient.examine(examination),
-          (session, finding) => ({ examinations: { ...session.examinations, [examination]: finding } }),
-        ),
+        act(caseId, 'examine', examination, (session, finding) => ({
+          examinations: { ...session.examinations, [examination]: finding },
+        })),
 
       async diagnose(caseId: string, diagnosis: string) {
         const text = diagnosis.trim();
         if (!text) return;
-        await perform(
-          caseId,
-          (patient) => patient.diagnose(text),
-          (session, result) => ({ diagnosisAttempts: [...session.diagnosisAttempts, { text, result }] }),
-        );
+        await act(caseId, 'diagnose', text, (session, result) => ({
+          diagnosisAttempts: [...session.diagnosisAttempts, { text, result }],
+        }));
       },
 
       changePlan: (caseId: string, change: Partial<Plan>) => update(caseId, () => change),
 
       async giveTreatments(caseId: string) {
         const treatments = latest.current[caseId]?.treatments ?? [];
-        await perform(
-          caseId,
-          (patient) => patient.treat(treatments),
-          () => ({ givenTreatments: treatments }),
-        );
+        await act(caseId, 'treat', treatments, () => ({ givenTreatments: treatments }));
       },
 
-      wait: (caseId: string, minutes: number) => perform(caseId, (patient) => patient.wait(minutes), () => ({})),
+      wait: (caseId: string, minutes: number) => act(caseId, 'wait', minutes, () => ({})),
 
       hint: (caseId: string) =>
-        perform(
-          caseId,
-          (patient) => patient.hint(),
-          (_, text) => ({ notice: text ? { kind: 'hint', text } : { kind: 'noHint' } }),
-        ),
+        act(caseId, 'hint', undefined as never, (_, text) => ({ notice: text ? { kind: 'hint', text } : { kind: 'noHint' } })),
 
       dismissNotice: (caseId: string) => update(caseId, () => ({ notice: undefined })),
 
@@ -209,7 +169,7 @@ function useSimulationState() {
             const debriefing = await patient.finish({ level: trainingLevel, alternativeDiagnoses, treatments, disposition });
             if (patients.current[caseId] === patient && !recorded.current.has(patient)) {
               recorded.current.add(patient);
-              reward = player.record(caseId, debriefing);
+              reward = player.record(caseId, debriefing, session.mode === 'timed');
             }
             return debriefing;
           },
@@ -217,7 +177,7 @@ function useSimulationState() {
         );
       },
     };
-  }, [mode, perform, player, trainingLevel, update]);
+  }, [act, mode, perform, player, recordUnclear, trainingLevel, update]);
 
   return { sessions, trainingLevel, setTrainingLevel, mode, setMode, actions };
 }
@@ -226,7 +186,16 @@ type SimulationContextValue = ReturnType<typeof useSimulationState>;
 const SimulationContext = createContext<SimulationContextValue | null>(null);
 
 export function SimulationProvider({ children }: { children: ReactNode }) {
-  return <SimulationContext.Provider value={useSimulationState()}>{children}</SimulationContext.Provider>;
+  const [restored, setRestored] = useState<Restored>();
+  useEffect(() => {
+    restoreSessions().then(setRestored);
+  }, []);
+  // Nothing is shown until saved cases are read, so they can never be overwritten by empty data.
+  return restored ? <LoadedProvider restored={restored}>{children}</LoadedProvider> : null;
+}
+
+function LoadedProvider({ restored, children }: { restored: Restored; children: ReactNode }) {
+  return <SimulationContext.Provider value={useSimulationState(restored)}>{children}</SimulationContext.Provider>;
 }
 
 function useSimulationContext() {
@@ -239,6 +208,14 @@ function useSimulationContext() {
 export function useGameMode() {
   const { mode, setMode } = useSimulationContext();
   return { mode, setMode };
+}
+
+/** Simulated minutes of every started and unfinished case, by case id. */
+export function useStartedCases(): Record<string, number> {
+  const { sessions } = useSimulationContext();
+  return Object.fromEntries(
+    Object.entries(sessions).filter(([, session]) => isInProgress(session)).map(([id, { status }]) => [id, status.minutes]),
+  );
 }
 
 export function useSimulation(caseId: string) {

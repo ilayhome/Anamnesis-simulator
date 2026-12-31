@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
@@ -21,6 +22,8 @@ export default function SettingsScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         <Toggle label={t.sound} value={settings.sound} onChange={(sound) => changeSettings({ sound })} />
         <Toggle label={t.vibration} value={settings.vibration} onChange={(vibration) => changeSettings({ vibration })} />
+        <Toggle label={t.tutorial} value={settings.tutorial} onChange={(tutorial) => changeSettings({ tutorial })} />
+        <MenuButton icon="help-circle" label={he.unclear.title} onPress={() => router.push('/questions')} />
         <Text style={typography.caption}>{t.storage}</Text>
         {confirming ? (
           <ConfirmCard

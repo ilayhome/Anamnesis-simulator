@@ -1,0 +1,77 @@
+import type { LoggedAction } from '@/engine/actionLog';
+import type { ExaminationId, VitalId } from '@/engine/clinicalActions';
+import type { DispositionId, TreatmentId } from '@/engine/managementActions';
+import type { Debriefing } from '@/engine/scoring';
+import type { TopicId } from '@/engine/topics';
+import type { DiagnosisResult, PatientStatus, Readings } from '@/engine/virtualPatient';
+
+import type { Reward } from './PlayerProvider';
+
+export type GameMode = 'regular' | 'timed';
+
+export interface Message {
+  id: number;
+  author: 'player' | 'patient';
+  text: string;
+  topics: TopicId[];
+}
+
+/** Choices the player can still change before finishing. */
+export interface Plan {
+  alternativeDiagnoses: string[];
+  /** Selected treatments, given or not. */
+  treatments: TreatmentId[];
+  disposition?: DispositionId;
+}
+
+/** Something the player should notice, shown above every section. */
+export interface Notice {
+  kind: 'worse' | 'better' | 'hint' | 'noHint';
+  text?: string;
+}
+
+/** What the player has done and discovered so far in one case. */
+export interface Session extends Plan {
+  /** Everything done to the patient, so a saved case can be rebuilt. */
+  log: LoggedAction[];
+  messages: Message[];
+  vitals: Readings;
+  /** Simulated minute of each vital sign's latest measurement. */
+  measuredAt: Partial<Record<VitalId, number>>;
+  /** Every measurement, oldest first. */
+  vitalHistory: { minute: number; readings: Readings }[];
+  examinations: Partial<Record<ExaminationId, string>>;
+  diagnosisAttempts: { text: string; result: DiagnosisResult }[];
+  givenTreatments: TreatmentId[];
+  status: PatientStatus;
+  notice?: Notice;
+  mode: GameMode;
+  /** Timed mode only: when the real time runs out, in epoch milliseconds. */
+  deadline?: number;
+  /** Timed mode only: time left when the app closed. Replaced by a deadline once the case opens. */
+  remainingMs?: number;
+  timedOut?: boolean;
+  /** Present only once the case has been finished. */
+  debriefing?: Debriefing;
+  reward?: Reward;
+}
+
+export const EMPTY_SESSION: Session = {
+  log: [],
+  messages: [],
+  vitals: {},
+  measuredAt: {},
+  vitalHistory: [],
+  examinations: {},
+  diagnosisAttempts: [],
+  givenTreatments: [],
+  status: { minutes: 0, condition: 'stable', events: [] },
+  mode: 'regular',
+  alternativeDiagnoses: [],
+  treatments: [],
+};
+
+export const hasProgress = ({ messages, status, diagnosisAttempts }: Session) =>
+  messages.length > 0 || status.minutes > 0 || diagnosisAttempts.length > 0;
+
+export const isInProgress = (session: Session) => !session.debriefing && hasProgress(session);

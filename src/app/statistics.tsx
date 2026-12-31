@@ -2,8 +2,10 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Header } from '@/components/Header';
 import { LevelBar } from '@/components/progress/LevelBar';
+import { AchievementRow } from '@/components/progress/AchievementRow';
 import { Screen } from '@/components/Screen';
 import { listCases } from '@/data/caseRepository';
+import { achievementIds } from '@/engine/achievements';
 import { totalXp } from '@/engine/progress';
 import { he } from '@/i18n/he';
 import { usePlayer } from '@/state/PlayerProvider';
@@ -36,6 +38,12 @@ export default function Statistics() {
               <Text style={[typography.body, styles.fill]}>{patientName}</Text>
               <Text style={id in bestScores ? styles.score : typography.caption}>{bestScores[id] ?? t.notPlayed}</Text>
             </View>
+          ))}
+        </View>
+        <View style={styles.card}>
+          <Text accessibilityRole="header" style={typography.heading}>{he.achievements.title}</Text>
+          {achievementIds.map((id) => (
+            <AchievementRow key={id} id={id} earned={progress.achievements.includes(id)} />
           ))}
         </View>
       </ScrollView>

@@ -1,6 +1,5 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { MenuButton } from '@/components/MenuButton';
 import { FadeInItem } from '@/components/motion/FadeInItem';
@@ -17,9 +16,7 @@ export default function MainMenu() {
     <Screen>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.hero}>
-          <View style={styles.logo}>
-            <Ionicons name="medkit" size={44} color={colors.accent} />
-          </View>
+          <Image source={require('../../assets/icon.png')} style={styles.logo} accessibilityIgnoresInvertColors />
           <Text accessibilityRole="header" style={[typography.title, styles.centered]}>{he.appName}</Text>
           <Text style={[typography.body, styles.centered, styles.tagline]}>{he.tagline}</Text>
         </View>
@@ -53,13 +50,10 @@ const styles = StyleSheet.create({
   content: { flexGrow: 1, justifyContent: 'space-between', gap: spacing.xl, paddingVertical: spacing.xl },
   hero: { alignItems: 'center', gap: spacing.sm },
   logo: {
-    width: 88,
-    height: 88,
+    width: 96,
+    height: 96,
     marginBottom: spacing.sm,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.surfaceRaised,
+    borderRadius: 24,
   },
   centered: { textAlign: 'center' },
   tagline: { color: colors.textMuted },

@@ -18,8 +18,10 @@ import { DiagnosisPanel } from '@/components/simulation/DiagnosisPanel';
 import { ExaminationPanel } from '@/components/simulation/ExaminationPanel';
 import { NoticeBanner } from '@/components/simulation/NoticeBanner';
 import { SectionTabs, type Section } from '@/components/simulation/SectionTabs';
+import { TutorialCard } from '@/components/simulation/TutorialCard';
 import { TreatmentPanel } from '@/components/simulation/TreatmentPanel';
 import { VitalsPanel } from '@/components/simulation/VitalsPanel';
+import { useKeyboardVisible } from '@/components/useKeyboardVisible';
 import { getCase } from '@/data/caseRepository';
 import { PENALTIES } from '@/engine/scoring';
 import { he } from '@/i18n/he';
@@ -48,6 +50,10 @@ function Simulation({ patient }: { patient: PublicCase }) {
   const [section, setSection] = useState<Section>('conversation');
   const [confirmingRestart, setConfirmingRestart] = useState(false);
   const insets = useSafeAreaInsets();
+  const { settings, changeSettings } = usePlayer();
+  // Something urgent, or typing, needs the space more.
+  const keyboardVisible = useKeyboardVisible();
+  const showTutorial = settings.tutorial && session.mode === 'regular' && !session.notice && !keyboardVisible;
 
   // Only when the screen opens; actions change with the settings.
   const { start } = actions;
@@ -72,6 +78,7 @@ function Simulation({ patient }: { patient: PublicCase }) {
         <Header title={patient.patientName} subtitle={he.cases.age(patient.age)} />
         <ReviewBadge status={patient.reviewStatus} />
         <DebriefingPanel
+          patient={patient}
           debriefing={session.debriefing}
           reward={session.reward}
           timedOut={session.timedOut}
@@ -90,17 +97,24 @@ function Simulation({ patient }: { patient: PublicCase }) {
           title={patient.patientName}
           subtitle={`${he.cases.age(patient.age)} · ${t.minute(session.status.minutes)}`}
           action={
-            <IconButton
-              icon="refresh"
-              label={t.restart}
-              disabled={!hasProgress}
-              onPress={() => setConfirmingRestart(true)}
-            />
+            <>
+              <IconButton
+                icon="document-text"
+                label={t.record}
+                onPress={() => router.push({ pathname: '/record/[caseId]', params: { caseId: id } })}
+              />
+              <IconButton
+                icon="refresh"
+                label={t.restart}
+                disabled={!hasProgress}
+                onPress={() => setConfirmingRestart(true)}
+              />
+            </>
           }
         />
         <View style={styles.toolbar}>
           <ReviewBadge status={patient.reviewStatus} />
-          {session.deadline === undefined ? (
+          {session.mode === 'regular' ? (
             <PressableScale
               accessibilityRole="button"
               accessibilityLabel={t.hintCost(PENALTIES.hint)}
@@ -112,13 +126,23 @@ function Simulation({ patient }: { patient: PublicCase }) {
               <Text style={typography.body}>{t.hint}</Text>
             </PressableScale>
           ) : (
-            <Countdown deadline={session.deadline} onExpire={() => actions.finish(id, true)} />
+            session.deadline !== undefined && (
+              <Countdown deadline={session.deadline} onExpire={() => actions.finish(id, true)} />
+            )
           )}
         </View>
         <SectionTabs active={section} onChange={setSection} />
 
         {confirmingRestart && (
           <ConfirmCard question={t.restartQuestion} onConfirm={restart} onCancel={() => setConfirmingRestart(false)} />
+        )}
+        {showTutorial && (
+          <TutorialCard
+            session={session}
+            section={section}
+            onGoTo={setSection}
+            onClose={() => changeSettings({ tutorial: false })}
+          />
         )}
         {session.notice && <NoticeBanner notice={session.notice} onDismiss={() => actions.dismissNotice(id)} />}
 

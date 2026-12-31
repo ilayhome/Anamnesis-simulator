@@ -11,15 +11,19 @@ import { ProgressBar } from '@/components/motion/ProgressBar';
 import { RewardCard } from '@/components/progress/RewardCard';
 import { PENALTIES, type Debriefing } from '@/engine/scoring';
 import { he } from '@/i18n/he';
+import { caseSummary } from '@/presentation/caseSummary';
+import { shareText } from '@/services/share';
 import { usePlayer, type Reward } from '@/state/PlayerProvider';
 import { colors, radius, spacing, typography } from '@/theme';
 import { celebrateSpring, duration } from '@/theme/motion';
+import type { PublicCase } from '@/types/medicalCase';
 
 const t = he.debriefing;
 
 const outcomeIcons = { victory: 'trophy', solvedWithErrors: 'ribbon', unsolved: 'flag' } as const;
 
 interface Props {
+  patient: PublicCase;
   debriefing: Debriefing;
   reward?: Reward;
   timedOut?: boolean;
@@ -27,7 +31,7 @@ interface Props {
   onBackToCases(): void;
 }
 
-export function DebriefingPanel({ debriefing: d, reward, timedOut, onPlayAgain, onBackToCases }: Props) {
+export function DebriefingPanel({ patient, debriefing: d, reward, timedOut, onPlayAgain, onBackToCases }: Props) {
   const scale = useSharedValue(0.4);
   useEffect(() => scale.set(withSpring(1, celebrateSpring)), [scale]);
   const iconStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
@@ -113,6 +117,7 @@ export function DebriefingPanel({ debriefing: d, reward, timedOut, onPlayAgain, 
 
       <Text style={typography.caption}>{he.disclaimer}</Text>
       <MenuButton primary icon="people" label={t.backToCases} onPress={onBackToCases} />
+      <MenuButton icon="share-social" label={he.share.button} onPress={() => shareText(caseSummary(patient, d, timedOut))} />
       <MenuButton icon="refresh" label={t.playAgain} onPress={onPlayAgain} />
     </ScrollView>
   );

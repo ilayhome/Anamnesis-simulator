@@ -4,6 +4,7 @@ import { renderRouter } from 'expo-router/testing-library';
 
 import { examinations } from '@/engine/clinicalActions';
 import { dispositions, treatments } from '@/engine/managementActions';
+import { EMPTY_PROGRESS } from '@/engine/progress';
 import { he } from '@/i18n/he';
 import { playSound } from '@/services/feedback';
 
@@ -20,7 +21,7 @@ test('player goes from the menu to a case, asks, and restarts', async () => {
 
   await fireEvent.press(screen.getByText(he.menu.start));
   expect(screen).toHavePathname('/cases');
-  expect(screen.getAllByText(he.review.draft)).toHaveLength(5);
+  expect(screen.getAllByText(he.review.draft)).toHaveLength(8);
 
   await fireEvent.press(screen.getByLabelText(/פתיחת המקרה של נועם/));
   expect(screen).toHavePathname('/simulation/abdominal-pain-01');
@@ -181,11 +182,11 @@ test('saved records and settings are loaded, and can be changed', async () => {
   const sound = screen.getByLabelText(he.settings.sound);
   expect(sound.props.value).toBe(false);
   await fireEvent(sound, 'valueChange', true);
-  expect(JSON.parse((await AsyncStorage.getItem('settings.v1')) ?? '')).toEqual({ sound: true, vibration: true });
+  expect(JSON.parse((await AsyncStorage.getItem('settings.v1')) ?? '')).toEqual({ sound: true, vibration: true, tutorial: false });
 
   await fireEvent.press(screen.getByText(he.settings.reset));
   await fireEvent.press(screen.getByText(he.simulation.confirm));
-  expect(JSON.parse((await AsyncStorage.getItem('progress.v1')) ?? '')).toEqual({ bestScores: {}, finished: 0, victories: 0 });
+  expect(JSON.parse((await AsyncStorage.getItem('progress.v1')) ?? '')).toEqual(EMPTY_PROGRESS);
 });
 
 test('a finding is played with a matching sound', async () => {

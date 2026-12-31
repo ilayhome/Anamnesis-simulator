@@ -12,12 +12,13 @@ import { listCases } from '@/data/caseRepository';
 import { he } from '@/i18n/he';
 import { appearanceOf } from '@/presentation/patientAppearance';
 import { usePlayer } from '@/state/PlayerProvider';
-import { useGameMode } from '@/state/SimulationProvider';
+import { useGameMode, useStartedCases } from '@/state/SimulationProvider';
 import { colors, radius, spacing, typography } from '@/theme';
 
 export default function CaseSelection() {
   const isFocused = useIsFocused();
   const { bestScores } = usePlayer().progress;
+  const startedCases = useStartedCases();
   const { mode, setMode } = useGameMode();
 
   return (
@@ -58,6 +59,7 @@ export default function CaseSelection() {
                   </Text>
                 </View>
               </View>
+              {item.id in startedCases && <Text style={styles.started}>{he.cases.inProgress(startedCases[item.id])}</Text>}
               {item.id in bestScores && <Text style={styles.best}>{he.cases.best(bestScores[item.id])}</Text>}
               <Text style={typography.body}>״{item.openingComplaint}״</Text>
               <ReviewBadge status={item.reviewStatus} />
@@ -73,6 +75,7 @@ const styles = StyleSheet.create({
   list: { gap: spacing.md, paddingVertical: spacing.md },
   mode: { gap: spacing.sm },
   best: { ...typography.body, color: colors.accent, fontWeight: '700' },
+  started: { ...typography.body, color: colors.oxygenTrace, fontWeight: '700' },
   identity: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   details: { flex: 1 },
   card: {

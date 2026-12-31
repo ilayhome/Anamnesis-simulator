@@ -1,3 +1,4 @@
+import { achievementIds, type AchievementId } from './achievements';
 import type { Debriefing } from './scoring';
 
 /** Everything stored about the player. Kept on the device only. */
@@ -6,9 +7,10 @@ export interface Progress {
   bestScores: Record<string, number>;
   finished: number;
   victories: number;
+  achievements: AchievementId[];
 }
 
-export const EMPTY_PROGRESS: Progress = { bestScores: {}, finished: 0, victories: 0 };
+export const EMPTY_PROGRESS: Progress = { bestScores: {}, finished: 0, victories: 0, achievements: [] };
 
 /** One XP per point of the best score in each case, so repeating a case pays only for improvement. */
 export function totalXp({ bestScores }: Progress): number {
@@ -40,6 +42,7 @@ export function recordResult(
   { score, outcome }: Pick<Debriefing, 'score' | 'outcome'>,
 ): Progress {
   return {
+    ...progress,
     bestScores: { ...progress.bestScores, [caseId]: Math.max(score, progress.bestScores[caseId] ?? 0) },
     finished: progress.finished + 1,
     victories: progress.victories + (outcome === 'victory' ? 1 : 0),
@@ -55,5 +58,6 @@ export function parseProgress(saved: unknown): Progress {
     bestScores: Object.fromEntries(scores.map(([id, score]) => [id, Math.min(100, count(score))])),
     finished: count(data.finished),
     victories: count(data.victories),
+    achievements: achievementIds.filter((id) => Array.isArray(data.achievements) && data.achievements.includes(id)),
   };
 }

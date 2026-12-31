@@ -85,7 +85,7 @@ test('XP counts only the best score of each case', () => {
 
 test('damaged saved progress starts from zero', () => {
   expect(parseProgress(null)).toEqual(EMPTY_PROGRESS);
-  expect(parseProgress({ bestScores: { a: 'x', b: 500 }, finished: -1 })).toEqual({ bestScores: { a: 0, b: 100 }, finished: 0, victories: 0 });
+  expect(parseProgress({ bestScores: { a: 'x', b: 500 }, finished: -1 })).toEqual({ bestScores: { a: 0, b: 100 }, finished: 0, victories: 0, achievements: [] });
 });
 
 test('an examination earns the credit for the questions it answers', async () => {
