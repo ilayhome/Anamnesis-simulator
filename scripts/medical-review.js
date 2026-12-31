@@ -36,7 +36,15 @@ const found = fs.readdirSync(path.join(src, 'data/cases')).map((file) => path.ba
 if (found.length !== caseFiles.length || found.some((name) => !caseFiles.includes(name))) {
   throw new Error('Update `caseFiles`: the list of cases has changed.');
 }
-const cases = caseFiles.map((name) => require(`@/data/cases/${name}`)[name]);
+const { buildParadeCase } = require('@/data/parade/build');
+const { problems } = require('@/data/parade/problems');
+const { soldiers } = require('@/data/parade/soldiers');
+// Soldiers change in every sick parade, so each problem is shown with one example.
+const paradeCases = problems.map((problem, index) => {
+  const soldier = soldiers.find(({ sex }, i) => i >= index && (!problem.sex || sex === problem.sex));
+  return buildParadeCase(`parade-${problem.id}-${soldiers.indexOf(soldier)}`, problem, soldier);
+});
+const cases = [...caseFiles.map((name) => require(`@/data/cases/${name}`)[name]), ...paradeCases];
 
 const TOPICS = {
   greeting: 'ברכת שלום', name: 'שם', age: 'גיל', occupation: 'עיסוק', chiefComplaint: 'תלונה עיקרית', onset: 'מתי ואיך התחיל',
@@ -184,6 +192,7 @@ const intro = [
     run: { bold: true },
   }),
   p(`המסמך מרכז את כל התוכן הרפואי של ${cases.length} המקרים במשחק. כל המטופלים בדויים. התוכן נוצר בעזרת בינה מלאכותית, ולכן נדרשת בדיקה של איש או אשת מקצוע לפני שלומדים ממנו.`),
+  p(`${paradeCases.length} המקרים האחרונים שייכים למצב ״מסדר חולים״. השם, הגיל והמין של החייל מתחלפים בכל פעם, והתוכן הרפואי נשאר זהה.`),
   h(2, 'איך בודקים'),
   bullet('בכל טבלה יש עמודה ריקה לתיקון או להערה. אפשר להקליד בה או לכתוב ביד אחרי הדפסה.'),
   bullet('שורה בלי הערה נחשבת תקינה.'),

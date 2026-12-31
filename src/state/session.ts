@@ -9,6 +9,26 @@ import type { Reward } from './PlayerProvider';
 
 export type GameMode = 'regular' | 'timed';
 
+export const noteSections = ['history', 'findings', 'assessment', 'plan'] as const;
+export type NoteSection = (typeof noteSections)[number];
+/** The player's own visit note. Never scored. */
+export type VisitNote = Partial<Record<NoteSection, string>>;
+
+export interface ParadeResult {
+  score: number;
+  outcome: Debriefing['outcome'];
+  criticalErrors: number;
+  diagnosis: string;
+}
+
+/** Soldiers are seen in order: the next one is at index `results.length`. */
+export interface Parade {
+  caseIds: string[];
+  results: ParadeResult[];
+  /** Kept after it is over, so the next parade brings others. */
+  closed?: boolean;
+}
+
 export interface Message {
   id: number;
   author: 'player' | 'patient';
@@ -32,6 +52,7 @@ export interface Notice {
 
 /** What the player has done and discovered so far in one case. */
 export interface Session extends Plan {
+  note: VisitNote;
   /** Everything done to the patient, so a saved case can be rebuilt. */
   log: LoggedAction[];
   messages: Message[];
@@ -57,6 +78,7 @@ export interface Session extends Plan {
 }
 
 export const EMPTY_SESSION: Session = {
+  note: {},
   log: [],
   messages: [],
   vitals: {},
@@ -71,7 +93,9 @@ export const EMPTY_SESSION: Session = {
   treatments: [],
 };
 
-export const hasProgress = ({ messages, status, diagnosisAttempts }: Session) =>
-  messages.length > 0 || status.minutes > 0 || diagnosisAttempts.length > 0;
+export const hasNote = (note: VisitNote) => noteSections.some((section) => note[section]?.trim());
+
+export const hasProgress = ({ messages, status, diagnosisAttempts, note }: Session) =>
+  hasNote(note) || messages.length > 0 || status.minutes > 0 || diagnosisAttempts.length > 0;
 
 export const isInProgress = (session: Session) => !session.debriefing && hasProgress(session);

@@ -25,7 +25,7 @@ import {
   Shoulders,
   Stage,
   StethoscopeHead,
-} from './parts';
+} from '@/components/drawing/parts';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const AnimatedLine = Animated.createAnimatedComponent(Line);

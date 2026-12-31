@@ -158,7 +158,7 @@ function SweatDrop({ fall }: { fall: SharedValue<number> }) {
   return <AnimatedPath fill="#8ED6F8" {...inked} strokeWidth={3} animatedProps={drop} />;
 }
 
-function OxygenMask({ breath }: { breath: SharedValue<number> }) {
+export function OxygenMask({ breath }: { breath: SharedValue<number> }) {
   const mist = useAnimatedProps(() => ({ opacity: 0.7 * (1 - breath.get()) }));
   return (
     <>

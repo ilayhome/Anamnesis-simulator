@@ -1,11 +1,14 @@
 import type { Debriefing } from '@/engine/scoring';
 import { he } from '@/i18n/he';
+import { hasNote, type VisitNote } from '@/state/session';
 import type { PublicCase } from '@/types/medicalCase';
+
+import { noteText } from './visitNote';
 
 const t = he.debriefing;
 
 /** Plain text of a finished case, for sending to an instructor. */
-export function caseSummary(patient: PublicCase, d: Debriefing, timedOut = false): string {
+export function caseSummary(patient: PublicCase, d: Debriefing, timedOut = false, note: VisitNote = {}): string {
   const list = (title: string, items: readonly string[]) =>
     items.length > 0 ? ['', `${title}:`, ...items.map((item) => `• ${item}`)] : [];
   const described = ({ category, description }: Debriefing['met'][number]) => `${t.categories[category]}: ${description}`;
@@ -29,6 +32,7 @@ export function caseSummary(patient: PublicCase, d: Debriefing, timedOut = false
     ]),
     ...list(t.missed, [...d.missed.map(described), ...d.partlyMet.map((item) => t.partly(described(item)))]),
     ...list(t.correct, d.met.map(described)),
+    ...(hasNote(note) ? ['', he.note.yours, ...noteText(note)] : []),
     '',
     `${he.review[patient.reviewStatus]}. ${he.disclaimer}`,
   ].join('\n');

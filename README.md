@@ -11,7 +11,8 @@ fictional patient, examines, diagnoses and treats them, and gets a scored debrie
 Phases 1–4: Hebrew patient conversation, vital signs, body map, diagnosis, treatment and referral,
 a patient whose condition changes, debriefing, XP, hints, a timed mode, sound and vibration.
 It also has a patient record, a guide for new players, achievements and a summary to share.
-There are eight draft cases.
+There are eight draft cases, and a sick parade with eleven more draft problems. The player can also
+write a visit note.
 See [docs/ROADMAP.md](docs/ROADMAP.md). To try it on a phone, see
 [docs/PREVIEW.md](docs/PREVIEW.md).
 
@@ -38,6 +39,8 @@ React Native, Expo SDK 58, TypeScript, Expo Router. No backend, accounts, paid s
 | `src/components/patient/`, `src/presentation/` | Patient drawings (`PatientScene` is the pane at the top), poses, expressions and the look of each case |
 | `src/components/drawing/comic.ts` | The comic-book style (outlines, colors, clinic) shared by every drawing |
 | `src/components/examination/` | One animation per examination; it shows the technique, never the finding |
+| `src/components/treatment/` | One animation per treatment; the same whether or not it suits the patient |
+| `src/data/parade/` | Problems and soldiers of the sick parade |
 | `src/components/monitor/`, `equipment/` | Vital signs monitor and device animations (SVG) |
 | `src/components/motion/` | Reusable animations (Reanimated); timing is in `src/theme/motion.ts` |
 | `src/i18n/he.ts` | Interface text |
@@ -70,6 +73,12 @@ React Native, Expo SDK 58, TypeScript, Expo Router. No backend, accounts, paid s
   change how a saved log replays.
 - Questions no patient understood are kept on the device and leave it only through the share button.
 - XP is the sum of the best score in each case, so replaying helps only when it improves the score.
+- **Sick parade:** `drawParade` picks different problems and soldiers, and avoids those of the previous
+  parade. A case id such as `parade-ankle-3` holds both, so saved cases can be rebuilt. `build.ts`
+  completes each problem with a healthy soldier's answers and findings, and `{male|female}` texts
+  follow the soldier. Best scores are kept per problem, whoever the soldier was.
+- **Visit note:** free text. The add button inserts only what the player has already discovered. The
+  note is saved with the case, shown in the debriefing and never scored.
 - Body sounds are synthesized illustrations, not clinical recordings.
 - Every case offers the same examinations and treatments, so the list never hints at the diagnosis.
 - **Limitation:** cases are bundled in the app and visible in this repository. Real secrecy needs
@@ -81,3 +90,7 @@ Copy `src/data/cases/abdominalPain01.ts`, keep `reviewStatus: 'draft'`, and add 
 `caseRepository.ts` and to the list in `__tests__/cases.test.ts`. Set its look in
 `patientAppearance.ts` and, if a finding needs it, its sound in `auscultationSounds.ts`. The type checker reports any missing answer or finding. Only a qualified clinician's
 review justifies changing the status.
+
+To add a sick parade problem, add it to `src/data/parade/problems.ts` and its look to `problemLooks`
+in `patientAppearance.ts`. New soldiers go only at the end of `soldiers.ts`, because saved cases refer
+to them by index.

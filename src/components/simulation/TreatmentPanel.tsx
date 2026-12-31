@@ -2,8 +2,11 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { ActionOverlay } from '@/components/ActionOverlay';
 import { MenuButton } from '@/components/MenuButton';
 import { PressableScale } from '@/components/motion/PressableScale';
+import { treatmentScenes } from '@/components/treatment/scenes';
+import { useActionRun } from '@/components/useActionRun';
 import {
   dispositionIds,
   dispositions,
@@ -16,12 +19,15 @@ import {
   type TreatmentId,
 } from '@/engine/managementActions';
 import { he } from '@/i18n/he';
+import type { PatientAppearance } from '@/presentation/patientAppearance';
 import type { Plan } from '@/state/SimulationProvider';
 import { colors, minTouchSize, radius, spacing, typography } from '@/theme';
+import { duration } from '@/theme/motion';
 
 const t = he.simulation;
 
 interface Props {
+  appearance: PatientAppearance;
   level: TrainingLevel;
   treatments: TreatmentId[];
   /** Already given; these cannot be taken back. */
@@ -33,53 +39,74 @@ interface Props {
   onChange(change: Partial<Plan>): void;
   onGive(): void;
   onWait(minutes: number): void;
+  onDocument(): void;
   onFinish(): void;
 }
 
 const WAIT_MINUTES = 5;
 
 export function TreatmentPanel(props: Props) {
-  const { level, treatments, given, disposition, diagnosed, solved, onChangeLevel, onChange, onGive, onWait, onFinish } = props;
+  const { appearance, level, treatments, given, disposition, diagnosed, solved } = props;
+  const { onChangeLevel, onChange, onGive, onWait, onDocument, onFinish } = props;
+  const { active, start, stop } = useActionRun<TreatmentId>(() => duration.treatment);
+  const Scene = active && treatmentScenes[active];
 
   const toggle = (id: TreatmentId) =>
     onChange({ treatments: treatments.includes(id) ? treatments.filter((other) => other !== id) : [...treatments, id] });
-  const hasNewTreatment = treatments.some((id) => !given.includes(id));
+  const newTreatments = treatments.filter((id) => !given.includes(id));
+  const give = () => {
+    onGive();
+    start(...newTreatments);
+  };
   const canFinish = diagnosed && disposition !== undefined;
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
-      <Section title={t.trainingLevel} hint={t.trainingLevelHint}>
-        {trainingLevelIds.map((id) => (
-          <Choice key={id} kind="radio" label={trainingLevels[id]} selected={id === level} onPress={() => onChangeLevel(id)} />
-        ))}
-      </Section>
-      <Section title={t.treatmentsTitle} hint={t.treatmentsHint}>
-        {treatmentIds.map((id) => (
-          <Choice
-            key={id}
-            kind="checkbox"
-            label={treatmentLabels[id]}
-            selected={treatments.includes(id)}
-            note={given.includes(id) ? t.given : undefined}
-            onPress={() => toggle(id)}
-          />
-        ))}
-        <MenuButton icon="medkit" label={t.giveTreatments} onPress={hasNewTreatment ? onGive : undefined} disabledNote={t.nothingToGive} />
-        <MenuButton icon="hourglass" label={t.wait(WAIT_MINUTES)} onPress={() => onWait(WAIT_MINUTES)} />
-      </Section>
-      <Section title={t.dispositionTitle}>
-        {dispositionIds.map((id) => (
-          <Choice key={id} kind="radio" label={dispositions[id]} selected={id === disposition} onPress={() => onChange({ disposition: id })} />
-        ))}
-      </Section>
-      <MenuButton
-        primary
-        icon="flag"
-        label={diagnosed && !solved ? t.finishUnsolved : t.finish}
-        onPress={canFinish ? onFinish : undefined}
-        disabledNote={diagnosed ? t.finishNeedsDisposition : t.finishNeedsDiagnosis}
-      />
-    </ScrollView>
+    <View style={styles.panel}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <Section title={t.trainingLevel} hint={t.trainingLevelHint}>
+          {trainingLevelIds.map((id) => (
+            <Choice key={id} kind="radio" label={trainingLevels[id]} selected={id === level} onPress={() => onChangeLevel(id)} />
+          ))}
+        </Section>
+        <Section title={t.treatmentsTitle} hint={t.treatmentsHint}>
+          {treatmentIds.map((id) => (
+            <Choice
+              key={id}
+              kind="checkbox"
+              label={treatmentLabels[id]}
+              selected={treatments.includes(id)}
+              note={given.includes(id) ? t.given : undefined}
+              onPress={() => toggle(id)}
+            />
+          ))}
+          <MenuButton icon="medkit" label={t.giveTreatments} onPress={newTreatments.length > 0 ? give : undefined} disabledNote={t.nothingToGive} />
+          <MenuButton icon="hourglass" label={t.wait(WAIT_MINUTES)} onPress={() => onWait(WAIT_MINUTES)} />
+        </Section>
+        <Section title={t.dispositionTitle}>
+          {dispositionIds.map((id) => (
+            <Choice key={id} kind="radio" label={dispositions[id]} selected={id === disposition} onPress={() => onChange({ disposition: id })} />
+          ))}
+        </Section>
+        <MenuButton icon="create" label={t.document} onPress={onDocument} />
+        <MenuButton
+          primary
+          icon="flag"
+          label={diagnosed && !solved ? t.finishUnsolved : t.finish}
+          onPress={canFinish ? onFinish : undefined}
+          disabledNote={diagnosed ? t.finishNeedsDisposition : t.finishNeedsDiagnosis}
+        />
+      </ScrollView>
+      {active && Scene && (
+        <ActionOverlay
+          key={active}
+          label={treatmentLabels[active]}
+          time={duration.treatment}
+          note={t.treatmentNote}
+          render={(progress) => <Scene progress={progress} appearance={appearance} />}
+          onSkip={stop}
+        />
+      )}
+    </View>
   );
 }
 
@@ -129,6 +156,7 @@ function Choice({ kind, label, selected, note, onPress }: ChoiceProps) {
 }
 
 const styles = StyleSheet.create({
+  panel: { flex: 1 },
   content: { gap: spacing.lg, paddingVertical: spacing.md },
   section: { gap: spacing.sm },
   choice: {

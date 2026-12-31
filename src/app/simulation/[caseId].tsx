@@ -25,7 +25,9 @@ import { VitalsPanel } from '@/components/simulation/VitalsPanel';
 import { useKeyboardVisible } from '@/components/useKeyboardVisible';
 import { getCase } from '@/data/caseRepository';
 import { PENALTIES } from '@/engine/scoring';
+import { parseParadeId } from '@/engine/parade';
 import { he } from '@/i18n/he';
+import { appearanceOf } from '@/presentation/patientAppearance';
 import { usePlayer } from '@/state/PlayerProvider';
 import { useSimulation } from '@/state/SimulationProvider';
 import { colors, minTouchSize, radius, spacing, typography } from '@/theme';
@@ -74,6 +76,8 @@ function Simulation({ patient }: { patient: PublicCase }) {
   };
 
   if (session.debriefing) {
+    // In a sick parade each soldier is seen once, and the player calls the next one.
+    const inParade = parseParadeId(id) !== undefined;
     return (
       <Screen>
         <Header title={patient.patientName} subtitle={he.cases.age(patient.age)} />
@@ -83,8 +87,10 @@ function Simulation({ patient }: { patient: PublicCase }) {
           debriefing={session.debriefing}
           reward={session.reward}
           timedOut={session.timedOut}
-          onPlayAgain={restart}
-          onBackToCases={() => router.dismissTo('/cases')}
+          note={session.note}
+          onPlayAgain={inParade ? undefined : restart}
+          doneLabel={inParade ? he.parade.backToParade : he.debriefing.backToCases}
+          onDone={() => router.dismissTo(inParade ? '/parade' : '/cases')}
         />
       </Screen>
     );
@@ -183,6 +189,7 @@ function Simulation({ patient }: { patient: PublicCase }) {
           )}
           {section === 'treatment' && (
             <TreatmentPanel
+              appearance={appearanceOf(id)}
               level={trainingLevel}
               treatments={session.treatments}
               given={session.givenTreatments}
@@ -193,6 +200,7 @@ function Simulation({ patient }: { patient: PublicCase }) {
               onChange={(change) => actions.changePlan(id, change)}
               onGive={() => actions.giveTreatments(id)}
               onWait={(minutes) => actions.wait(id, minutes)}
+              onDocument={() => router.push({ pathname: '/note/[caseId]', params: { caseId: id } })}
               onFinish={() => actions.finish(id)}
             />
           )}

@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 
 import { listCases } from '@/data/caseRepository';
 import { withAchievements, type AchievementId } from '@/engine/achievements';
+import { recordKeyOf } from '@/engine/parade';
 import { EMPTY_PROGRESS, parseProgress, recordResult, totalXp, type Progress } from '@/engine/progress';
 import type { Debriefing } from '@/engine/scoring';
 import { playSound, prepareAudio, stopSound, vibrate, type SoundId, type VibrationId } from '@/services/feedback';
@@ -77,7 +78,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const record = useCallback(
     (caseId: string, debriefing: Debriefing, timed: boolean): Reward => {
       const before = latest.current;
-      const after = withAchievements(recordResult(before, caseId, debriefing), listCases().length, { debriefing, timed });
+      const after = withAchievements(recordResult(before, recordKeyOf(caseId), debriefing), listCases().length, { debriefing, timed });
       changeProgress(after);
       save(PROGRESS_KEY, after);
       changeSettings({ tutorial: false });

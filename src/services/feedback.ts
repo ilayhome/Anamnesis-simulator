@@ -12,6 +12,7 @@ const sources = {
   heart: require('../../assets/sounds/heart.wav'),
   breathing: require('../../assets/sounds/breathing.wav'),
   wheezing: require('../../assets/sounds/wheezing.wav'),
+  crackles: require('../../assets/sounds/crackles.wav'),
   bowel: require('../../assets/sounds/bowel.wav'),
 } as const;
 

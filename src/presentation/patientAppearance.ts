@@ -1,5 +1,6 @@
 import type { ExpressionId } from '@/components/patient/expressions';
 import type { PoseId } from '@/components/patient/poses';
+import { parseParadeId } from '@/engine/parade';
 import type { Condition } from '@/types/medicalCase';
 
 export type Hairstyle = 'short' | 'buzz' | 'curly' | 'bun' | 'ponytail' | 'long';
@@ -17,6 +18,8 @@ export interface PatientAppearance {
   feature?: 'glasses' | 'stubble' | 'mustache';
   /** Red spots; only when the patient already complains about the skin. */
   rash?: boolean;
+  /** Where a splint goes. The arm, unless the patient complains about a leg. */
+  injuredLimb?: 'leg';
   /** Chosen per case; must match the opening complaint and not reveal more than it. */
   expression: Record<Condition, ExpressionId>;
   /** Same rule as `expression`. */
@@ -104,6 +107,49 @@ const appearances: Record<string, PatientAppearance> = {
   },
 };
 
+/** In the order of `soldiers` in data/parade. */
+export const soldierLooks: readonly Pick<PatientAppearance, 'skin' | 'hair' | 'hairstyle' | 'feature'>[] = [
+  { skin: '#E3AE86', hair: '#2F221B', hairstyle: 'short' },
+  { skin: '#F0C8A8', hair: '#8A5A33', hairstyle: 'bun' },
+  { skin: '#D6A07A', hair: '#1F1A17', hairstyle: 'curly', feature: 'stubble' },
+  { skin: '#C98F68', hair: '#241A16', hairstyle: 'ponytail' },
+  { skin: '#C58B62', hair: '#17120F', hairstyle: 'buzz', feature: 'mustache' },
+  { skin: '#EBBE9C', hair: '#C58A3D', hairstyle: 'ponytail', feature: 'glasses' },
+  { skin: '#F2CDB0', hair: '#C79A55', hairstyle: 'short' },
+  { skin: '#E0A982', hair: '#5A2F22', hairstyle: 'bun', feature: 'glasses' },
+  { skin: '#8A5A3C', hair: '#17110E', hairstyle: 'buzz' },
+  { skin: '#E6B48F', hair: '#3A2620', hairstyle: 'bun' },
+  { skin: '#EDC09E', hair: '#A8482A', hairstyle: 'curly', feature: 'glasses' },
+  { skin: '#B97B55', hair: '#1D1613', hairstyle: 'curly' },
+  { skin: '#DDA47C', hair: '#4A3426', hairstyle: 'short', feature: 'stubble' },
+  { skin: '#7B4E35', hair: '#15100D', hairstyle: 'bun' },
+  { skin: '#CC9670', hair: '#201814', hairstyle: 'curly', feature: 'mustache' },
+  { skin: '#E8B893', hair: '#6B4A2E', hairstyle: 'buzz' },
+];
+
+type Look = Pick<PatientAppearance, 'expression' | 'pose' | 'injuredLimb'>;
+const look = (stable: ExpressionId, pose: PoseId, better: ExpressionId = 'calm'): Look => ({
+  expression: { stable, worse: 'weak', better },
+  pose: { stable: pose, worse: 'slumped', better: 'rest' },
+});
+
+/** Matches the opening complaint only, so it never hints at how serious the problem is. */
+export const problemLooks: Record<string, Look> = {
+  ankle: { ...look('mildPain', 'rest'), injuredLimb: 'leg' },
+  throat: look('mildPain', 'rest'),
+  stomach: look('unwell', 'holdingBelly'),
+  headache: look('mildPain', 'rest'),
+  back: look('mildPain', 'leaningOnKnees'),
+  heartburn: look('mildPain', 'handOnChest'),
+  bowel: look('mildPain', 'holdingBelly'),
+  chest: look('unwell', 'handOnChest', 'mildPain'),
+  foot: { ...look('mildPain', 'rest'), injuredLimb: 'leg' },
+  fever: look('unwell', 'slumped', 'mildPain'),
+  groin: look('strongPain', 'holdingBelly', 'mildPain'),
+};
+
 export function appearanceOf(caseId: string): PatientAppearance {
-  return appearances[caseId] ?? DEFAULT_APPEARANCE;
+  const parade = parseParadeId(caseId);
+  if (!parade) return appearances[caseId] ?? DEFAULT_APPEARANCE;
+  return { ...DEFAULT_APPEARANCE, ...soldierLooks[parade.soldier], ...problemLooks[parade.problem] };
 }

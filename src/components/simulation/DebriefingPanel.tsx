@@ -14,6 +14,7 @@ import { he } from '@/i18n/he';
 import { caseSummary } from '@/presentation/caseSummary';
 import { shareText } from '@/services/share';
 import { usePlayer, type Reward } from '@/state/PlayerProvider';
+import { noteSections, type VisitNote } from '@/state/session';
 import { colors, radius, spacing, typography } from '@/theme';
 import { celebrateSpring, duration } from '@/theme/motion';
 import type { PublicCase } from '@/types/medicalCase';
@@ -27,11 +28,13 @@ interface Props {
   debriefing: Debriefing;
   reward?: Reward;
   timedOut?: boolean;
-  onPlayAgain(): void;
-  onBackToCases(): void;
+  note: VisitNote;
+  onPlayAgain?(): void;
+  doneLabel: string;
+  onDone(): void;
 }
 
-export function DebriefingPanel({ patient, debriefing: d, reward, timedOut, onPlayAgain, onBackToCases }: Props) {
+export function DebriefingPanel({ patient, debriefing: d, reward, timedOut, note, onPlayAgain, doneLabel, onDone }: Props) {
   const scale = useSharedValue(0.4);
   useEffect(() => scale.set(withSpring(1, celebrateSpring)), [scale]);
   const iconStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
@@ -115,10 +118,31 @@ export function DebriefingPanel({ patient, debriefing: d, reward, timedOut, onPl
       <List title={t.redFlags} icon="flag" color={colors.warning} items={d.redFlags} />
       <List title={t.learningPoints} icon="bulb" color={colors.accent} items={d.learningPoints} />
 
+      <Card title={he.note.yours}>
+        {noteSections.map((section) => {
+          const text = note[section]?.trim();
+          return (
+            <View key={section} accessible style={styles.item}>
+              <Ionicons
+                name={text ? 'checkmark-circle' : 'remove-circle'}
+                size={20}
+                color={text ? colors.accent : colors.textMuted}
+                style={styles.itemIcon}
+              />
+              <View style={styles.fill}>
+                <Text style={typography.body}>{he.note.sections[section]}</Text>
+                <Text style={typography.caption}>{text || he.note.missing}</Text>
+              </View>
+            </View>
+          );
+        })}
+        <Text style={typography.caption}>{he.note.notScored}</Text>
+      </Card>
+
       <Text style={typography.caption}>{he.disclaimer}</Text>
-      <MenuButton primary icon="people" label={t.backToCases} onPress={onBackToCases} />
-      <MenuButton icon="share-social" label={he.share.button} onPress={() => shareText(caseSummary(patient, d, timedOut))} />
-      <MenuButton icon="refresh" label={t.playAgain} onPress={onPlayAgain} />
+      <MenuButton primary icon="people" label={doneLabel} onPress={onDone} />
+      <MenuButton icon="share-social" label={he.share.button} onPress={() => shareText(caseSummary(patient, d, timedOut, note))} />
+      {onPlayAgain && <MenuButton icon="refresh" label={t.playAgain} onPress={onPlayAgain} />}
     </ScrollView>
   );
 }

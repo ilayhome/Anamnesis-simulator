@@ -1,14 +1,16 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Header } from '@/components/Header';
+import { MenuButton } from '@/components/MenuButton';
 import { Screen } from '@/components/Screen';
 import { getCase } from '@/data/caseRepository';
 import { examinationIds, examinations, vitalIds, vitals } from '@/engine/clinicalActions';
 import { treatments } from '@/engine/managementActions';
 import { he } from '@/i18n/he';
-import { useSimulation, type Session } from '@/state/SimulationProvider';
+import { understoodAnswers } from '@/presentation/visitNote';
+import { useSimulation } from '@/state/SimulationProvider';
 import { colors, radius, spacing, typography } from '@/theme';
 import type { PublicCase } from '@/types/medicalCase';
 
@@ -39,6 +41,11 @@ function PatientRecord({ patient }: { patient: PublicCase }) {
         subtitle={`${patient.patientName}, ${he.cases.age(patient.age)} · ${he.simulation.minute(status.minutes)}`}
       />
       <ScrollView contentContainerStyle={styles.content}>
+        <MenuButton
+          icon="create"
+          label={he.simulation.document}
+          onPress={() => router.push({ pathname: '/note/[caseId]', params: { caseId: patient.id } })}
+        />
         <Section title={t.complaint} show>
           <Text style={typography.body}>״{patient.openingComplaint}״</Text>
         </Section>
@@ -92,17 +99,6 @@ function PatientRecord({ patient }: { patient: PublicCase }) {
       </ScrollView>
     </Screen>
   );
-}
-
-/** Pairs each question with its answer. A repeated answer appears once, under the latest question. */
-function understoodAnswers({ messages }: Session) {
-  const byAnswer = new Map<string, { id: number; question: string; answer: string }>();
-  let question = '';
-  for (const { id, author, text, topics } of messages) {
-    if (author === 'player') question = text;
-    else if (topics.length > 0) byAnswer.set(text, { id, question, answer: text });
-  }
-  return [...byAnswer.values()];
 }
 
 function Section({ title, show, children }: { title: string; show: boolean; children: ReactNode }) {

@@ -83,6 +83,13 @@ def wheezing():
     return sample
 
 
+def crackling():
+    noise, rng = Noise(0.12), random.Random(5)
+    # Short pops during each inhale.
+    pops = [(cycle * 1.45 + rng.uniform(0.15, 0.5), rng.uniform(350, 700)) for cycle in range(2) for _ in range(16)]
+    return lambda t: noise.next() * breath_envelope(t)[0] + sum(0.35 * thump(t, at, hz, 0.004) for at, hz in pops)
+
+
 def bowel():
     noise, rng = Noise(0.05), random.Random(3)
     gurgles = [(rng.uniform(0.1, 2.5), rng.uniform(90, 220), rng.uniform(0.04, 0.12)) for _ in range(11)]
@@ -100,4 +107,5 @@ render("levelUp", 1.6, notes([(392, 0), (523, 0.1), (659, 0.2), (784, 0.3), (104
 render("heart", 2.8, heart, 0.9)
 render("breathing", 2.9, breathing(), 0.5)
 render("wheezing", 2.9, wheezing(), 0.5)
+render("crackles", 2.9, crackling(), 0.5)
 render("bowel", 2.8, bowel(), 0.6)

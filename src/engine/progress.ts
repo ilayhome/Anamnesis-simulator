@@ -3,7 +3,7 @@ import type { Debriefing } from './scoring';
 
 /** Everything stored about the player. Kept on the device only. */
 export interface Progress {
-  /** Best score per case id. */
+  /** Best score per record key: a case id, or one problem of the sick parade. */
   bestScores: Record<string, number>;
   finished: number;
   victories: number;

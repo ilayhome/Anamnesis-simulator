@@ -1,0 +1,155 @@
+import { router, useIsFocused } from 'expo-router';
+import { useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+
+import { ConfirmCard } from '@/components/ConfirmCard';
+import { Header } from '@/components/Header';
+import { MenuButton } from '@/components/MenuButton';
+import { WaitingLine } from '@/components/parade/WaitingLine';
+import { PatientAvatar } from '@/components/patient/PatientAvatar';
+import { ReviewBadge } from '@/components/ReviewBadge';
+import { Screen } from '@/components/Screen';
+import { SegmentedControl } from '@/components/SegmentedControl';
+import { getCase } from '@/data/caseRepository';
+import { he } from '@/i18n/he';
+import { appearanceOf } from '@/presentation/patientAppearance';
+import { useGameMode, useParade, useStartedCases, type Parade } from '@/state/SimulationProvider';
+import { colors, radius, spacing, typography } from '@/theme';
+
+const t = he.parade;
+
+/** Sick parade: several soldiers, one after another. The next one is called only by the player. */
+export default function ParadeScreen() {
+  const { parade } = useParade();
+  return (
+    <Screen>
+      <Header title={t.title} />
+      <ScrollView contentContainerStyle={styles.content}>
+        {!parade ? <Setup /> : parade.results.length < parade.caseIds.length ? <Line parade={parade} /> : <Summary parade={parade} />}
+        <Text style={typography.caption}>{he.disclaimer}</Text>
+      </ScrollView>
+    </Screen>
+  );
+}
+
+const sizes = ['3', '5', '7'] as const;
+
+function Setup() {
+  const { startParade } = useParade();
+  const { mode, setMode } = useGameMode();
+  const [size, setSize] = useState<(typeof sizes)[number]>('3');
+  return (
+    <>
+      <Text style={typography.body}>{t.intro}</Text>
+      <ReviewBadge status="draft" />
+      <Text style={typography.heading}>{t.size}</Text>
+      <SegmentedControl label={t.size} options={sizes.map((value) => ({ value, label: value }))} value={size} onChange={setSize} />
+      <Text style={typography.heading}>{he.cases.modeTitle}</Text>
+      <SegmentedControl
+        label={he.cases.modeTitle}
+        options={[
+          { value: 'regular', label: he.cases.mode.regular },
+          { value: 'timed', label: he.cases.mode.timed },
+        ]}
+        value={mode}
+        onChange={setMode}
+      />
+      <Text style={typography.caption}>{he.cases.modeHint[mode]}</Text>
+      <MenuButton primary icon="walk" label={t.start} onPress={() => startParade(Number(size))} />
+    </>
+  );
+}
+
+function Line({ parade }: { parade: Parade }) {
+  const { closeParade } = useParade();
+  const [confirming, setConfirming] = useState(false);
+  const isFocused = useIsFocused();
+  const started = useStartedCases();
+  const { caseIds, results } = parade;
+  const caseId = caseIds[results.length];
+  const patient = getCase(caseId);
+  if (!patient) return null;
+  return (
+    <>
+      <WaitingLine caseIds={caseIds.slice(results.length)} paused={!isFocused} />
+      <View style={styles.card}>
+        <Text style={typography.caption}>{t.turn(results.length + 1, caseIds.length)}</Text>
+        <View style={styles.identity}>
+          <PatientAvatar key={caseId} appearance={appearanceOf(caseId)} size={72} paused={!isFocused} />
+          <View style={styles.fill}>
+            <Text accessibilityRole="header" style={typography.heading}>{patient.patientName}</Text>
+            <Text style={typography.caption}>{he.cases.age(patient.age)}</Text>
+          </View>
+        </View>
+        <Text style={typography.body}>״{patient.openingComplaint}״</Text>
+        <ReviewBadge status={patient.reviewStatus} />
+        <MenuButton
+          primary
+          icon="enter"
+          label={caseId in started ? t.resume : t.receive}
+          onPress={() => router.push({ pathname: '/simulation/[caseId]', params: { caseId } })}
+        />
+        <Text style={typography.caption}>{t.waiting(caseIds.length - results.length - 1)}</Text>
+      </View>
+      {results.length > 0 && <Results title={t.done} parade={parade} />}
+      {confirming ? (
+        <ConfirmCard question={t.stopQuestion} confirmLabel={t.stopConfirm} onConfirm={closeParade} onCancel={() => setConfirming(false)} />
+      ) : (
+        <MenuButton icon="stop-circle" label={t.stop} onPress={() => setConfirming(true)} />
+      )}
+    </>
+  );
+}
+
+function Summary({ parade }: { parade: Parade }) {
+  const { closeParade } = useParade();
+  const { results } = parade;
+  const total = (value: (result: Parade['results'][number]) => number) => results.reduce((sum, result) => sum + value(result), 0);
+  const numbers = [
+    [t.average, String(Math.round(total(({ score }) => score) / results.length))],
+    [t.solved, he.debriefing.points(total(({ outcome }) => Number(outcome !== 'unsolved')), results.length)],
+    [t.criticalErrors, String(total(({ criticalErrors }) => criticalErrors))],
+  ];
+  return (
+    <>
+      <Text accessibilityRole="header" style={typography.title}>{t.summary}</Text>
+      <View style={styles.numbers}>
+        {numbers.map(([label, value]) => (
+          <View key={label} accessible style={[styles.card, styles.fill]}>
+            <Text style={styles.number}>{value}</Text>
+            <Text style={typography.caption}>{label}</Text>
+          </View>
+        ))}
+      </View>
+      <Results title={t.done} parade={parade} />
+      <MenuButton primary icon="refresh" label={t.again} onPress={closeParade} />
+    </>
+  );
+}
+
+function Results({ title, parade: { caseIds, results } }: { title: string; parade: Parade }) {
+  return (
+    <View style={styles.card}>
+      <Text accessibilityRole="header" style={typography.heading}>{title}</Text>
+      {results.map(({ diagnosis, score, criticalErrors }, index) => (
+        <View key={caseIds[index]} accessible style={styles.identity}>
+          <PatientAvatar appearance={appearanceOf(caseIds[index])} size={44} paused />
+          <View style={styles.fill}>
+            <Text style={typography.body}>{t.result(getCase(caseIds[index])?.patientName ?? '', diagnosis, score)}</Text>
+            {criticalErrors > 0 && <Text style={styles.critical}>{t.critical(criticalErrors)}</Text>}
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: { gap: spacing.md, paddingVertical: spacing.md },
+  fill: { flex: 1 },
+  card: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface },
+  identity: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  numbers: { flexDirection: 'row', gap: spacing.sm },
+  number: { ...typography.heading, color: colors.accent },
+  critical: { ...typography.caption, color: colors.warning },
+});

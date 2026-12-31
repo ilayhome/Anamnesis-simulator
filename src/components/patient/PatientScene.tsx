@@ -129,7 +129,7 @@ export function PatientScene({ appearance, condition, talking, given, minutes, h
           <Path d="M182 200v-14c0-26 54-26 56 0v14zM242 200v-14c2-26 56-26 56 0v14z" fill={appearance.trousers} {...inked} />
           <Path d="M196 184q14-10 28 0M256 184q14-10 28 0" {...detail} strokeOpacity={0.5} />
           <Arm {...arm} shoulder={[196, 106]} pose={pose.left} by={swayOf('left')} />
-          <Arm {...arm} shoulder={[284, 106]} pose={pose.right} by={swayOf('right')} splint={has('treat.immobilization')} />
+          <Arm {...arm} shoulder={[284, 106]} pose={pose.right} by={swayOf('right')} splint={has('treat.immobilization') && appearance.injuredLimb !== 'leg'} />
           {has('treat.intravenousAccess') && <Drip />}
           {talking && <SpeechBubble speech={speech} />}
         </Svg>

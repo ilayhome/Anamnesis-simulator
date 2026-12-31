@@ -6,6 +6,7 @@ import { AchievementRow } from '@/components/progress/AchievementRow';
 import { Screen } from '@/components/Screen';
 import { listCases } from '@/data/caseRepository';
 import { achievementIds } from '@/engine/achievements';
+import { isParadeRecord } from '@/engine/parade';
 import { totalXp } from '@/engine/progress';
 import { he } from '@/i18n/he';
 import { usePlayer } from '@/state/PlayerProvider';
@@ -39,6 +40,10 @@ export default function Statistics() {
               <Text style={id in bestScores ? styles.score : typography.caption}>{bestScores[id] ?? t.notPlayed}</Text>
             </View>
           ))}
+          <View accessible style={styles.row}>
+            <Text style={[typography.body, styles.fill]}>{t.paradeProblems}</Text>
+            <Text style={styles.score}>{Object.keys(bestScores).filter(isParadeRecord).length}</Text>
+          </View>
         </View>
         <View style={styles.card}>
           <Text accessibilityRole="header" style={typography.heading}>{he.achievements.title}</Text>

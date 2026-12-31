@@ -1,16 +1,17 @@
-import { createPatient } from '@/data/caseRepository';
+import { createPatient, getCase } from '@/data/caseRepository';
 import { replay } from '@/engine/actionLog';
 import { trainingLevelIds, type TrainingLevel } from '@/engine/managementActions';
 import type { VirtualPatient } from '@/engine/virtualPatient';
 import { load, save } from '@/services/storage';
 
-import { EMPTY_SESSION, isInProgress, type Session } from './session';
+import { EMPTY_SESSION, isInProgress, type Parade, type Session } from './session';
 
 const KEY = 'sessions.v1';
 
 interface Saved {
   trainingLevel: TrainingLevel;
   sessions: Record<string, Session>;
+  parade?: Parade;
 }
 
 export interface Restored extends Saved {
@@ -18,13 +19,19 @@ export interface Restored extends Saved {
 }
 
 /** Saves the cases that were started and not finished. */
-export function saveSessions({ trainingLevel, sessions }: Saved) {
+export function saveSessions({ trainingLevel, sessions, parade }: Saved) {
   const unfinished = Object.entries(sessions).filter(([, session]) => isInProgress(session));
   const paused = unfinished.map(([caseId, { deadline, ...session }]) => [
     caseId,
     { ...session, remainingMs: deadline === undefined ? session.remainingMs : Math.max(0, deadline - Date.now()) },
   ]);
-  save(KEY, { trainingLevel, sessions: Object.fromEntries(paused) });
+  save(KEY, { trainingLevel, parade, sessions: Object.fromEntries(paused) });
+}
+
+function validParade(parade?: Partial<Parade>): Parade | undefined {
+  const { caseIds, results, closed } = parade ?? {};
+  if (!Array.isArray(caseIds) || !Array.isArray(results) || !caseIds.every((id) => getCase(id))) return undefined;
+  return { caseIds, results, closed };
 }
 
 /** A case that no longer fits this version of the app is dropped; the others are kept. */
@@ -34,6 +41,7 @@ export async function restoreSessions(): Promise<Restored> {
   const restored: Restored = {
     trainingLevel: level && trainingLevelIds.includes(level) ? level : 'basicMedic',
     sessions: {},
+    parade: validParade(saved?.parade),
     patients: {},
   };
   for (const [caseId, savedSession] of Object.entries(saved?.sessions ?? {})) {

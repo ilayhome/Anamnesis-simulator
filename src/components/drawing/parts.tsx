@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { interpolate, useAnimatedProps, useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
 
-import { clinic, detail, INK, INK_EDGE, inked, SHADOW_OPACITY } from '@/components/drawing/comic';
+import { clinic, detail, INK, INK_EDGE, inked, SHADOW_OPACITY } from './comic';
 import { ShirtFront } from '@/components/patient/Clothes';
 import { expressions, type Expression } from '@/components/patient/expressions';
 import { Face, HairBehind } from '@/components/patient/PatientHead';

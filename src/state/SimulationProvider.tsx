@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
-import { createPatient } from '@/data/caseRepository';
+import { createPatient, newParade } from '@/data/caseRepository';
 import { runAction, type Argument, type LoggedMethod, type Result } from '@/engine/actionLog';
 import type { ExaminationId, VitalId } from '@/engine/clinicalActions';
 import type { TrainingLevel } from '@/engine/managementActions';
@@ -8,9 +8,9 @@ import type { PatientStatus, VirtualPatient } from '@/engine/virtualPatient';
 
 import { usePlayer, type Reward } from './PlayerProvider';
 import { restoreSessions, saveSessions, type Restored } from './savedSessions';
-import { EMPTY_SESSION, hasProgress, isInProgress, type GameMode, type Message, type Notice, type Plan, type Session } from './session';
+import { EMPTY_SESSION, hasProgress, isInProgress, type GameMode, type Message, type Notice, type Parade, type Plan, type Session, type VisitNote } from './session';
 
-export type { GameMode, Message, Notice, Plan, Session } from './session';
+export type { GameMode, Message, Notice, Parade, Plan, Session, VisitNote } from './session';
 
 /** Real time allowed for a whole case in timed mode. */
 export const TIMED_MODE_SECONDS = 6 * 60;
@@ -22,6 +22,7 @@ function useSimulationState(restored: Restored) {
   const [sessions, setSessions] = useState(restored.sessions);
   const [trainingLevel, setTrainingLevel] = useState<TrainingLevel>(restored.trainingLevel);
   const [mode, setMode] = useState<GameMode>('regular');
+  const [parade, setParade] = useState<Parade | undefined>(restored.parade);
   const patients = useRef(restored.patients);
   /** Finished cases are recorded once, even if time runs out during a press on finish. */
   const recorded = useRef(new WeakSet<VirtualPatient>());
@@ -29,7 +30,7 @@ function useSimulationState(restored: Restored) {
     1 + Math.max(0, ...Object.values(restored.sessions).flatMap(({ messages }) => messages.map(({ id }) => id))),
   );
 
-  useEffect(() => saveSessions({ sessions, trainingLevel }), [sessions, trainingLevel]);
+  useEffect(() => saveSessions({ sessions, trainingLevel, parade }), [sessions, trainingLevel, parade]);
 
   const latest = useRef(sessions);
   useLayoutEffect(() => {
@@ -145,6 +146,8 @@ function useSimulationState(restored: Restored) {
 
       changePlan: (caseId: string, change: Partial<Plan>) => update(caseId, () => change),
 
+      changeNote: (caseId: string, note: VisitNote) => update(caseId, () => ({ note })),
+
       async giveTreatments(caseId: string) {
         const treatments = latest.current[caseId]?.treatments ?? [];
         await act(caseId, 'treat', treatments, () => ({ givenTreatments: treatments }));
@@ -170,6 +173,13 @@ function useSimulationState(restored: Restored) {
             if (patients.current[caseId] === patient && !recorded.current.has(patient)) {
               recorded.current.add(patient);
               reward = player.record(caseId, debriefing, session.mode === 'timed');
+              const { score, outcome, diagnosis, missedCritical, unsafeActions } = debriefing;
+              const result = { score, outcome, diagnosis, criticalErrors: missedCritical.length + unsafeActions.length };
+              setParade((current) =>
+                current?.caseIds[current.results.length] === caseId && !current.closed
+                  ? { ...current, results: [...current.results, result] }
+                  : current,
+              );
             }
             return debriefing;
           },
@@ -179,7 +189,15 @@ function useSimulationState(restored: Restored) {
     };
   }, [act, mode, perform, player, recordUnclear, trainingLevel, update]);
 
-  return { sessions, trainingLevel, setTrainingLevel, mode, setMode, actions };
+  const startParade = (count: number) => {
+    const old = parade?.caseIds ?? [];
+    for (const caseId of old) delete patients.current[caseId];
+    setSessions((all) => Object.fromEntries(Object.entries(all).filter(([caseId]) => !old.includes(caseId))));
+    setParade({ caseIds: newParade(count, old), results: [] });
+  };
+  const closeParade = () => setParade((current) => current && { ...current, closed: true });
+
+  return { sessions, trainingLevel, setTrainingLevel, mode, setMode, parade, startParade, closeParade, actions };
 }
 
 type SimulationContextValue = ReturnType<typeof useSimulationState>;
@@ -208,6 +226,11 @@ function useSimulationContext() {
 export function useGameMode() {
   const { mode, setMode } = useSimulationContext();
   return { mode, setMode };
+}
+
+export function useParade() {
+  const { parade, startParade, closeParade } = useSimulationContext();
+  return { parade: parade?.closed ? undefined : parade, startParade, closeParade };
 }
 
 /** Simulated minutes of every started and unfinished case, by case id. */

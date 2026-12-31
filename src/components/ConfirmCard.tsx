@@ -4,13 +4,20 @@ import { he } from '@/i18n/he';
 import { colors, minTouchSize, radius, spacing, typography } from '@/theme';
 
 /** Asks before something is deleted. */
-export function ConfirmCard({ question, onConfirm, onCancel }: { question: string; onConfirm(): void; onCancel(): void }) {
+interface Props {
+  question: string;
+  confirmLabel?: string;
+  onConfirm(): void;
+  onCancel(): void;
+}
+
+export function ConfirmCard({ question, confirmLabel = he.simulation.confirm, onConfirm, onCancel }: Props) {
   return (
     <View style={styles.card}>
       <Text style={typography.body}>{question}</Text>
       <View style={styles.actions}>
         <Pressable accessibilityRole="button" style={styles.button} onPress={onConfirm}>
-          <Text style={[typography.body, styles.destructive]}>{he.simulation.confirm}</Text>
+          <Text style={[typography.body, styles.destructive]}>{confirmLabel}</Text>
         </Pressable>
         <Pressable accessibilityRole="button" style={styles.button} onPress={onCancel}>
           <Text style={typography.body}>{he.simulation.cancel}</Text>
