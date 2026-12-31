@@ -20,13 +20,16 @@ Each phase ends with a stop for the owner's approval.
   soldiers one after another with eleven new draft problems
 - [x] **Medic's authority:** referral urgency, vital signs and treatments of the sick parade aligned with a
   medic's role, consultation before an infusion, stiff neck questions, and point-by-point deductions
+- [x] **History-taking by body system:** 17 new sick parade problems (eyes, ears, nose, teeth, skin,
+  wounds, muscles, joints, urinary system), the existing ones aligned with a medic's referral urgency,
+  new questions, examinations and local treatments, and treatments shown in groups
 - [ ] **5. Backend:** Supabase, sign-in, hidden case data moved to the server
 - [ ] **6. AI patient:** server-side Claude API (paid; needs explicit approval)
 - [ ] **7. More game modes and store release** (needs explicit approval)
 
 ## Open items
 
-- Medical review of all eight cases and eleven sick parade problems (`scripts/medical-review.js` writes the document), including scoring, penalties, condition changes and their
+- Medical review of all eight cases and 28 sick parade problems (`scripts/medical-review.js` writes the document), including scoring, penalties, condition changes and their
   timing, body sounds,
   accepted names (`medicalTerms.ts`) and
   scope of practice (`managementActions.ts`), including which medicines a medic may hand out.

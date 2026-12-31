@@ -261,4 +261,168 @@ export const medicalTerms = {
     names: ['בקע מפשעתי', 'Inguinal hernia'],
     variants: ['בקע', 'הרניה', 'קילה', 'בקע במפשעה', 'hernia'],
   },
+  otitis: {
+    names: ['דלקת אוזניים', 'דלקת אוזן', 'Otitis'],
+    variants: ['דלקת באוזן', 'דלקת באוזניים', 'דלקת אוזן תיכונה', 'דלקת אוזן חיצונית', 'דלקת באוזן התיכונה', 'אוטיטיס', 'otitis media'],
+  },
+  earWax: {
+    names: ['פקק שעווה באוזן', 'Impacted earwax'],
+    variants: ['פקק שעווה', 'שעווה באוזן', 'אוזן סתומה משעווה', 'earwax'],
+  },
+  eardrumInjury: {
+    names: ['קרע בעור התוף', 'Eardrum perforation'],
+    variants: ['חור בעור התוף', 'נקב בעור התוף', 'פגיעה בעור התוף', 'ברוטראומה'],
+  },
+  dentalAbscess: {
+    names: ['מורסה בשן', 'זיהום בשן', 'Dental abscess'],
+    variants: ['אבצס בשן', 'דלקת בשן', 'דלקת חניכיים', 'עששת'],
+  },
+  conjunctivitis: {
+    names: ['דלקת עיניים', 'דלקת הלחמית', 'Conjunctivitis'],
+    variants: ['דלקת בעין', 'דלקת עין', 'דלקת בעיניים', 'דלקת לחמית', 'דלקת בלחמית', 'קונגונקטיביטיס', 'זיהום בעין', 'זיהום בעיניים'],
+  },
+  eyeForeignBody: {
+    names: ['גוף זר בעין', 'Foreign body in the eye'],
+    variants: ['חול בעין', 'לכלוך בעין', 'קוץ בעין'],
+  },
+  allergicEyes: {
+    names: ['אלרגיה בעיניים', 'Allergic conjunctivitis'],
+    variants: ['אלרגיה בעין', 'גירוי אלרגי בעיניים'],
+  },
+  cornealAbrasion: {
+    names: ['שריטה בקרנית', 'Corneal abrasion'],
+    variants: ['פגיעה בקרנית', 'שפשוף בקרנית', 'שריטה בעין'],
+  },
+  chemicalEyeInjury: {
+    names: ['פגיעה כימית בעין', 'כוויה כימית בעין', 'Chemical eye injury'],
+    variants: ['כווייה כימית בעין', 'חומר כימי בעין', 'כוויה בעין', 'כווייה בעין', 'פגיעה בעין מחומר כימי'],
+  },
+  vaginalYeast: {
+    names: ['פטרייה בנרתיק', 'דלקת בנרתיק', 'Vaginitis'],
+    variants: ['פטריה בנרתיק', 'פטרת בנרתיק', 'זיהום בנרתיק', 'קנדידה', 'וגיניטיס', 'candida'],
+  },
+  sexuallyTransmitted: {
+    names: ['מחלת מין', 'Sexually transmitted infection'],
+    variants: ['מחלות מין', 'מחלה שמועברת במין', 'מחלה המועברת במגע מיני', 'כלמידיה', 'זיבה', 'STI', 'STD', 'chlamydia', 'gonorrhea'],
+  },
+  concussion: {
+    names: ['זעזוע מוח', 'חבלת ראש', 'Concussion'],
+    variants: ['זעזוע', 'חבלה בראש', 'פגיעת ראש', 'פגיעה בראש', 'head injury'],
+  },
+  intracranialBleeding: {
+    names: ['דימום מוחי', 'דימום תוך גולגולתי', 'Intracranial bleeding'],
+    variants: ['דימום במוח', 'דימום בראש', 'המטומה במוח', 'דימום סאבדורלי', 'דימום אפידורלי'],
+  },
+  skullFracture: {
+    names: ['שבר בגולגולת', 'Skull fracture'],
+    variants: ['שבר גולגולת', 'סדק בגולגולת'],
+  },
+  eczema: {
+    names: ['אקזמה', 'Eczema'],
+    variants: ['דרמטיטיס אטופית', 'עור אטופי'],
+  },
+  ingrownNail: {
+    names: ['ציפורן חודרנית', 'Ingrown toenail'],
+    variants: ['ציפורן חודרת', 'ציפורן חודרנית בבוהן', 'ingrown nail'],
+  },
+  paronychia: {
+    names: ['זיהום סביב הציפורן', 'Paronychia'],
+    variants: ['דלקת סביב הציפורן', 'מורסה ליד הציפורן', 'פרוניכיה'],
+  },
+  nailBruise: {
+    names: ['שטף דם מתחת לציפורן', 'Subungual hematoma'],
+    variants: ['דם מתחת לציפורן', 'מכה בציפורן'],
+  },
+  nailFungus: {
+    names: ['פטרייה בציפורן', 'Onychomycosis'],
+    variants: ['פטריה בציפורן', 'פטרת ציפורניים', 'פטרת הציפורן'],
+  },
+  impetigo: {
+    names: ['אימפטיגו', 'סעפת', 'Impetigo'],
+    variants: ['אימפטגו', 'אימפטיגו בידיים'],
+  },
+  herpes: {
+    names: ['הרפס', 'Herpes'],
+    variants: ['הרפס בשפתיים', 'שלבקת', 'cold sore'],
+  },
+  burn: {
+    names: ['כוויה', 'כווייה', 'כוויה מדרגה שנייה', 'Burn'],
+    variants: ['כוויה ביד', 'כוויה מדרגה 2', 'כוויה דרגה 2', 'כוויית מים רותחים', 'כוויה ממים רותחים', 'scald'],
+  },
+  frictionBlister: {
+    names: ['שלפוחית מחיכוך', 'Friction blister'],
+    variants: ['שלפוחית חיכוך', 'יבלת מחיכוך'],
+  },
+  insectBite: {
+    names: ['עקיצת חרק', 'עקיצות חרקים', 'Insect bite'],
+    variants: ['עקיצה', 'עקיצות', 'עקיצת יתוש', 'עקיצות יתושים', 'עקיצות פשפשים', 'תגובה לעקיצה', 'bug bites'],
+  },
+  scabies: {
+    names: ['גרדת', 'סקביאס', 'Scabies'],
+    variants: ['קרדית הגרדת'],
+  },
+  seasonalAllergy: {
+    names: ['אלרגיה עונתית', 'קדחת השחת', 'Hay fever'],
+    variants: ['אלרגיה לאבק', 'אלרגיה לאבקת פרחים', 'אלרגיה'],
+  },
+  sinusitis: {
+    names: ['סינוסיטיס', 'דלקת בסינוסים', 'Sinusitis'],
+    variants: ['דלקת סינוסים', 'סינוסים'],
+  },
+  toothAvulsion: {
+    names: ['שן שיצאה ממקומה', 'חבלה דנטלית', 'Tooth avulsion'],
+    variants: ['טראומה דנטלית', 'טראומה בשיניים', 'שן עקורה', 'שן שנעקרה', 'שן שנפלה', 'שן שיצאה', 'חבלה בשן', 'חבלה בשיניים', 'פגיעה בשן', 'אבולסיה'],
+  },
+  toothFracture: {
+    names: ['שבר בשן', 'Tooth fracture'],
+    variants: ['שן שבורה', 'סדק בשן'],
+  },
+  looseTooth: {
+    names: ['שן מתנדנדת', 'Tooth luxation'],
+    variants: ['שן רופפת', 'שן מתנועעת'],
+  },
+  jawFracture: {
+    names: ['שבר בלסת', 'Jaw fracture'],
+    variants: ['שבר לסת', 'לסת שבורה'],
+  },
+  kneeLigamentInjury: {
+    names: ['קרע ברצועה בברך', 'פגיעה ברצועות הברך', 'Knee ligament injury'],
+    variants: ['קרע ברצועה', 'קרע ברצועה הצולבת', 'קרע ברצועות הברך', 'רצועה קרועה', 'רצועה צולבת', 'נקע בברך', 'פגיעה ברצועה', 'ACL'],
+  },
+  meniscusTear: {
+    names: ['קרע במניסקוס', 'Meniscus tear'],
+    variants: ['פגיעה במניסקוס', 'מניסקוס'],
+  },
+  kneeFracture: {
+    names: ['שבר בברך', 'Knee fracture'],
+    variants: ['שבר בפיקה', 'שבר בפיקת הברך'],
+  },
+  patellaDislocation: {
+    names: ['פריקת פיקה', 'Patellar dislocation'],
+    variants: ['פריקה של הפיקה', 'פריקת פיקת הברך', 'פריקה בברך', 'פיקה שיצאה מהמקום'],
+  },
+  muscleSoreness: {
+    names: ['כאבי שרירים אחרי מאמץ', 'כאב שרירים מאוחר', 'Muscle soreness'],
+    variants: ['כאבי שרירים', 'כאב שרירים', 'כאב שרירי', 'שרירים תפוסים', 'עומס על השרירים', 'DOMS'],
+  },
+  muscleTear: {
+    names: ['קרע בשריר', 'Muscle tear'],
+    variants: ['קרע שריר', 'שריר קרוע', 'מתיחת שריר'],
+  },
+  stressFracture: {
+    names: ['שבר מאמץ', 'Stress fracture'],
+    variants: ['שברי מאמץ', 'שבר הליכה', 'סדק בעצם', 'שין ספלינט', 'shin splints'],
+  },
+  rhabdomyolysis: {
+    names: ['תמס שריר', 'פירוק שריר', 'רבדומיוליזיס', 'Rhabdomyolysis'],
+    variants: ['תמס שרירים', 'פירוק שרירים', 'התפרקות שריר', 'התפרקות שרירים', 'רבדומיוליזה', 'רבדו', 'rhabdo'],
+  },
+  superficialWound: {
+    names: ['חתך שטחי', 'פצע שטחי', 'Superficial wound'],
+    variants: ['חתך', 'חתך ביד', 'פצע חתך', 'שפשוף', 'פציעה שטחית'],
+  },
+  woundForeignBody: {
+    names: ['גוף זר בפצע', 'Foreign body in a wound'],
+    variants: ['גוף זר', 'לכלוך בפצע', 'שבב מתכת בפצע'],
+  },
 } as const satisfies Record<string, MedicalTerm>;

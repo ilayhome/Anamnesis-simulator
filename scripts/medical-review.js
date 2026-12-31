@@ -41,7 +41,8 @@ const { problems } = require('@/data/parade/problems');
 const { soldiers } = require('@/data/parade/soldiers');
 // Soldiers change in every sick parade, so each problem is shown with one example.
 const paradeCases = problems.map((problem, index) => {
-  const soldier = soldiers.find(({ sex }, i) => i >= index && (!problem.sex || sex === problem.sex));
+  const suitable = soldiers.filter(({ sex }) => !problem.sex || sex === problem.sex);
+  const soldier = suitable[index % suitable.length];
   return buildParadeCase(`parade-${problem.id}-${soldiers.indexOf(soldier)}`, problem, soldier);
 });
 const cases = [...caseFiles.map((name) => require(`@/data/cases/${name}`)[name]), ...paradeCases];
@@ -52,7 +53,8 @@ const TOPICS = {
   relieving: 'מה מקל', painkillers: 'משככי כאבים שנלקחו', triggers: 'מה גרם או קדם לזה', fever: 'חום והזעה', generalSymptoms: 'חולשה, סחרחורת, עילפון',
   nauseaVomiting: 'בחילה והקאה', bleeding: 'דימום', heartburn: 'צרבת', hydration: 'שתייה והתייבשות', appetite: 'תיאבון ואכילה', bowel: 'יציאות',
   bloating: 'נפיחות בבטן', urination: 'שתן', testicularSymptoms: 'כאב באשכים', chestBreathing: 'כאב בחזה וקוצר נשימה', cough: 'שיעול וצפצופים',
-  throat: 'גרון ובליעה', neurological: 'תסמינים נוירולוגיים', neckStiffness: 'התקשות בעורף', progress: 'איך עכשיו', inhaler: 'שימוש במשאף', pregnancy: 'היריון ומחזור',
+  throat: 'גרון ובליעה', eyes: 'עיניים וראייה', ears: 'אוזניים ושמיעה', nose: 'אף ונזלת', teeth: 'שיניים', discharge: 'הפרשות',
+  vaccinations: 'חיסונים', otherComplaints: 'תלונות נוספות', medicalProfile: 'פרופיל ומגבלות רפואיות', neurological: 'תסמינים נוירולוגיים', neckStiffness: 'התקשות בעורף', progress: 'איך עכשיו', inhaler: 'שימוש במשאף', pregnancy: 'היריון ומחזור',
   injury: 'חבלה או פציעה', previousEpisodes: 'אירועים קודמים', exposure: 'מקרים דומים בסביבה', medicalHistory: 'מחלות רקע', medications: 'תרופות קבועות',
   allergies: 'אלרגיות', surgeries: 'ניתוחים ואשפוזים', familyHistory: 'מחלות במשפחה', diagnosisGuess: 'המטופל נשאל על אבחנה', substances: 'עישון, אלכוהול וסמים',
 };
@@ -215,7 +217,7 @@ const intro = [
     ['רמז', `${PENALTIES.hint} נקודות פחות`],
     ...restricted.map(([id, levels]) => [
       `סמכות: ${management.treatments[id]}`,
-      `${levels.map((level) => management.trainingLevels[level]).join(', ')}. ${management.trainingLevels.basicMedic}: רק אחרי התייעצות עם רופא או פרמדיק`,
+      `${levels.map((level) => management.trainingLevels[level]).join(', ')}. ${management.trainingLevels.basicMedic}: רק אחרי התייעצות עם רופא, אח או פרמדיק`,
     ]),
     ['סמכות: שאר הטיפולים', 'פתוחים לכל הרמות במשחק. נדרשת בדיקה מול הכללים בפועל.'],
   ]),

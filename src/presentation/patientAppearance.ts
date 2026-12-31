@@ -127,7 +127,7 @@ export const soldierLooks: readonly Pick<PatientAppearance, 'skin' | 'hair' | 'h
   { skin: '#E8B893', hair: '#6B4A2E', hairstyle: 'buzz' },
 ];
 
-type Look = Pick<PatientAppearance, 'expression' | 'pose' | 'injuredLimb'>;
+type Look = Pick<PatientAppearance, 'expression' | 'pose' | 'injuredLimb' | 'rash'>;
 const look = (stable: ExpressionId, pose: PoseId, better: ExpressionId = 'calm'): Look => ({
   expression: { stable, worse: 'weak', better },
   pose: { stable: pose, worse: 'slumped', better: 'rest' },
@@ -146,6 +146,24 @@ export const problemLooks: Record<string, Look> = {
   foot: { ...look('mildPain', 'rest'), injuredLimb: 'leg' },
   fever: look('unwell', 'slumped', 'mildPain'),
   groin: look('strongPain', 'holdingBelly', 'mildPain'),
+  ear: look('mildPain', 'rest'),
+  eye: look('mildPain', 'rest'),
+  splash: look('strongPain', 'rest', 'mildPain'),
+  headInjury: look('unwell', 'slumped', 'mildPain'),
+  cold: look('unwell', 'rest'),
+  tooth: look('mildPain', 'rest'),
+  fungus: { ...look('mildPain', 'rest'), injuredLimb: 'leg' },
+  nail: { ...look('mildPain', 'rest'), injuredLimb: 'leg' },
+  crusts: { ...look('mildPain', 'scratching'), rash: true },
+  scald: look('strongPain', 'holdingWrist', 'mildPain'),
+  rash: { ...look('mildPain', 'scratching'), rash: true },
+  cut: look('calm', 'rubbingHands'),
+  knee: { ...look('strongPain', 'rest', 'mildPain'), injuredLimb: 'leg' },
+  legs: { ...look('mildPain', 'rest'), injuredLimb: 'leg' },
+  // The same look as `legs`: only the history tells them apart.
+  darkUrine: { ...look('mildPain', 'rest'), injuredLimb: 'leg' },
+  burning: look('mildPain', 'holdingBelly'),
+  stinging: look('mildPain', 'rest'),
 };
 
 export function appearanceOf(caseId: string): PatientAppearance {

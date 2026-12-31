@@ -11,7 +11,7 @@ fictional patient, examines, diagnoses and treats them, and gets a scored debrie
 Phases 1–4: Hebrew patient conversation, vital signs, body map, diagnosis, treatment and referral,
 a patient whose condition changes, debriefing, XP, hints, a timed mode, sound and vibration.
 It also has a patient record, a guide for new players, achievements and a summary to share.
-There are eight draft cases, and a sick parade with eleven more draft problems. The player can also
+There are eight draft cases, and a sick parade with 28 more draft problems. The player can also
 write a visit note.
 See [docs/ROADMAP.md](docs/ROADMAP.md). To try it on a phone, see
 [docs/PREVIEW.md](docs/PREVIEW.md).
