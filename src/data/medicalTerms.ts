@@ -133,4 +133,56 @@ export const medicalTerms = {
     names: ['גוף זר בדרכי האוויר', 'חנק מגוף זר', 'Foreign body aspiration'],
     variants: ['גוף זר', 'חנק', 'נחנקה מאוכל', 'choking'],
   },
+  migraine: {
+    names: ['מיגרנה', 'Migraine'],
+    variants: ['מיגרנה עם אאורה', 'צילחה', 'צלחה'],
+  },
+  facialPalsy: {
+    names: ['שיתוק עצב הפנים', 'שיתוק על שם בל', 'Bell palsy'],
+    variants: ['שיתוק בל', 'שיתוק פנים', 'שיתוק בפנים', 'bells palsy'],
+  },
+  brainTumor: {
+    names: ['גידול במוח', 'Brain tumor'],
+    variants: ['גידול מוחי', 'גידול בראש'],
+  },
+  heatStroke: {
+    names: ['מכת חום', 'Heat stroke'],
+    variants: ['מכת שמש', 'מכת חום ממאמץ', 'heatstroke'],
+  },
+  heatExhaustion: {
+    names: ['תשישות חום', 'התייבשות', 'Heat exhaustion'],
+    variants: ['אפיסת כוחות', 'אפיסת כוחות מחום', 'dehydration'],
+  },
+  meningitis: {
+    names: ['דלקת קרום המוח', 'Meningitis'],
+    variants: ['דלקת קרומי המוח', 'דלקת בקרום המוח', 'מנינגיטיס'],
+  },
+  hyponatremia: {
+    names: ['היפונתרמיה', 'נתרן נמוך בדם', 'Hyponatremia'],
+    variants: ['נתרן נמוך', 'הרעלת מים', 'חוסר במלחים'],
+  },
+  wristFracture: {
+    names: ['שבר בשורש כף היד', 'שבר באמה', 'Wrist fracture'],
+    variants: ['שבר', 'שבר ביד', 'שבר ברדיוס', 'שבר בכף היד', 'יד שבורה', 'שבר קולס', 'קולס', 'fracture', 'broken wrist'],
+  },
+  sprain: {
+    names: ['נקע', 'קרע ברצועה', 'Sprain'],
+    variants: ['נקע ביד', 'מתיחה ברצועה', 'פגיעה ברצועה', 'פגיעה ברצועות'],
+  },
+  dislocation: {
+    names: ['פריקה', 'Dislocation'],
+    variants: ['פריקת מפרק', 'פריקה של שורש כף היד', 'יד פרוקה', 'פרק שיצא מהמקום'],
+  },
+  contusion: {
+    names: ['חבלת רקמות רכות', 'מכה יבשה', 'Contusion'],
+    variants: ['חבלה ברקמות רכות', 'שטף דם', 'המטומה'],
+  },
+  nerveInjury: {
+    names: ['פגיעה בעצב', 'Nerve injury'],
+    variants: ['פגיעה עצבית', 'פגיעת עצב', 'לחץ על עצב'],
+  },
+  tendonInjury: {
+    names: ['פגיעה בגיד', 'Tendon injury'],
+    variants: ['קרע בגיד', 'פגיעת גיד', 'גיד קרוע'],
+  },
 } as const satisfies Record<string, MedicalTerm>;

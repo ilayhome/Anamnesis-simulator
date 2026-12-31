@@ -27,6 +27,8 @@ export const treatments = {
   'treat.laxative': 'תרופה משלשלת',
   'treat.antidiarrheal': 'תרופה נגד שלשול',
   'treat.antacid': 'תרופה נגד צרבת',
+  'treat.cooling': 'קירור הגוף',
+  'treat.immobilization': 'קיבוע גפה',
   'treat.activity': 'עידוד פעילות גופנית',
 } as const;
 

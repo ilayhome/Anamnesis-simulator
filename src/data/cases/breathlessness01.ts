@@ -46,6 +46,7 @@ export const breathlessness01: MedicalCase = {
       pregnancy: 'לא, אני לא בהיריון. המחזור היה בזמן, ואני לא לוקחת גלולות.',
       chestBreathing: 'כן, קשה לי לנשום, בעיקר להוציא את האוויר. החזה לחוץ, אבל אין כאב חד.',
       cough: 'כן, אני משתעלת שיעול יבש, ויש לי צפצופים כשאני נושפת.',
+      neurological: 'לא, אין נימול או חולשה. קשה לי לדבר רק בגלל הנשימה.',
       inhaler: 'היה לי פעם משאף, כשהייתי ילדה. כבר שנים שאין לי, אז לא לקחתי כלום.',
       throat: 'הגרון קצת מגורה מהצינון, אבל אני בולעת רגיל.',
       progress: 'עדיין קשה לי לנשום.',
@@ -131,6 +132,8 @@ export const breathlessness01: MedicalCase = {
       'treat.laxative': { verdict: 'unnecessary', rationale: 'אין עצירות.' },
       'treat.antidiarrheal': { verdict: 'unnecessary', rationale: 'אין שלשול.' },
       'treat.antacid': { verdict: 'unnecessary', rationale: 'אין צרבת.' },
+      'treat.cooling': { verdict: 'unnecessary', rationale: 'חום הגוף אינו הבעיה.' },
+      'treat.immobilization': { verdict: 'unnecessary', rationale: 'אין פגיעה בגפה.' },
       'treat.activity': { verdict: 'unsafe', rationale: 'מאמץ עלול להחמיר את קוצר הנשימה.' },
     },
     dispositions: {

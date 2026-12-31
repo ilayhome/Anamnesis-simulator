@@ -59,6 +59,8 @@ const EXAMINATION_ANSWERS: Partial<Record<ExaminationId, readonly TopicId[]>> = 
   'exam.abdomenPalpation': ['location', 'touchPain'],
   'exam.throat': ['throat'],
   'exam.lungAuscultation': ['chestBreathing'],
+  'exam.faceAndSpeech': ['neurological'],
+  'exam.limbStrength': ['neurological'],
 };
 
 export function createVirtualPatient(profile: HiddenProfile): VirtualPatient {

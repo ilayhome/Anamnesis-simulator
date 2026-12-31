@@ -47,6 +47,7 @@ export const itching01: MedicalCase = {
       chestBreathing: 'כן, קשה לי לנשום והחזה לחוץ.',
       cough: 'אני משתעלת קצת, ויש צפצופים בנשימה.',
       throat: 'הגרון מרגיש סגור, הקול שלי צרוד וקשה לי לבלוע.',
+      neurological: 'אין נימול או חולשה בצד אחד. הקול צרוד, אבל אני מוצאת את המילים.',
       inhaler: 'לא, אין לי משאף.',
       progress: 'זה לא עובר, אני מפחדת.',
       injury: 'לא, לא קיבלתי מכה.',
@@ -130,6 +131,8 @@ export const itching01: MedicalCase = {
       'treat.laxative': { verdict: 'unnecessary', rationale: 'אין עצירות.' },
       'treat.antidiarrheal': { verdict: 'unnecessary', rationale: 'אין שלשול.' },
       'treat.antacid': { verdict: 'unnecessary', rationale: 'אין צרבת.' },
+      'treat.cooling': { verdict: 'unnecessary', rationale: 'חום הגוף תקין.' },
+      'treat.immobilization': { verdict: 'unnecessary', rationale: 'אין פגיעה בגפה.' },
       'treat.activity': { verdict: 'unsafe', rationale: 'קימה או מאמץ בלחץ דם נמוך עלולים לגרום לקריסה.' },
     },
     dispositions: {

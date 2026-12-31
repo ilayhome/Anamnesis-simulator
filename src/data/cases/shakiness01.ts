@@ -47,6 +47,7 @@ export const shakiness01: MedicalCase = {
       chestBreathing: 'אין כאב בחזה ואין קוצר נשימה. רק הלב דופק מהר.',
       cough: 'לא, אני לא משתעל.',
       throat: 'הגרון בסדר, אני בולע רגיל.',
+      neurological: 'אין חולשה בצד אחד. יש נימול קל סביב הפה, וקשה לי למצוא מילים.',
       inhaler: 'לא, אין לי משאף.',
       progress: 'אותו דבר, אני עדיין רועד.',
       injury: 'לא נפלתי ולא קיבלתי מכה.',
@@ -130,6 +131,8 @@ export const shakiness01: MedicalCase = {
       'treat.laxative': { verdict: 'unnecessary', rationale: 'אין עצירות.' },
       'treat.antidiarrheal': { verdict: 'unnecessary', rationale: 'אין שלשול.' },
       'treat.antacid': { verdict: 'unnecessary', rationale: 'אין צרבת.' },
+      'treat.cooling': { verdict: 'unnecessary', rationale: 'חום הגוף תקין.' },
+      'treat.immobilization': { verdict: 'unnecessary', rationale: 'אין פגיעה בגפה.' },
       'treat.activity': { verdict: 'unsafe', rationale: 'פעילות גופנית מורידה את הסוכר עוד יותר.' },
     },
     dispositions: {

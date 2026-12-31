@@ -48,6 +48,27 @@ const appearances: Record<string, PatientAppearance> = {
     rash: true,
     expression: { stable: 'respiratoryDistress', worse: 'weak', better: 'calm' },
   },
+  'weakness-01': {
+    skin: '#EBC4A6',
+    hair: '#C9CCD3',
+    hairstyle: 'long',
+    shirt: '#5C7FA3',
+    expression: { stable: 'mildPain', worse: 'weak', better: 'calm' },
+  },
+  'dizziness-01': {
+    skin: '#D88F6C',
+    hair: '#4A3222',
+    hairstyle: 'short',
+    shirt: '#D9822B',
+    expression: { stable: 'unwell', worse: 'weak', better: 'calm' },
+  },
+  'arm-pain-01': {
+    skin: '#B97A56',
+    hair: '#1E1715',
+    hairstyle: 'long',
+    shirt: '#3C9A8F',
+    expression: { stable: 'strongPain', worse: 'strongPain', better: 'mildPain' },
+  },
   'breathlessness-01': {
     skin: '#D9A07A',
     hair: '#6B3F2A',

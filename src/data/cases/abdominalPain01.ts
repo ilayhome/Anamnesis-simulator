@@ -45,6 +45,7 @@ export const abdominalPain01: MedicalCase = {
       testicularSymptoms: 'לא, אין לי שם כאב או נפיחות.',
       chestBreathing: 'לא, בחזה ובנשימה הכול בסדר.',
       cough: 'לא, אני לא משתעל ואין צפצופים.',
+      neurological: 'לא, אין נימול או חולשה בצד אחד.',
       inhaler: 'לא, אין לי משאף ואף פעם לא היה לי.',
       pregnancy: 'זה לא רלוונטי אצלי.',
       throat: 'לא, הגרון בסדר.',
@@ -133,6 +134,8 @@ export const abdominalPain01: MedicalCase = {
       'treat.laxative': { verdict: 'unsafe', rationale: 'תרופה משלשלת עלולה להזיק כשיש חשד לדלקת התוספתן.' },
       'treat.antidiarrheal': { verdict: 'unnecessary', rationale: 'אין שלשול.' },
       'treat.antacid': { verdict: 'unnecessary', rationale: 'אין צרבת, והטיפול לא מתאים לכאב הזה.' },
+      'treat.cooling': { verdict: 'unnecessary', rationale: 'חום הגוף מוגבר רק מעט.' },
+      'treat.immobilization': { verdict: 'unnecessary', rationale: 'אין פגיעה בגפה.' },
       'treat.activity': { verdict: 'unnecessary', rationale: 'תנועה מחמירה את הכאב.' },
     },
     dispositions: {

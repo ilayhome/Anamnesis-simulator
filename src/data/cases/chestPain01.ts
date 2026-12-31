@@ -47,6 +47,7 @@ export const chestPain01: MedicalCase = {
       chestBreathing: 'קצת קשה לי לנשום, ויש לי לחץ חזק בחזה.',
       cough: 'לא, אני לא משתעל.',
       throat: 'לא, הגרון בסדר.',
+      neurological: 'יד שמאל קצת כבדה, אבל אני מזיז אותה רגיל. הדיבור בסדר.',
       inhaler: 'לא, אין לי משאף.',
       progress: 'אותו דבר, הלחץ עדיין שם.',
       injury: 'לא, לא קיבלתי מכה.',
@@ -131,6 +132,8 @@ export const chestPain01: MedicalCase = {
       'treat.laxative': { verdict: 'unnecessary', rationale: 'אין עצירות.' },
       'treat.antidiarrheal': { verdict: 'unnecessary', rationale: 'אין שלשול.' },
       'treat.antacid': { verdict: 'unnecessary', rationale: 'הכאב לא מתאים לצרבת, והניסיון עלול לעכב פינוי.' },
+      'treat.cooling': { verdict: 'unnecessary', rationale: 'חום הגוף תקין.' },
+      'treat.immobilization': { verdict: 'unnecessary', rationale: 'אין פגיעה בגפה.' },
       'treat.activity': { verdict: 'unsafe', rationale: 'מאמץ מעמיס על הלב ועלול להחמיר את הפגיעה.' },
     },
     dispositions: {

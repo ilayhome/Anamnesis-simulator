@@ -1,8 +1,11 @@
 import { abdominalPain01 } from '@/data/cases/abdominalPain01';
+import { armPain01 } from '@/data/cases/armPain01';
 import { breathlessness01 } from '@/data/cases/breathlessness01';
 import { chestPain01 } from '@/data/cases/chestPain01';
+import { dizziness01 } from '@/data/cases/dizziness01';
 import { itching01 } from '@/data/cases/itching01';
 import { shakiness01 } from '@/data/cases/shakiness01';
+import { weakness01 } from '@/data/cases/weakness01';
 import { getCase, listCases } from '@/data/caseRepository';
 import { examinationIds, vitalIds } from '@/engine/clinicalActions';
 import { dispositionIds, treatmentIds } from '@/engine/managementActions';
@@ -10,7 +13,16 @@ import { mentionsTerm } from '@/engine/matchTopics';
 import { topicIds } from '@/engine/topics';
 import { createVirtualPatient } from '@/engine/virtualPatient';
 
-const cases = [abdominalPain01, shakiness01, breathlessness01, chestPain01, itching01];
+const cases = [
+  abdominalPain01,
+  shakiness01,
+  armPain01,
+  breathlessness01,
+  chestPain01,
+  weakness01,
+  dizziness01,
+  itching01,
+];
 
 test('every case is listed, without hidden data', () => {
   expect(listCases()).toEqual(cases.map((medicalCase) => medicalCase.public));
@@ -110,6 +122,37 @@ describe('a complete investigation and timely treatment scores 100', () => {
       disposition: 'refer.immediate',
       alternatives: ['אסתמה', 'התקף חרדה'],
     },
+    {
+      medicalCase: weakness01,
+      questions: ['מתי ראו אותך בסדר לאחרונה?', 'יש לך חולשה ביד?', 'את לוקחת תרופות?', 'יש לך מחלות רקע?'],
+      vitals: ['vital.bloodGlucose', 'vital.bloodPressure'],
+      exams: ['exam.faceAndSpeech', 'exam.limbStrength'],
+      diagnosis: 'שבץ',
+      treatments: ['treat.nilByMouth', 'treat.monitoring', 'treat.rest'],
+      disposition: 'refer.immediate',
+      alternatives: ['היפוגליקמיה', 'מיגרנה'],
+      condition: 'stable',
+    },
+    {
+      medicalCase: dizziness01,
+      questions: ['היית בשמש?', 'מתי זה התחיל?', 'שתית היום?', 'יש לך מחלות רקע?'],
+      vitals: ['vital.temperature', 'vital.bloodGlucose', 'vital.heartRate'],
+      exams: ['exam.consciousness', 'exam.skin'],
+      diagnosis: 'מכת חום',
+      treatments: ['treat.cooling', 'treat.monitoring', 'treat.rest'],
+      disposition: 'refer.immediate',
+      alternatives: ['התייבשות', 'דלקת קרום המוח'],
+    },
+    {
+      medicalCase: armPain01,
+      questions: ['איך נפלת?', 'את אלרגית למשהו?', 'את מצליחה להזיז את האצבעות?'],
+      vitals: ['vital.heartRate', 'vital.bloodPressure'],
+      exams: ['exam.limbInjury', 'exam.peripheralPulses', 'exam.limbStrength'],
+      diagnosis: 'שבר ביד',
+      treatments: ['treat.immobilization', 'treat.analgesia', 'treat.monitoring'],
+      disposition: 'refer.urgent',
+      alternatives: ['נקע', 'פריקה'],
+    },
   ] as const;
 
   test.each(plays.map((play) => [play.medicalCase.public.id, play] as const))('%s', async (_, play) => {
@@ -121,7 +164,7 @@ describe('a complete investigation and timely treatment scores 100', () => {
     expect((await patient.status()).condition).toBe('stable');
     await patient.treat(play.treatments);
     await patient.wait(10);
-    expect((await patient.status()).condition).toBe('better');
+    expect((await patient.status()).condition).toBe('condition' in play ? play.condition : 'better');
     const debriefing = await patient.finish({
       level: 'basicMedic',
       treatments: [],
