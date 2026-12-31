@@ -84,7 +84,7 @@ export function ExaminationPanel({ patient, results, onExamine }: Props) {
                 value={side}
                 onChange={turn}
               />
-              <BodyMap side={side} selected={region} available={available} onSelect={setRegion} />
+              <BodyMap appearance={appearanceOf(patient.id)} side={side} selected={region} available={available} onSelect={setRegion} />
               <PressableScale
                 accessibilityRole="button"
                 accessibilityState={{ selected: region === 'general' }}

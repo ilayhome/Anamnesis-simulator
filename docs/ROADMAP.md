@@ -12,6 +12,7 @@ Each phase ends with a stop for the owner's approval.
   - [x] Step 4: body map
   - [x] Step 5: XP and levels, stored on the device
   - [x] Step 6: patient pane in every section, an animation for every examination
+  - [x] Step 7: comic-book style, patients in uniform, clinic background
 - [x] **4. Progress:** statistics, settings, eight cases, saved records, changing condition, hints,
   timed mode, sound and vibration, saved unfinished cases, patient record, guide, achievements,
   summary sharing, app icon

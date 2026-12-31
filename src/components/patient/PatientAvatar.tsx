@@ -1,10 +1,11 @@
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
-import Svg, { Path, Rect } from 'react-native-svg';
+import Svg, { G, Path, Rect } from 'react-native-svg';
 
+import { clinic, INK, inked } from '@/components/drawing/comic';
 import type { PatientAppearance } from '@/presentation/patientAppearance';
-import { colors } from '@/theme';
 
+import { ShirtFront } from './Clothes';
 import { expressions, type Expression } from './expressions';
 import { Face, HairBehind, skinOf } from './PatientHead';
 import { usePatientMotion } from './usePatientMotion';
@@ -43,8 +44,9 @@ export function PatientAvatar({ appearance, size, paused = false }: Props) {
       </Animated.View>
       <Animated.View style={[StyleSheet.absoluteFill, bodyStyle]}>
         <Svg {...layer}>
-          <Rect x={84} y={126} width={32} height={40} rx={14} fill={skinOf(appearance, expression)} />
-          <Path d="M24 220c0-46 24-62 58-66 6 12 30 12 36 0 34 4 58 20 58 66z" fill={appearance.shirt} />
+          <Rect x={84} y={126} width={32} height={44} fill={skinOf(appearance, expression)} {...inked} />
+          <Path d="M20 224c0-46 26-62 62-68q18 22 36 0c36 6 62 22 62 68z" fill={appearance.shirt} {...inked} />
+          <G transform="translate(0 160)"><ShirtFront appearance={appearance} /></G>
         </Svg>
       </Animated.View>
       <Animated.View style={[StyleSheet.absoluteFill, headStyle]}>
@@ -57,5 +59,5 @@ export function PatientAvatar({ appearance, size, paused = false }: Props) {
 }
 
 const styles = StyleSheet.create({
-  frame: { overflow: 'hidden', backgroundColor: colors.surfaceRaised },
+  frame: { overflow: 'hidden', backgroundColor: clinic.wall, borderWidth: 2, borderColor: INK },
 });

@@ -36,6 +36,7 @@ React Native, Expo SDK 58, TypeScript, Expo Router. No backend, accounts, paid s
 | `src/components/`, `src/theme/` | Reusable UI and design values |
 | `src/data/medicalTerms.ts` | Accepted names of every condition, shared by all cases |
 | `src/components/patient/`, `src/presentation/` | Patient drawings (`PatientScene` is the pane at the top), poses, expressions and the look of each case |
+| `src/components/drawing/comic.ts` | The comic-book style (outlines, colors, clinic) shared by every drawing |
 | `src/components/examination/` | One animation per examination; it shows the technique, never the finding |
 | `src/components/monitor/`, `equipment/` | Vital signs monitor and device animations (SVG) |
 | `src/components/motion/` | Reusable animations (Reanimated); timing is in `src/theme/motion.ts` |

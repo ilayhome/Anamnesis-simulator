@@ -11,11 +11,12 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle, G, Line, Path, Rect } from 'react-native-svg';
 
+import { clinic, detail, INK, INK_EDGE, inked, SHADOW_OPACITY } from '@/components/drawing/comic';
 import type { TreatmentId } from '@/engine/managementActions';
 import type { PatientAppearance } from '@/presentation/patientAppearance';
-import { colors } from '@/theme';
 import type { Condition } from '@/types/medicalCase';
 
+import { ShirtFront } from './Clothes';
 import { expressions, type Expression } from './expressions';
 import { Face, HairBehind, skinOf } from './PatientHead';
 import { poses, type Pose } from './poses';
@@ -32,7 +33,8 @@ const FLOOR_HEIGHT = 22;
 export const FLOOR = FLOOR_HEIGHT / HEIGHT;
 /** Places the 200 x 200 head above the shoulders. */
 const HEAD_POSITION = 'translate(190 2) scale(0.5)';
-const LINEN = '#DCE6F5';
+/** The lower part of the wall has a darker color. */
+export const WAINSCOT = 0.42;
 
 interface Props {
   appearance: PatientAppearance;
@@ -45,7 +47,7 @@ interface Props {
   height: number;
 }
 
-/** The patient on a bed in the clinic. Shows posture and given treatments, never a measurement or a finding. */
+/** The patient on an examination bed in the clinic. Shows posture and given treatments, never a measurement or a finding. */
 export function PatientScene({ appearance, condition, talking, given, minutes, height }: Props) {
   const expression: Expression = expressions[appearance.expression[condition]];
   const pose: Pose = poses[appearance.pose[condition]];
@@ -81,10 +83,11 @@ export function PatientScene({ appearance, condition, talking, given, minutes, h
     <View style={{ width: layer.width, height }}>
       <Svg {...layer}>
         <Room minutes={minutes} />
-        {/* Raised back of the bed, and a pillow. */}
-        <Rect x={150} y={36} width={180} height={150} rx={18} fill={colors.border} />
-        <Rect x={176} y={26} width={128} height={76} rx={22} fill={LINEN} />
-        <Path d="M190 90q50 14 100 0" stroke={colors.textMuted} strokeWidth={2} strokeOpacity={0.6} fill="none" />
+        {/* Raised back of the bed, its paper sheet, and a pillow. */}
+        <Rect x={150} y={38} width={180} height={160} rx={16} fill={clinic.bed} {...inked} />
+        <Path d="M188 40h104v150H188z" fill={clinic.paper} {...inked} strokeWidth={2.5} />
+        <Rect x={178} y={24} width={124} height={70} rx={20} fill="#FFFFFF" {...inked} />
+        <Path d="M186 76q54 18 108 0" {...detail} strokeOpacity={0.4} />
       </Svg>
 
       <Animated.View style={[StyleSheet.absoluteFill, headStyle]}>
@@ -97,10 +100,10 @@ export function PatientScene({ appearance, condition, talking, given, minutes, h
 
       <Animated.View style={[StyleSheet.absoluteFill, bodyStyle]}>
         <Svg {...layer}>
-          <Rect x={230} y={62} width={20} height={34} rx={8} fill={skin} />
-          <Path d="M230 80q10 7 20 0v5q-10 7-20 0z" fill="#000000" opacity={0.12} />
-          <Path d="M186 200l-2-84c0-18 14-26 42-30 6 9 22 9 28 0 28 4 42 12 42 30l-2 84z" fill={appearance.shirt} />
-          <Path d="M226 86c4 12 24 12 28 0M200 124l4 60M280 124l-4 60" stroke="#000000" strokeOpacity={0.18} strokeWidth={2.5} fill="none" />
+          <Rect x={230} y={62} width={20} height={34} fill={skin} {...inked} strokeWidth={3} />
+          <Path d="M186 204l-2-88c0-18 14-26 44-30q12 14 24 0c30 4 44 12 44 30l-2 88z" fill={appearance.shirt} {...inked} />
+          <Path d="M262 88c22 4 32 12 32 28l-2 88h-24q6-60-6-116z" fill={INK} opacity={SHADOW_OPACITY} />
+          <G transform="translate(180 90) scale(0.6)"><ShirtFront appearance={appearance} /></G>
           {has('treat.cooling') && <CoolPacks />}
         </Svg>
       </Animated.View>
@@ -121,12 +124,14 @@ export function PatientScene({ appearance, condition, talking, given, minutes, h
 
       <View style={StyleSheet.absoluteFill}>
         <Svg {...layer}>
-          {/* Blanket. */}
-          <Path d="M132 190v-8q40-16 108-10t108 10v8z" fill={LINEN} />
-          <Path d="M176 190q8-8 20-10M284 190q-2-6-16-9" stroke={colors.textMuted} strokeWidth={2} strokeOpacity={0.6} fill="none" />
+          {/* Knees, over the front edge of the bed. */}
+          <Rect x={136} y={180} width={208} height={20} rx={6} fill={clinic.bed} {...inked} />
+          <Path d="M182 200v-14c0-26 54-26 56 0v14zM242 200v-14c2-26 56-26 56 0v14z" fill={appearance.trousers} {...inked} />
+          <Path d="M196 184q14-10 28 0M256 184q14-10 28 0" {...detail} strokeOpacity={0.5} />
           <Arm {...arm} shoulder={[196, 106]} pose={pose.left} by={swayOf('left')} />
           <Arm {...arm} shoulder={[284, 106]} pose={pose.right} by={swayOf('right')} splint={has('treat.immobilization')} />
           {has('treat.intravenousAccess') && <Drip />}
+          {talking && <SpeechBubble speech={speech} />}
         </Svg>
       </View>
     </View>
@@ -174,41 +179,67 @@ function Arm({ shoulder: [sx, sy], pose, by: [dx, dy], sway, skin, shirt, rash, 
 
   return (
     <>
-      <AnimatedLine stroke={skin} strokeWidth={15} strokeLinecap="round" animatedProps={lower} />
-      <AnimatedLine x1={sx} y1={sy} stroke={shirt} strokeWidth={24} strokeLinecap="round" animatedProps={upper} />
-      <AnimatedLine x1={sx} y1={sy} stroke="#000000" strokeOpacity={0.1} strokeWidth={24} strokeLinecap="round" animatedProps={upper} />
-      <AnimatedCircle r={10} fill={skin} stroke="#000000" strokeOpacity={0.15} strokeWidth={1.5} animatedProps={hand} />
-      {rash && <AnimatedLine stroke={colors.blood} strokeOpacity={0.55} strokeWidth={5} strokeLinecap="round" strokeDasharray="0.1 9" animatedProps={spots} />}
+      <AnimatedLine stroke={INK} strokeWidth={16 + INK_EDGE} strokeLinecap="round" animatedProps={lower} />
+      <AnimatedCircle r={11} fill={skin} {...inked} strokeWidth={3.5} animatedProps={hand} />
+      <AnimatedLine stroke={skin} strokeWidth={16} strokeLinecap="round" animatedProps={lower} />
+      <AnimatedLine x1={sx} y1={sy} stroke={INK} strokeWidth={25 + INK_EDGE} strokeLinecap="round" animatedProps={upper} />
+      <AnimatedLine x1={sx} y1={sy} stroke={shirt} strokeWidth={25} strokeLinecap="round" animatedProps={upper} />
+      {rash && <AnimatedLine stroke="#D9534A" strokeWidth={5} strokeLinecap="round" strokeDasharray="0.1 9" animatedProps={spots} />}
       {splint && (
         <>
-          <AnimatedLine stroke={LINEN} strokeWidth={20} animatedProps={board} />
-          <AnimatedLine stroke={colors.accent} strokeWidth={21} strokeDasharray="5 11" animatedProps={straps} />
+          <AnimatedLine stroke={INK} strokeWidth={26} animatedProps={board} />
+          <AnimatedLine stroke={clinic.wood} strokeWidth={20} animatedProps={board} />
+          <AnimatedLine stroke="#FFFFFF" strokeWidth={21} strokeDasharray="6 10" animatedProps={straps} />
         </>
       )}
     </>
   );
 }
 
-/** Window, cabinet, and a clock that follows the simulated time. */
+/** Clinic furniture, a kit bag, and a clock that follows the simulated time. */
 function Room({ minutes }: { minutes: number }) {
   const angle = useSharedValue(minutes);
   useEffect(() => angle.set(withTiming(minutes, { duration: 600 })), [angle, minutes]);
   const hand = useAnimatedProps(() => {
     const radians = (angle.get() / 60) * 2 * Math.PI;
-    return { x2: 96 + Math.sin(radians) * 15, y2: 44 - Math.cos(radians) * 15 };
+    return { x2: 74 + Math.sin(radians) * 13, y2: 38 - Math.cos(radians) * 13 };
   });
   return (
     <>
-      <Rect x={360} y={18} width={84} height={72} rx={6} fill="#24407A" stroke={colors.border} strokeWidth={5} />
-      <Circle cx={424} cy={38} r={8} fill={colors.text} opacity={0.75} />
-      <Path d="M402 18v72M360 54h84" stroke={colors.border} strokeWidth={4} />
-      <Rect x={368} y={122} width={76} height={50} rx={5} fill={colors.surfaceRaised} stroke={colors.border} strokeWidth={3} />
-      <Path d="M368 146h76M400 134h12M400 158h12" stroke={colors.border} strokeWidth={3} strokeLinecap="round" />
-      <Path d="M384 122v-12h12v12M414 122v-18h9v18" fill={colors.accent} opacity={0.6} />
-      <Circle cx={96} cy={44} r={23} fill={colors.text} stroke={colors.border} strokeWidth={4} />
-      <Path d="M96 26v4M96 58v4M78 44h4M110 44h4" stroke={colors.border} strokeWidth={2.5} strokeLinecap="round" />
-      <AnimatedLine x1={96} y1={44} stroke={colors.background} strokeWidth={3} strokeLinecap="round" animatedProps={hand} />
-      <Circle cx={96} cy={44} r={2.5} fill={colors.background} />
+      <Circle cx={74} cy={38} r={22} fill="#FFFFFF" {...inked} />
+      <Path d="M74 21v4M74 51v4M57 38h4M87 38h4" {...detail} />
+      <AnimatedLine x1={74} y1={38} {...inked} animatedProps={hand} />
+      <Circle cx={74} cy={38} r={3} fill={clinic.highlight} />
+      {/* Eye chart; its marks are not letters of any language. */}
+      <Path d="M108 16h34v56h-34z" fill={clinic.paper} {...inked} strokeWidth={3} />
+      <Path d="M119 24h12M119 24v10h12M116 43h6M128 43h6M115 52h4M123 52h4M131 52h4M114 61h3M120 61h3M126 61h3M132 61h3" {...detail} />
+      {/* Instrument trolley. */}
+      <Path d="M62 120v52M132 120v52M62 150h70" {...inked} />
+      <Path d="M54 112h86v10H54z" fill={clinic.metal} {...inked} strokeWidth={3} />
+      <Path d="M64 92h18v20H64z" fill="#8ED6F8" {...inked} strokeWidth={3} />
+      <Path d="M62 88h22v6H62z" fill={clinic.highlight} {...inked} strokeWidth={3} />
+      <Path d="M94 100h34v12H94z" fill="#FFFFFF" {...inked} strokeWidth={3} />
+      <Path d="M66 138h50v12H66z" fill={clinic.paper} {...inked} strokeWidth={3} />
+      <Circle cx={66} cy={176} r={5} fill={INK} />
+      <Circle cx={128} cy={176} r={5} fill={INK} />
+      {/* Medicine cabinet. */}
+      <Path d="M368 16h74v66h-74z" fill="#FFFFFF" {...inked} />
+      <Path d="M378 26h54v46h-54z" fill={clinic.paper} {...inked} strokeWidth={2.5} />
+      <Path d="M399 34h12v10h10v12h-10v10h-12V56h-10V44h10z" fill="#3C9D5D" {...inked} strokeWidth={3} />
+      {/* Kit bag. */}
+      <Path d="M388 134c0-20 38-20 38 0" {...detail} strokeWidth={5} />
+      <Path d="M370 142c0-10 6-12 14-12h48c8 0 14 2 14 12v34c0 6-4 8-10 8h-56c-6 0-10-2-10-8z" fill="#66713F" {...inked} />
+      <Path d="M370 146h76M396 146v12h16v-12M382 168h52" {...detail} />
+    </>
+  );
+}
+
+function SpeechBubble({ speech }: { speech: SharedValue<number> }) {
+  const dots = useAnimatedProps(() => ({ strokeWidth: 5 + speech.get() * 4 }));
+  return (
+    <>
+      <Path d="M146 10h44a10 10 0 0 1 10 10v14a10 10 0 0 1-10 10h-2l14 12-28-12h-28a10 10 0 0 1-10-10V20a10 10 0 0 1 10-10z" fill="#FFFFFF" {...inked} strokeWidth={3} />
+      <AnimatedPath d="M153 27h.1M168 27h.1M183 27h.1" stroke={INK} strokeLinecap="round" animatedProps={dots} />
     </>
   );
 }
@@ -217,14 +248,14 @@ function CoolPacks() {
   const mist = useLoop(false, () => withRepeat(withTiming(1, { duration: 2400 }), -1));
   const rising = useAnimatedProps(() => {
     const y = 104 - mist.get() * 16;
-    return { d: `M206 ${y}q4-5 0-10M240 ${y + 16}q4-5 0-10M274 ${y}q4-5 0-10`, opacity: 0.9 * (1 - mist.get()) };
+    return { d: `M206 ${y}q4-5 0-10M240 ${y + 16}q4-5 0-10M274 ${y}q4-5 0-10`, opacity: 1 - mist.get() };
   });
   return (
     <>
       {[194, 228, 262].map((x, index) => (
-        <Rect key={x} x={x} y={index === 1 ? 122 : 106} width={24} height={18} rx={5} fill={colors.oxygenTrace} stroke="#FFFFFF" strokeWidth={2} />
+        <Rect key={x} x={x} y={index === 1 ? 122 : 106} width={24} height={18} rx={5} fill="#8ED6F8" {...inked} strokeWidth={3} />
       ))}
-      <AnimatedPath stroke="#FFFFFF" strokeWidth={2.5} strokeLinecap="round" fill="none" animatedProps={rising} />
+      <AnimatedPath stroke="#FFFFFF" strokeWidth={3.5} strokeLinecap="round" fill="none" animatedProps={rising} />
     </>
   );
 }
@@ -234,11 +265,13 @@ function Drip() {
   const drop = useAnimatedProps(() => ({ cy: 62 + fall.get() * 12, opacity: 1 - fall.get() * 0.5 }));
   return (
     <>
-      <Path d="M344 184V14M330 14h28" stroke={colors.textMuted} strokeWidth={4} strokeLinecap="round" />
-      <Rect x={324} y={20} width={22} height={36} rx={6} fill={colors.oxygenTrace} fillOpacity={0.55} stroke={colors.text} strokeWidth={2} />
-      <Rect x={331} y={56} width={8} height={20} rx={3} fill="none" stroke={colors.text} strokeWidth={1.5} />
-      <AnimatedCircle cx={335} r={2.5} fill={colors.oxygenTrace} animatedProps={drop} />
-      <Path d="M335 76c0 50-14 62-34 72" stroke={colors.text} strokeWidth={2} fill="none" />
+      <Path d="M350 186V12M330 12h26" {...inked} strokeWidth={8} />
+      <Path d="M350 186V12M330 12h26" {...inked} stroke={clinic.metal} strokeWidth={3} />
+      <Rect x={322} y={18} width={26} height={38} rx={6} fill="#D8F1FB" {...inked} strokeWidth={3} />
+      <Path d="M324 36h22v14q0 4-4 4h-14q-4 0-4-4z" fill="#8ED6F8" />
+      <Rect x={330} y={56} width={10} height={20} rx={3} fill="#FFFFFF" {...inked} strokeWidth={2.5} />
+      <AnimatedCircle cx={335} r={2.5} fill="#3A9BD0" animatedProps={drop} />
+      <Path d="M335 76c0 50-14 62-34 72" {...detail} />
     </>
   );
 }

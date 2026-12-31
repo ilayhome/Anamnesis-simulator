@@ -2,7 +2,8 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { FLOOR, PatientScene } from '@/components/patient/PatientScene';
+import { clinic, INK } from '@/components/drawing/comic';
+import { FLOOR, PatientScene, WAINSCOT } from '@/components/patient/PatientScene';
 import { useTalking } from '@/components/patient/useTalking';
 import { he } from '@/i18n/he';
 import { appearanceOf } from '@/presentation/patientAppearance';
@@ -33,8 +34,9 @@ export function PatientPane({ caseId, session, compact }: Props) {
       onPress={() => setMinimized(!minimized)}
       style={styles.pane}
     >
-      {/* The floor continues to both edges on wide screens. */}
-      <View style={[styles.floor, { height: height * FLOOR }]} />
+      {/* The wall and floor continue to both edges on wide screens. */}
+      <View style={[styles.band, { height: height * WAINSCOT }]} />
+      <View style={[styles.band, styles.floor, { height: height * FLOOR }]} />
       <View style={styles.scene} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <PatientScene
           appearance={appearanceOf(caseId)}
@@ -45,7 +47,7 @@ export function PatientPane({ caseId, session, compact }: Props) {
           height={height}
         />
       </View>
-      <Ionicons name={minimized ? 'expand' : 'contract'} size={16} color={colors.textMuted} style={styles.icon} />
+      <Ionicons name={minimized ? 'expand' : 'contract'} size={16} color={INK} style={styles.icon} />
     </Pressable>
   );
 }
@@ -58,9 +60,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.surface,
+    backgroundColor: clinic.wall,
   },
-  floor: { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: colors.surfaceRaised },
+  band: { position: 'absolute', bottom: 0, left: 0, right: 0, borderTopWidth: 2, borderColor: INK, backgroundColor: clinic.wallShade },
+  floor: { backgroundColor: clinic.floor },
   // The drawing has fixed coordinates, so it must not be mirrored by the RTL layout.
   scene: { direction: 'ltr' },
   icon: { position: 'absolute', bottom: spacing.xs, end: spacing.sm },

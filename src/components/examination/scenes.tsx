@@ -2,9 +2,9 @@ import type { ReactElement } from 'react';
 import Animated, { interpolate, useAnimatedProps, type SharedValue } from 'react-native-reanimated';
 import { Circle, Ellipse, G, Line, Path, Rect } from 'react-native-svg';
 
+import { clinic, detail, INK, INK_EDGE, inked, SHADOW_OPACITY } from '@/components/drawing/comic';
 import type { ExaminationId } from '@/engine/clinicalActions';
 import type { PatientAppearance } from '@/presentation/patientAppearance';
-import { colors } from '@/theme';
 import { duration } from '@/theme/motion';
 
 import {
@@ -15,13 +15,14 @@ import {
   Drawing,
   Forearm,
   GloveFingers,
+  GLOVE,
   GloveHand,
-  LINE,
   Magnifier,
   Moving,
   Penlight,
   Portrait,
   Rings,
+  Shoulders,
   Stage,
   StethoscopeHead,
 } from './parts';
@@ -60,10 +61,10 @@ function Consciousness({ progress, appearance }: SceneProps) {
     <Stage>
       <Drawing>
         <G transform="translate(30 44) scale(0.8)"><Portrait appearance={appearance} talking /></G>
-        <AnimatedPath d="M18 16h54a10 10 0 0 1 10 10v20a10 10 0 0 1-10 10H40L26 68V56h-8A10 10 0 0 1 8 46V26a10 10 0 0 1 10-10z" fill={colors.accent} animatedProps={question} />
-        <AnimatedPath d="M38 31c1-8 14-8 13 1 0 5-6 5-6 10M45 49h.1" stroke={colors.onAccent} strokeWidth={5} strokeLinecap="round" fill="none" animatedProps={question} />
-        <AnimatedPath d="M128 14h54a10 10 0 0 1 10 10v20a10 10 0 0 1-10 10h-8v12l-14-12h-32a10 10 0 0 1-10-10V24a10 10 0 0 1 10-10z" fill={colors.text} animatedProps={answer} />
-        <AnimatedPath d="M138 34h.1M155 34h.1M172 34h.1" stroke={colors.background} strokeWidth={9} strokeLinecap="round" animatedProps={answer} />
+        <AnimatedPath d="M18 16h54a10 10 0 0 1 10 10v20a10 10 0 0 1-10 10H40L26 68V56h-8A10 10 0 0 1 8 46V26a10 10 0 0 1 10-10z" fill={clinic.highlight} {...inked} animatedProps={question} />
+        <AnimatedPath d="M38 31c1-8 14-8 13 1 0 5-6 5-6 10M45 49h.1" stroke="#FFFFFF" strokeWidth={5} strokeLinecap="round" fill="none" animatedProps={question} />
+        <AnimatedPath d="M128 14h54a10 10 0 0 1 10 10v20a10 10 0 0 1-10 10h-8v12l-14-12h-32a10 10 0 0 1-10-10V24a10 10 0 0 1 10-10z" fill="#FFFFFF" {...inked} animatedProps={answer} />
+        <AnimatedPath d="M138 34h.1M155 34h.1M172 34h.1" stroke={INK} strokeWidth={9} strokeLinecap="round" animatedProps={answer} />
       </Drawing>
     </Stage>
   );
@@ -82,13 +83,14 @@ function Throat({ progress, appearance }: SceneProps) {
   return (
     <Stage>
       <Drawing>
-        <Path d="M10 0h180v90c0 60-40 100-90 100S10 150 10 90z" fill={appearance.skin} />
-        <Path d="M88 14c-6 12-2 18 12 18s18-6 12-18" stroke={LINE} strokeOpacity={0.4} strokeWidth={4} strokeLinecap="round" fill="none" />
-        <Ellipse cx={100} cy={102} rx={56} ry={50} fill="#5A1F24" stroke="#C4666B" strokeWidth={8} />
-        <Path d="M58 74q42-26 84 0l-6 12q-36-14-72 0z" fill="#FFFFFF" />
-        <Path d="M94 82c0 20 12 20 12 0" fill="#D9777F" />
-        <Path d="M62 132c4-28 72-28 76 0-18 24-58 24-76 0z" fill="#D9777F" />
-        <Path d="M100 116v22" stroke="#A94E58" strokeWidth={3} strokeLinecap="round" />
+        <Path d="M10-10h180V90c0 60-40 100-90 100S10 150 10 90z" fill={appearance.skin} {...inked} />
+        <Path d="M88 14c-6 12-2 18 12 18s18-6 12-18" {...detail} strokeWidth={4} />
+        <Ellipse cx={100} cy={102} rx={56} ry={50} fill="#7A1F2B" {...inked} strokeWidth={12} />
+        <Ellipse cx={100} cy={102} rx={56} ry={50} fill="none" stroke="#D9656B" strokeWidth={5} />
+        <Path d="M58 74q42-26 84 0l-6 12q-36-14-72 0z" fill="#FFFFFF" {...inked} strokeWidth={3} />
+        <Path d="M94 82c0 20 12 20 12 0" fill="#F07C82" {...inked} strokeWidth={3} />
+        <Path d="M62 132c4-28 72-28 76 0-18 24-58 24-76 0z" fill="#F07C82" {...inked} strokeWidth={3} />
+        <Path d="M100 116v22" {...detail} />
       </Drawing>
       <Moving progress={progress} at={[0, 0.3, 0.65, 1]} x={[170, 82, 116, 100]} y={[170, 96, 100, 92]}><Penlight /></Moving>
     </Stage>
@@ -120,7 +122,7 @@ function BellyPalpation({ progress, appearance }: SceneProps) {
     <Stage>
       <Drawing>
         <Belly appearance={appearance} />
-        <Path d="M100 58v112M50 112h100" stroke={LINE} strokeOpacity={0.3} strokeWidth={2} strokeDasharray="6 6" />
+        <Path d="M100 58v112M50 112h100" {...detail} strokeOpacity={0.5} strokeDasharray="6 6" />
       </Drawing>
       <Moving progress={progress} {...QUADRANTS}><Rings progress={progress} count={4} /></Moving>
       <Moving progress={progress} {...QUADRANTS} taps={4}><GloveHand /></Moving>
@@ -144,7 +146,7 @@ function Pulses({ progress, appearance }: SceneProps) {
     <Stage>
       <Drawing>
         <Forearm appearance={appearance} />
-        <Rings progress={progress} count={5} x={112} y={112} color={colors.blood} />
+        <Rings progress={progress} count={5} x={112} y={112} color="#C92F3A" />
       </Drawing>
       {/* The wrist first, then a fingertip for capillary refill. */}
       <Moving progress={progress} at={[0, 0.15, 0.6, 0.78, 1]} x={[130, 112, 112, 26, 26]} y={[190, 114, 114, 114, 114]}><GloveFingers /></Moving>
@@ -193,16 +195,17 @@ function Pupils({ progress, appearance }: SceneProps) {
     <Stage>
       <Drawing>
         <Rect width={200} height={200} fill={appearance.skin} />
-        <Path d="M18 58q32-18 62-4M182 58q-32-18-62-4" stroke={LINE} strokeWidth={8} strokeLinecap="round" fill="none" />
-        <Path d="M96 100q-10 34 6 38" stroke={LINE} strokeOpacity={0.35} strokeWidth={4} strokeLinecap="round" fill="none" />
+        <Path d="M18 58q32-18 62-4M182 58q-32-18-62-4" {...detail} strokeWidth={11} />
+        <Path d="M96 100q-10 34 6 38" {...detail} strokeWidth={4} />
+        <Path d="M170 0c10 60 6 140-30 200h60V0z" fill={INK} opacity={SHADOW_OPACITY} />
         {[52, 148].map((cx) => (
           <G key={cx}>
-            <Path d={`M${cx - 36} 100q36-36 72 0-36 32-72 0z`} fill="#FFFFFF" stroke={LINE} strokeWidth={3} strokeLinejoin="round" />
-            <Circle cx={cx} cy={99} r={19} fill="#7A5A3A" />
+            <Path d={`M${cx - 36} 100q36-36 72 0-36 32-72 0z`} fill="#FFFFFF" {...inked} strokeWidth={5} />
+            <Circle cx={cx} cy={99} r={19} fill="#9A6A3C" {...inked} strokeWidth={3} />
           </G>
         ))}
-        <AnimatedCircle cx={52} cy={99} fill={LINE} animatedProps={first} />
-        <AnimatedCircle cx={148} cy={99} fill={LINE} animatedProps={second} />
+        <AnimatedCircle cx={52} cy={99} fill={INK} animatedProps={first} />
+        <AnimatedCircle cx={148} cy={99} fill={INK} animatedProps={second} />
         <Path d="M58 93h.1M154 93h.1" stroke="#FFFFFF" strokeWidth={6} strokeLinecap="round" />
       </Drawing>
       <Moving progress={progress} at={[0, 0.18, 0.42, 0.6, 0.84, 1]} x={[-60, 52, 52, 148, 148, 260]} y={[150, 102, 102, 102, 102, 150]}><Penlight /></Moving>
@@ -224,9 +227,9 @@ function FaceAndSpeech({ progress, appearance }: SceneProps) {
     <Stage>
       <Drawing>
         <G transform="translate(-14 8)"><Portrait appearance={appearance} talking /></G>
-        <AnimatedLine x1={86} x2={86} y1={24} stroke={colors.accent} strokeWidth={3} strokeDasharray="7 6" animatedProps={axis} />
-        <AnimatedPath stroke={colors.accent} strokeWidth={5} strokeLinecap="round" fill="none" animatedProps={near} />
-        <AnimatedPath stroke={colors.accent} strokeWidth={5} strokeLinecap="round" fill="none" animatedProps={far} />
+        <AnimatedLine x1={86} x2={86} y1={24} stroke={clinic.highlight} strokeWidth={3} strokeDasharray="7 6" animatedProps={axis} />
+        <AnimatedPath stroke={clinic.highlight} strokeWidth={5} strokeLinecap="round" fill="none" animatedProps={near} />
+        <AnimatedPath stroke={clinic.highlight} strokeWidth={5} strokeLinecap="round" fill="none" animatedProps={far} />
       </Drawing>
     </Stage>
   );
@@ -237,11 +240,12 @@ function LimbStrength({ progress, appearance }: SceneProps) {
   return (
     <Stage>
       <Drawing>
-        <Path d="M58 210V112M142 210V112" stroke={appearance.shirt} strokeWidth={34} strokeLinecap="round" />
-        <Path d="M58 150V104M142 150V104" stroke={appearance.skin} strokeWidth={26} strokeLinecap="round" />
-        <Path d="M42 92a16 16 0 0 1 32 0v14H42zM126 92a16 16 0 0 1 32 0v14h-32z" fill={appearance.skin} stroke={LINE} strokeOpacity={0.3} strokeWidth={2.5} />
-        <Path d="M50 78v14M58 76v16M66 78v14M134 78v14M142 76v16M150 78v14" stroke={LINE} strokeOpacity={0.3} strokeWidth={2.5} strokeLinecap="round" />
-        <Path d="M100 60v56M90 72l10-12 10 12M90 104l10 12 10-12" stroke={colors.accent} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <Path d="M58 214V104M142 214V104" {...inked} strokeWidth={26 + INK_EDGE} />
+        <Path d="M58 214V104M142 214V104" {...inked} stroke={appearance.skin} strokeWidth={26} />
+        <Path d="M38 150h40v60H38zM122 150h40v60h-40zM38 162h40M122 162h40" fill={appearance.shirt} {...inked} />
+        <Path d="M41 92a17 16 0 0 1 34 0v16H41zM125 92a17 16 0 0 1 34 0v16h-34z" fill={appearance.skin} {...inked} />
+        <Path d="M50 78v14M58 76v16M66 78v14M134 78v14M142 76v16M150 78v14" {...detail} />
+        <Path d="M100 60v56M90 72l10-12 10 12M90 104l10 12 10-12" stroke={clinic.highlight} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
       </Drawing>
       {/* Both sides are pushed in the same way, because this shows the test and not its result. */}
       <Moving progress={progress} at={at} x={at.map(() => 58)} y={[30, 78, 68, 80, 68, 80, 50]}><PushingHand /></Moving>
@@ -257,7 +261,7 @@ function NeckStiffness({ progress, appearance }: SceneProps) {
   const y = [100, 100, 118, 98, 100];
   return (
     <Stage>
-      <Drawing><Path d="M24 220c0-46 24-54 58-58h36c34 4 58 12 58 58z" fill={appearance.shirt} /></Drawing>
+      <Drawing><Shoulders appearance={appearance} /></Drawing>
       <Moving progress={progress} at={at} x={at.map(() => 100)} y={y}><Portrait appearance={appearance} shoulders={false} /></Moving>
       <Moving progress={progress} at={at} x={at.map(() => 44)} y={y.map((value) => value + 2)}><GloveHand /></Moving>
       <Moving progress={progress} at={at} x={at.map(() => 156)} y={y.map((value) => value + 2)}><GloveHand flip /></Moving>
@@ -297,13 +301,15 @@ function JointRange({ progress, appearance }: SceneProps) {
   return (
     <Stage>
       <Drawing>
-        <Path d="M184 116A88 88 0 0 0 84 42" stroke={colors.accent} strokeWidth={3} strokeDasharray="7 7" fill="none" />
-        <Path d="M94 34L82 42l12 9M176 106l8 11 9-10" stroke={colors.accent} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <Path d="M184 116A88 88 0 0 0 84 42" stroke={clinic.highlight} strokeWidth={3} strokeDasharray="7 7" fill="none" />
+        <Path d="M94 34L82 42l12 9M176 106l8 11 9-10" stroke={clinic.highlight} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <AnimatedLine x1={96} y1={130} stroke={INK} strokeWidth={26 + INK_EDGE} strokeLinecap="round" animatedProps={forearm} />
+        <AnimatedCircle r={18} fill={appearance.skin} {...inked} animatedProps={hand} />
         <AnimatedLine x1={96} y1={130} stroke={appearance.skin} strokeWidth={26} strokeLinecap="round" animatedProps={forearm} />
-        <AnimatedCircle r={18} fill={appearance.skin} stroke={LINE} strokeOpacity={0.2} strokeWidth={2} animatedProps={hand} />
-        <Line x1={20} y1={100} x2={96} y2={130} stroke={appearance.shirt} strokeWidth={36} strokeLinecap="round" />
-        <AnimatedCircle r={19} fill="#8FE3D8" stroke="#3FA89B" strokeWidth={3} animatedProps={glove} />
-        <Circle cx={96} cy={130} r={7} fill={colors.accent} />
+        <Line x1={20} y1={100} x2={92} y2={128} stroke={INK} strokeWidth={36 + INK_EDGE} strokeLinecap="round" />
+        <Line x1={20} y1={100} x2={92} y2={128} stroke={appearance.shirt} strokeWidth={36} strokeLinecap="round" />
+        <AnimatedCircle r={19} fill={GLOVE} {...inked} animatedProps={glove} />
+        <Circle cx={96} cy={130} r={7} fill={clinic.highlight} {...inked} strokeWidth={3} />
       </Drawing>
     </Stage>
   );
