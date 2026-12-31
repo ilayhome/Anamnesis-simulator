@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
   centered: { textAlign: 'center' },
   hero: { alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.md },
   score: { fontSize: 64, lineHeight: 72, fontWeight: '800', textAlign: 'center' },
-  card: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface },
+  card: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   penalty: { ...typography.body, color: colors.warning },
   reportScore: { ...typography.heading, color: colors.accent },
   category: { gap: spacing.xs },

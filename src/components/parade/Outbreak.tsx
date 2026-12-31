@@ -75,6 +75,6 @@ export function OutbreakSummary({ caseIds, report }: { caseIds: readonly string[
 }
 
 const styles = StyleSheet.create({
-  card: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface },
+  card: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   label: { ...typography.body, color: colors.accent },
 });

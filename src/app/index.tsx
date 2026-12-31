@@ -63,8 +63,8 @@ const styles = StyleSheet.create({
   },
   centered: { textAlign: 'center' },
   tagline: { color: colors.textMuted },
-  level: { padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface },
+  level: { padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   menu: { gap: spacing.md },
-  disclaimer: { padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface },
+  disclaimer: { padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   disclaimerTitle: { fontWeight: '700', color: colors.warning },
 });

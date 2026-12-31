@@ -73,5 +73,5 @@ function DoctorReport({ patient }: { patient: PublicCase }) {
 const styles = StyleSheet.create({
   content: { gap: spacing.lg, paddingVertical: spacing.md },
   section: { gap: spacing.sm },
-  preview: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface },
+  preview: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
 });

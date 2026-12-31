@@ -159,7 +159,7 @@ function Results({ title, parade: { caseIds, results } }: { title: string; parad
 const styles = StyleSheet.create({
   content: { gap: spacing.md, paddingVertical: spacing.md },
   fill: { flex: 1 },
-  card: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface },
+  card: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   identity: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   result: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: minTouchSize },
   link: { ...typography.caption, color: colors.accent },

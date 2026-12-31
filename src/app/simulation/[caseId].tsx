@@ -24,7 +24,7 @@ import { TreatmentPanel } from '@/components/simulation/TreatmentPanel';
 import { VitalsPanel } from '@/components/simulation/VitalsPanel';
 import { useKeyboardVisible } from '@/components/useKeyboardVisible';
 import { getCase } from '@/data/caseRepository';
-import { examinationIds } from '@/engine/clinicalActions';
+import { examinationIds, type VitalId } from '@/engine/clinicalActions';
 import { PENALTIES } from '@/engine/scoring';
 import { isInParade } from '@/engine/parade';
 import { he } from '@/i18n/he';
@@ -53,6 +53,7 @@ function Simulation({ patient }: { patient: PublicCase }) {
   const { id } = patient;
   const { session, hasProgress, solved, trainingLevel, setTrainingLevel, actions } = useSimulation(id);
   const [section, setSection] = useState<Section>('conversation');
+  const [measuring, setMeasuring] = useState<VitalId>();
   const [confirmingRestart, setConfirmingRestart] = useState(false);
   const insets = useSafeAreaInsets();
   const { settings, changeSettings } = usePlayer();
@@ -104,6 +105,7 @@ function Simulation({ patient }: { patient: PublicCase }) {
       <KeyboardAvoidingView style={styles.fill} behavior="padding" keyboardVerticalOffset={insets.top}>
         <Header
           title={patient.patientName}
+          person
           subtitle={`${he.cases.age(patient.age)} · ${t.minute(session.status.minutes)}`}
           action={
             <>
@@ -140,7 +142,7 @@ function Simulation({ patient }: { patient: PublicCase }) {
             )
           )}
         </View>
-        <PatientPane caseId={id} session={session} compact={keyboardVisible} />
+        <PatientPane patient={patient} session={session} measuring={measuring} compact={keyboardVisible} />
         <SectionTabs active={section} onChange={setSection} />
 
         {confirmingRestart && (
@@ -162,6 +164,7 @@ function Simulation({ patient }: { patient: PublicCase }) {
             <ConversationPanel
               patient={patient}
               messages={session.messages}
+              compact={keyboardVisible}
               guide={session.mode === 'learning' ? examinationIds.filter((examination) => session.examinations[examination]) : undefined}
               onAsk={(question) => actions.ask(id, question)}
             />
@@ -172,6 +175,7 @@ function Simulation({ patient }: { patient: PublicCase }) {
               results={session.vitals}
               measuredAt={session.measuredAt}
               onMeasure={(vital) => actions.measure(id, vital)}
+              onActive={setMeasuring}
             />
           )}
           {section === 'examination' && (
@@ -243,7 +247,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.accent,
     backgroundColor: colors.surface,
   },
 });

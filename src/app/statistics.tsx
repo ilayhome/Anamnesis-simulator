@@ -77,7 +77,7 @@ function NumberCard({ label, value }: { label: string; value: number }) {
 const styles = StyleSheet.create({
   content: { gap: spacing.md, paddingVertical: spacing.md },
   fill: { flex: 1 },
-  card: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface },
+  card: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   numbers: { flexDirection: 'row', gap: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', minHeight: 36 },
   score: { ...typography.heading, color: colors.accent },

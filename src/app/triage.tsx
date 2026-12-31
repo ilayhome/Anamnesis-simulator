@@ -122,7 +122,7 @@ function Explanation({ scenario, answer, last, onNext }: ExplanationProps) {
 const styles = StyleSheet.create({
   content: { gap: spacing.md, paddingVertical: spacing.md },
   fill: { flex: 1 },
-  card: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface },
+  card: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   lateCard: { borderWidth: 1, borderColor: colors.warning },
   situation: { ...typography.heading, lineHeight: 30 },
   numbers: { flexDirection: 'row', gap: spacing.sm },

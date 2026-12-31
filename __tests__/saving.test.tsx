@@ -58,7 +58,7 @@ test('a started case continues after the app closes, and is removed once finishe
   expect(await screen.findByText(/^לא אובחנתי אף פעם/)).toBeTruthy();
   // The rebuilt patient keeps counting from the same minute.
   await ask('מתי זה התחיל?');
-  expect(await screen.findByText(new RegExp(t.minute(3)))).toBeTruthy();
+  expect(await screen.findByText(new RegExp(`· ${t.minute(3)}$`))).toBeTruthy();
 
   await fireEvent.press(screen.getByRole('tab', { name: t.diagnosis }));
   await fireEvent.changeText(screen.getByPlaceholderText(t.diagnosisPlaceholder), 'אנפילקסיס');

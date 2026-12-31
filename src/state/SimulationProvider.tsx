@@ -119,9 +119,9 @@ function useSimulationState(restored: Restored) {
         });
         const questionId = nextId.current++;
         const replyId = nextId.current++;
-        update(caseId, (session) => withMessage(session, { author: 'player', text, topics: [] }, questionId));
-        const reply = await act(caseId, 'reply', text, (session, result) =>
-          withMessage(session, { author: 'patient', ...result }, replyId),
+        update(caseId, (session) => withMessage(session, { author: 'player', text, topics: [], minute: session.status.minutes }, questionId));
+        const reply = await act(caseId, 'reply', text, (session, result, { minutes }) =>
+          withMessage(session, { author: 'patient', ...result, minute: minutes }, replyId),
         );
         if (reply?.topics.length === 0) recordUnclear(text);
       },

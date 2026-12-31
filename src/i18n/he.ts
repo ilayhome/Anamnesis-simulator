@@ -55,7 +55,8 @@ export const he = {
     examination: 'בדיקה',
     diagnosis: 'אבחנה',
     treatment: 'טיפול',
-    inputPlaceholder: 'מה לשאול?',
+    inputPlaceholder: 'שאלה למטופל...',
+    sex: { male: 'גבר', female: 'אישה' },
     send: 'שליחת השאלה',
     empty: 'אפשר להתחיל בהצגה עצמית ובשאלה פתוחה.',
     restart: 'התחלה מחדש',
@@ -211,6 +212,13 @@ export const he = {
     alternatives: (names: readonly string[]) => `אבחנות מבדלות: ${names.join(', ')}`,
     given: (names: readonly string[]) => `ניתן: ${names.join(', ')}`,
     disposition: (label: string) => `הפניה: ${label}`,
+  },
+  known: {
+    title: 'מידע קיים',
+    history: 'רקע',
+    medications: 'תרופות',
+    allergies: 'אלרגיות',
+    unknown: 'לא ידוע',
   },
   guide: {
     title: 'מדריך תשאול',

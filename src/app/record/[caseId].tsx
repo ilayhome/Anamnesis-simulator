@@ -123,7 +123,7 @@ function Entry({ label, text }: { label: string; text: string }) {
 
 const styles = StyleSheet.create({
   content: { gap: spacing.md, paddingVertical: spacing.md },
-  card: { gap: spacing.md, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface },
+  card: { gap: spacing.md, padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   item: { gap: spacing.xs },
   label: { ...typography.caption, color: colors.accent },
   measurements: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.lg },

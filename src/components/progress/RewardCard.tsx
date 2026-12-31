@@ -59,7 +59,7 @@ export function RewardCard({ reward: { xpBefore, xpAfter, newAchievements } }: {
 }
 
 const styles = StyleSheet.create({
-  card: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface },
+  card: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   achievements: { gap: spacing.sm, marginTop: spacing.sm },
   leveledUp: { borderWidth: 1, borderColor: colors.accent },
   levelUp: { ...typography.title, color: colors.accent, textAlign: 'center' },

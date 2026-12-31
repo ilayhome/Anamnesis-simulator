@@ -1,54 +1,88 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useState } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useState, type ComponentProps } from 'react';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
-import { clinic, INK } from '@/components/drawing/comic';
-import { FLOOR, PatientScene, WAINSCOT } from '@/components/patient/PatientScene';
+import { PatientScene, SCENE_RATIO, WALL } from '@/components/patient/PatientScene';
 import { useTalking } from '@/components/patient/useTalking';
+import { measuredBy, vitals, type VitalId } from '@/engine/clinicalActions';
 import { he } from '@/i18n/he';
 import { appearanceOf } from '@/presentation/patientAppearance';
 import type { Session } from '@/state/SimulationProvider';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, SHORT_SCREEN, spacing, typography } from '@/theme';
+import type { PublicCase } from '@/types/medicalCase';
 
-const FULL_HEIGHT = 136;
+const t = he.simulation;
+const FULL_HEIGHT = 164;
 const SMALL_HEIGHT = 72;
-/** On screens shorter than this, the pane starts small. */
-const SHORT_SCREEN = 720;
+/** The same as in `Screen`. */
+const MAX_WIDTH = 640;
 
 interface Props {
-  caseId: string;
+  patient: PublicCase;
   session: Session;
+  /** Its result stays hidden until the device has finished. */
+  measuring?: VitalId;
   /** Smaller while typing, so the conversation keeps its space. */
   compact: boolean;
 }
 
+const shownVitals: { id: VitalId; icon: ComponentProps<typeof Ionicons>['name'] }[] = [
+  { id: 'vital.heartRate', icon: 'heart-outline' },
+  { id: 'vital.bloodPressure', icon: 'speedometer-outline' },
+  { id: 'vital.oxygenSaturation', icon: 'water-outline' },
+  { id: 'vital.temperature', icon: 'thermometer-outline' },
+];
+
 /** Keeps the patient in view in every section. A press makes it smaller or larger. */
-export function PatientPane({ caseId, session, compact }: Props) {
-  const [minimized, setMinimized] = useState(useWindowDimensions().height < SHORT_SCREEN);
+export function PatientPane({ patient, session, measuring, compact }: Props) {
+  const window = useWindowDimensions();
+  const [minimized, setMinimized] = useState(window.height < SHORT_SCREEN);
   const talking = useTalking(session.messages);
-  const height = compact || minimized ? SMALL_HEIGHT : FULL_HEIGHT;
+  const small = compact || minimized;
+  const height = small ? SMALL_HEIGHT : FULL_HEIGHT;
+  const hidden = measuring ? measuredBy(measuring) : [];
+  const valueOf = (id: VitalId) => (hidden.includes(id) ? undefined : session.vitals[id]);
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={minimized ? he.simulation.enlargePatient : he.simulation.shrinkPatient}
+      accessibilityLabel={minimized ? t.enlargePatient : t.shrinkPatient}
       onPress={() => setMinimized(!minimized)}
-      style={styles.pane}
+      style={[styles.pane, { height }]}
     >
-      {/* The wall and floor continue to both edges on wide screens. */}
-      <View style={[styles.band, { height: height * WAINSCOT }]} />
-      <View style={[styles.band, styles.floor, { height: height * FLOOR }]} />
       <View style={styles.scene} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <PatientScene
-          appearance={appearanceOf(caseId)}
+          appearance={appearanceOf(patient.id)}
           condition={session.status.condition}
           talking={talking}
           given={session.givenTreatments}
-          minutes={session.status.minutes}
-          height={height}
+          heartRate={valueOf('vital.heartRate')}
+          // Always as wide as the pane; whatever is below its edge is cut off.
+          height={Math.max(height, Math.min(window.width, MAX_WIDTH) * SCENE_RATIO)}
         />
       </View>
-      <Ionicons name={minimized ? 'expand' : 'contract'} size={16} color={INK} style={styles.icon} />
+      {/* Repeats what the sections already say, so screen readers skip it. */}
+      <View style={styles.overlay} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        {!small && (
+          <View style={styles.info}>
+            <Row icon="person-outline" text={`${t.sex[patient.sex]}, ${patient.age}`} />
+            {shownVitals.map(({ id, icon }) => (
+              <Row key={id} icon={icon} text={valueOf(id) ?? t.notMeasured} label={vitals[id].label} />
+            ))}
+          </View>
+        )}
+        <Ionicons name={minimized ? 'expand' : 'contract'} size={16} color={colors.text} style={styles.icon} />
+      </View>
     </Pressable>
+  );
+}
+
+function Row({ icon, text, label }: { icon: ComponentProps<typeof Ionicons>['name']; text: string; label?: string }) {
+  return (
+    <View style={styles.row}>
+      <Ionicons name={icon} size={14} color={colors.accent} />
+      {label && <Text style={styles.label}>{label}</Text>}
+      <Text style={[styles.value, label !== undefined && styles.number]}>{text}</Text>
+    </View>
   );
 }
 
@@ -60,11 +94,27 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: clinic.wall,
+    backgroundColor: WALL,
   },
-  band: { position: 'absolute', bottom: 0, left: 0, right: 0, borderTopWidth: 2, borderColor: INK, backgroundColor: clinic.wallShade },
-  floor: { backgroundColor: clinic.floor },
   // The drawing has fixed coordinates, so it must not be mirrored by the RTL layout.
   scene: { direction: 'ltr' },
+  overlay: { ...StyleSheet.absoluteFill, direction: 'ltr' },
+  info: {
+    position: 'absolute',
+    top: spacing.sm,
+    start: spacing.sm,
+    direction: 'rtl',
+    width: 124,
+    gap: spacing.xs,
+    padding: spacing.sm,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: 'rgba(2, 11, 26, 0.82)',
+  },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  label: { ...typography.caption, flex: 1, fontSize: 12, lineHeight: 18 },
+  value: { ...typography.caption, fontSize: 13, lineHeight: 18, color: colors.text, fontWeight: '700' },
+  number: { writingDirection: 'ltr' },
   icon: { position: 'absolute', bottom: spacing.xs, end: spacing.sm },
 });

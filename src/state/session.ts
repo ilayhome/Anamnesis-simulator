@@ -41,6 +41,8 @@ export interface Message {
   author: 'player' | 'patient';
   text: string;
   topics: TopicId[];
+  /** Simulated minute. Missing in conversations saved by older versions. */
+  minute?: number;
 }
 
 /** Choices the player can still change before finishing. */

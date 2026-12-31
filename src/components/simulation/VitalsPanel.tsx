@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import type { ComponentProps } from 'react';
+import { useEffect, type ComponentProps } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ActionOverlay } from '@/components/ActionOverlay';
@@ -28,10 +28,16 @@ interface Props {
   results: Session['vitals'];
   measuredAt: Session['measuredAt'];
   onMeasure(vital: VitalId): void;
+  /** The vital sign whose device is working now. */
+  onActive(vital?: VitalId): void;
 }
 
-export function VitalsPanel({ appearance, results, measuredAt, onMeasure }: Props) {
+export function VitalsPanel({ appearance, results, measuredAt, onMeasure, onActive }: Props) {
   const { active, start, stop } = useActionRun<VitalId>(deviceDuration);
+  useEffect(() => {
+    onActive(active);
+    return () => onActive(undefined);
+  }, [active, onActive]);
   // Results stay hidden until their device has finished.
   const shown = { ...results };
   if (active) for (const id of measuredBy(active)) delete shown[id];

@@ -25,6 +25,9 @@ Each phase ends with a stop for the owner's approval.
   new questions, examinations and local treatments, and treatments shown in groups
 - [x] **Learning tools:** four more problems, practice by subject, a learning mode with a history-taking
   guide, a scored report to the doctor, urgency practice, and an outbreak parade.
+- [x] **Night-clinic look:** darker theme with cyan light, icon tabs, a framed conversation with portraits and
+  times, a larger shaded patient scene that lists only measured values, and a "known information" card.
+  Voice input would need a native module, so a new APK.
 - [ ] **5. Backend:** Supabase, sign-in, hidden case data moved to the server
 - [ ] **6. AI patient:** server-side Claude API (paid; needs explicit approval)
 - [ ] **7. More game modes and store release** (needs explicit approval)

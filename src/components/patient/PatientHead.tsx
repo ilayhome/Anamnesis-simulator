@@ -1,8 +1,9 @@
 import type { ReactElement } from 'react';
 import Animated, { useAnimatedProps, type SharedValue } from 'react-native-reanimated';
-import { Circle, Ellipse, Path } from 'react-native-svg';
+import { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from 'react-native-svg';
 
-import { detail, INK, inked, SHADOW_OPACITY } from '@/components/drawing/comic';
+import { detail, INK, inked, tone } from '@/components/drawing/comic';
+import { shaded, Shading } from '@/components/drawing/Shading';
 import type { Hairstyle, PatientAppearance } from '@/presentation/patientAppearance';
 
 import type { Expression } from './expressions';
@@ -62,7 +63,13 @@ const hairShapes: Record<Hairstyle, HairShape> = {
 /** Hair behind the neck. Like the face, it is drawn in a 200 x 200 box, inside an existing `Svg`. */
 export function HairBehind({ appearance: { hairstyle, hair } }: { appearance: PatientAppearance }) {
   const { behind } = hairShapes[hairstyle];
-  return behind === undefined ? null : <Path d={behind} fill={hair} {...inked} />;
+  if (behind === undefined) return null;
+  return (
+    <>
+      <Shading color={hair} />
+      <Path d={behind} fill={shaded(hair)} {...inked} stroke={tone(hair, -0.6)} />
+    </>
+  );
 }
 
 interface Props {
@@ -75,32 +82,51 @@ interface Props {
 
 export function Face({ appearance, expression, motion, talking = false, oxygenMask = false }: Props) {
   const skin = skinOf(appearance, expression);
+  const { hair } = appearance;
   const { front, strands } = hairShapes[appearance.hairstyle];
+  const skinLine = { ...inked, stroke: tone(skin, -0.62) };
   return (
     <>
-      <Path d="M60 84c-14-6-18 22 0 22M140 84c14-6 18 22 0 22" fill={skin} {...inked} />
-      <Path d={FACE} fill={skin} {...inked} />
-      {/* One hard shadow down the side of the face. */}
-      <Path d="M128 58c10 6 13 12 13 22v22c0 24-18 40-41 40 22-8 32-22 32-42 0-16 0-28-4-42z" fill={INK} opacity={SHADOW_OPACITY} />
-      {!expression.pale && <Path d="M65 116l5-7M72 118l5-7M123 118l5-7M130 116l5-7" {...detail} stroke="#D9534A" />}
+      <Shading color={skin} direction="across" depth={0.24} />
+      <Shading color={hair} />
+      <Defs>
+        <RadialGradient id="blush" cx="0.5" cy="0.5" r="0.5">
+          <Stop offset="0" stopColor="#D8432F" stopOpacity={0.42} />
+          <Stop offset="1" stopColor="#D8432F" stopOpacity={0} />
+        </RadialGradient>
+      </Defs>
+      <Path d="M60 84c-14-6-18 22 0 22M140 84c14-6 18 22 0 22" fill={tone(skin, -0.08)} {...skinLine} />
+      <Path d="M57 90c-6 0-6 8-1 10M143 90c6 0 6 8 1 10" {...detail} stroke={tone(skin, -0.4)} />
+      <Path d={FACE} fill={shaded(skin, 'across')} {...skinLine} />
+      {/* Shade under the hair, along the jaw and beside the nose. */}
+      <Path d="M58 84C62 56 138 56 142 84c-10-12-24-16-42-16s-32 4-42 16z" fill={tone(skin, -0.5)} opacity={0.22} />
+      <Path d="M142 96v6c0 26-20 41-42 41-14 0-28-7-36-19 20 14 58 14 78-28z" fill={tone(skin, -0.5)} opacity={0.2} />
+      <Path d="M103 92c4 6 8 12 6 17-3 3-8 3-11 1 4-5 5-11 5-18z" fill={tone(skin, -0.5)} opacity={0.22} />
+      {!expression.pale && (
+        <>
+          <Ellipse cx={71} cy={112} rx={13} ry={9} fill="url(#blush)" />
+          <Ellipse cx={129} cy={112} rx={13} ry={9} fill="url(#blush)" />
+        </>
+      )}
       {appearance.rash && <Path d={RASH} {...detail} stroke="#D9534A" strokeWidth={7} />}
       {appearance.feature && features[appearance.feature]}
-      <Path d={front} fill={appearance.hair} {...inked} />
-      <Path d={strands} {...detail} stroke="#FFFFFF" strokeOpacity={0.45} />
+      <Path d={front} fill={shaded(hair)} {...inked} stroke={tone(hair, -0.6)} />
+      <Path d={strands} {...detail} stroke={tone(hair, 0.4)} strokeOpacity={0.7} />
       <Eye cx={81} opening={expression.eyeOpening} motion={motion} />
       <Eye cx={119} opening={expression.eyeOpening} motion={motion} />
-      <Eyebrows lift={expression.browLift} />
-      <Path d="M101 96l-7 13h8" {...detail} strokeWidth={3} />
+      <Eyebrows lift={expression.browLift} color={tone(hair, -0.35)} />
+      <Path d="M92 108q3 4 8 3t8-3" {...detail} stroke={tone(skin, -0.55)} />
       {talking || expression.openMouth ? (
         <OpenMouth movement={talking ? motion.speech : motion.breath} />
       ) : (
-        <Path d={expression.mouth} {...detail} strokeWidth={4} />
+        <>
+          <Path d={expression.mouth} {...detail} stroke={tone(skin, -0.6)} strokeWidth={3} />
+          <Path d="M92 134q8 3 16 0" {...detail} stroke={tone(skin, -0.4)} strokeOpacity={0.6} />
+        </>
       )}
       {appearance.feature === 'glasses' && (
         <Path d="M64 90a17 17 0 1 0 34 0 17 17 0 1 0-34 0M102 90a17 17 0 1 0 34 0 17 17 0 1 0-34 0M98 88h4M64 88h-6M136 88h6" {...detail} strokeWidth={3} />
       )}
-      {/* Comic marks of distress; they only repeat what the face already shows. */}
-      {expression.browLift >= 7 && <Path d="M34 58l-14-8M32 76H16M166 58l14-8M168 76h16" {...detail} strokeWidth={4} />}
       {expression.sweating && <SweatDrop fall={motion.sweat} />}
       {oxygenMask && <OxygenMask breath={motion.breath} />}
     </>
@@ -113,25 +139,30 @@ const features: Record<NonNullable<PatientAppearance['feature']>, ReactElement |
   mustache: <Path d="M100 111c-8-4-20 0-24 8 8-2 16 0 24-3 8 3 16 1 24 3-4-8-16-12-24-8z" fill="#8D929C" {...inked} strokeWidth={3} />,
 };
 
-function Eyebrows({ lift }: { lift: number }) {
+function Eyebrows({ lift, color }: { lift: number; color: string }) {
   return (
     <Path
       d={`M67 ${73 + lift / 3}Q78 ${66 - lift / 3} 92 ${71 - lift}M133 ${73 + lift / 3}Q122 ${66 - lift / 3} 108 ${71 - lift}`}
       {...detail}
-      strokeWidth={6}
+      stroke={color}
+      strokeWidth={5}
     />
   );
 }
 
 function Eye({ cx, opening, motion: { blink, gaze } }: { cx: number; opening: number; motion: PatientMotion }) {
-  const white = useAnimatedProps(() => ({ ry: 0.5 + 11 * opening * (1 - blink.get()) }));
-  const pupil = useAnimatedProps(() => ({ cx: cx + gaze.get() * 4, ry: Math.min(5.5, 9 * opening * (1 - blink.get())) }));
-  const gleam = useAnimatedProps(() => ({ cx: cx + gaze.get() * 4 + 2, opacity: 1 - blink.get() }));
+  const white = useAnimatedProps(() => ({ ry: 0.4 + 7.6 * opening * (1 - blink.get()) }));
+  const iris = useAnimatedProps(() => ({ cx: cx + gaze.get() * 3, ry: Math.min(5.4, 7.6 * opening * (1 - blink.get())) }));
+  const pupil = useAnimatedProps(() => ({ cx: cx + gaze.get() * 3, ry: Math.min(2.6, 7 * opening * (1 - blink.get())) }));
+  const gleam = useAnimatedProps(() => ({ cx: cx + gaze.get() * 3 + 1.8, opacity: 1 - blink.get() }));
+  const lid = useAnimatedProps(() => ({ d: `M${cx - 11} 91Q${cx} ${90 - 14.5 * opening * (1 - blink.get())} ${cx + 11} 91` }));
   return (
     <>
-      <AnimatedEllipse cx={cx} cy={90} rx={11} fill="#FFFFFF" {...inked} strokeWidth={3} animatedProps={white} />
-      <AnimatedEllipse cy={90} rx={5} fill={INK} animatedProps={pupil} />
-      <AnimatedCircle cy={88} r={1.7} fill="#FFFFFF" animatedProps={gleam} />
+      <AnimatedEllipse cx={cx} cy={90} rx={9.5} fill="#F6F8FA" stroke={INK} strokeOpacity={0.55} strokeWidth={1.2} animatedProps={white} />
+      <AnimatedEllipse cy={90} rx={5.2} fill="#5B3A22" animatedProps={iris} />
+      <AnimatedEllipse cy={90} rx={2.6} fill="#0E0B10" animatedProps={pupil} />
+      <AnimatedCircle cy={87.8} r={1.5} fill="#FFFFFF" animatedProps={gleam} />
+      <AnimatedPath {...detail} strokeWidth={3} animatedProps={lid} />
     </>
   );
 }
@@ -151,11 +182,11 @@ function SweatDrop({ fall }: { fall: SharedValue<number> }) {
   const drop = useAnimatedProps(() => {
     const y = 56 + fall.get() * 44;
     return {
-      d: `M150 ${y}c6 8 9 13 9 17a9 9 0 0 1-18 0c0-4 3-9 9-17z`,
+      d: `M137 ${y}c3 5 5 8 5 11a5 5 0 0 1-10 0c0-3 2-6 5-11z`,
       opacity: Math.min(1, fall.get() * 6, (1 - fall.get()) * 4),
     };
   });
-  return <AnimatedPath fill="#8ED6F8" {...inked} strokeWidth={3} animatedProps={drop} />;
+  return <AnimatedPath fill="#9FE0FF" fillOpacity={0.85} stroke="#3E8DB8" strokeWidth={1.5} animatedProps={drop} />;
 }
 
 export function OxygenMask({ breath }: { breath: SharedValue<number> }) {

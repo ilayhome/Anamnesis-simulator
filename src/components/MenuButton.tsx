@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
 import { PressableScale } from '@/components/motion/PressableScale';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, glow, radius, spacing, typography } from '@/theme';
 
 interface Props {
   icon: ComponentProps<typeof Ionicons>['name'];
@@ -44,6 +44,6 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  primary: { backgroundColor: colors.accent, borderColor: colors.accent },
+  primary: { backgroundColor: colors.accent, borderColor: colors.accent, ...glow },
   label: { flex: 1 },
 });

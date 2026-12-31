@@ -53,5 +53,5 @@ export default function UnclearQuestions() {
 
 const styles = StyleSheet.create({
   content: { gap: spacing.md, paddingVertical: spacing.md },
-  card: { gap: spacing.md, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface },
+  card: { gap: spacing.md, padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
 });

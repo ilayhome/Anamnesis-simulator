@@ -1,7 +1,9 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { he } from '@/i18n/he';
-import { colors, minTouchSize, spacing } from '@/theme';
+import { colors, spacing } from '@/theme';
+
+import { SectionIcon } from './SectionIcon';
 
 const t = he.simulation;
 
@@ -34,6 +36,7 @@ export function SectionTabs({ active, onChange }: Props) {
             onPress={() => onChange(id)}
             style={[styles.tab, selected && styles.selectedTab]}
           >
+            <SectionIcon section={id} color={selected ? colors.accent : colors.text} />
             <Text style={[styles.label, selected && styles.selected]}>{label}</Text>
           </Pressable>
         );
@@ -46,13 +49,15 @@ const styles = StyleSheet.create({
   tabs: { flexDirection: 'row', gap: spacing.xs, marginTop: spacing.sm },
   tab: {
     flex: 1,
-    minHeight: minTouchSize,
+    gap: spacing.xs,
+    minHeight: 60,
+    paddingBottom: spacing.xs,
     alignItems: 'center',
     justifyContent: 'center',
-    borderBottomWidth: 2,
+    borderBottomWidth: 3,
     borderBottomColor: colors.border,
   },
-  selectedTab: { borderBottomColor: colors.accent },
+  selectedTab: { borderBottomColor: colors.accent, boxShadow: '0 8px 8px -8px rgba(25, 227, 220, 0.7)' },
   label: { fontSize: 15, color: colors.text },
   selected: { color: colors.accent, fontWeight: '700' },
 });
