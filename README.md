@@ -10,7 +10,8 @@ fictional patient, examines, diagnoses and treats them, and gets a scored debrie
 
 Phases 1–4: Hebrew patient conversation, vital signs, body map, diagnosis, treatment and referral,
 a patient whose condition changes, debriefing, XP, hints, a timed mode, sound and vibration.
-There are five draft cases.
+It also has a patient record, a guide for new players, achievements and a summary to share.
+There are eight draft cases.
 See [docs/ROADMAP.md](docs/ROADMAP.md). To try it on a phone, see
 [docs/PREVIEW.md](docs/PREVIEW.md).
 
@@ -43,7 +44,7 @@ React Native, Expo SDK 58, TypeScript, Expo Router. No backend, accounts, paid s
 | `src/state/` | Session state, and the player's records and settings (saved on the device) |
 | `src/services/feedback.ts` | Sound and vibration |
 | `src/components/bodyMap/` | Body map; `regions.ts` places every examination |
-| `scripts/generate-sounds.py` | Creates all files in `assets/sounds` |
+| `scripts/generate-sounds.py`, `generate-icons.js` | Create the sounds, the app icon and the splash image |
 | `src/types/` | The medical case model |
 
 ## How it works
@@ -61,6 +62,10 @@ React Native, Expo SDK 58, TypeScript, Expo Router. No backend, accounts, paid s
   treatment or when time passes. A deterioration that treatment would have prevented costs points.
 - An examination also earns the credit for questions it already answers (`EXAMINATION_ANSWERS`).
 - A hint names a missing history, vital signs or examination criterion, never the diagnosis or treatment.
+- An unfinished case is saved as a log of the player's actions (`actionLog.ts`). When the app opens,
+  a new patient replays the log, so hidden case data is never saved. Changing a case's content may
+  change how a saved log replays.
+- Questions no patient understood are kept on the device and leave it only through the share button.
 - XP is the sum of the best score in each case, so replaying helps only when it improves the score.
 - Body sounds are synthesized illustrations, not clinical recordings.
 - Every case offers the same examinations and treatments, so the list never hints at the diagnosis.

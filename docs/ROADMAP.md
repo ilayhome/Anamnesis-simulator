@@ -11,19 +11,18 @@ Each phase ends with a stop for the owner's approval.
   - [x] Step 3: animated patient and expressions
   - [x] Step 4: body map
   - [x] Step 5: XP and levels, stored on the device
-- [x] **4. Progress:** statistics, settings, five cases, saved records, changing condition, hints,
-  timed mode, sound and vibration
+- [x] **4. Progress:** statistics, settings, eight cases, saved records, changing condition, hints,
+  timed mode, sound and vibration, saved unfinished cases, patient record, guide, achievements,
+  summary sharing, app icon
 - [ ] **5. Backend:** Supabase, sign-in, hidden case data moved to the server
 - [ ] **6. AI patient:** server-side Claude API (paid; needs explicit approval)
 - [ ] **7. Game modes and store release** (needs explicit approval)
 
 ## Open items
 
-- Medical review of all five cases, including scoring, penalties, condition changes and their
+- Medical review of all eight cases, including scoring, penalties, condition changes and their
   timing, body sounds,
   accepted names (`medicalTerms.ts`) and
   scope of practice (`restrictedTo` in `managementActions.ts`).
-- Replace the template app icon.
 - Confirm the keyboard fix on a real Android phone (RTL and fonts were confirmed in phase 1).
 - Sound, vibration and animation speed have not been checked on a real phone.
-- An unfinished case is lost when the app closes; only finished results are saved.
