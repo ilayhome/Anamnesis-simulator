@@ -1,3 +1,4 @@
+import type { MedicalProfile } from '@/data/medicalProfiles';
 import type { DoctorExaminationId, ExaminationId, VitalId } from '@/engine/clinicalActions';
 import type { DispositionId, PainReliefId, TreatmentClass, TreatmentId } from '@/engine/managementActions';
 import type { BaseTopicId, DetailId, TopicId } from '@/engine/topics';
@@ -94,6 +95,8 @@ export interface HiddenProfile {
   /** Replaces the `progress` answer once the patient has changed. */
   progressAnswers: Record<Exclude<Condition, 'stable'>, string>;
   answersAfterVitals: Partial<Record<TopicId, AnswerAfterVital>>;
+  /** Military medical profile before the visit. Civilians have none. */
+  medicalProfile?: MedicalProfile;
   medicalHistory: string[];
   medications: string[];
   allergies: string[];

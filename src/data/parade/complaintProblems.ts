@@ -291,6 +291,7 @@ const hives: Problem = {
 
 const migraine: Problem = {
   id: 'migraine',
+  background: 'recurringHeadaches',
   subject: 'head',
   difficulty: 'intermediate',
   openingComplaint: 'אפשר לכבות את האור? הראש שלי הולך להתפוצץ.',
@@ -663,6 +664,7 @@ const stairs: Problem = {
 
 const lens: Problem = {
   id: 'lens',
+  background: 'nearsightedness',
   subject: 'head',
   difficulty: 'advanced',
   openingComplaint: 'העין שלי אדומה, ואני לא {מסוגל|מסוגלת} לפתוח אותה מול האור.',
@@ -671,7 +673,6 @@ const lens: Problem = {
     onset: 'מאתמול בערב, והבוקר החמיר מאוד.',
     location: 'רק בעין ימין.',
     character: 'כאב עמוק, כאילו יש משהו בפנים.',
-    medicalProfile: 'יש לי סעיף ליקוי על הראייה, כי אני {צריך|צריכה} עדשות או משקפיים. חוץ מזה אין מגבלות.',
     constancy: 'הכאב קבוע, וזה רק מחמיר.',
     severity: '8 מתוך 10.',
     aggravating: 'אור, וכל מצמוץ.',

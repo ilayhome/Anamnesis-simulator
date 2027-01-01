@@ -1,3 +1,4 @@
+import type { MedicalProfile } from '@/data/medicalProfiles';
 import type { ActionAssessment, HiddenProfile, ScoreCategory } from '@/types/medicalCase';
 
 import { doctorExaminationIds, type DoctorExaminationId } from './clinicalActions';
@@ -81,6 +82,8 @@ export interface Debriefing {
   explainedActions: { label: string; rationale: string }[];
   /** Left to the doctor and never scored. Missing in results saved by an older version. */
   doctorFindings?: { examination: DoctorExaminationId; finding: string }[];
+  /** From before the visit. Missing for civilians and in results saved by an older version. */
+  medicalProfile?: MedicalProfile;
   redFlags: string[];
   learningPoints: string[];
   /** Scored on its own and never changes the case score. Missing if nothing was reported. */
@@ -185,6 +188,7 @@ export function evaluate(profile: HiddenProfile, record: PlayerRecord, plan: Man
       const finding = profile.doctorFindings[examination];
       return finding ? [{ examination, finding }] : [];
     }),
+    medicalProfile: profile.medicalProfile,
     redFlags: profile.redFlags,
     learningPoints: profile.learningPoints,
     report: plan.report && evaluateReport(profile.scoring, record.performed, plan.report),

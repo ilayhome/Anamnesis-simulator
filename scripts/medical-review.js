@@ -172,6 +172,7 @@ function caseSection({ public: patient, hidden }, index) {
     h(1, `מקרה ${index + 1}: ${patient.patientName}, ${hidden.expectedDiagnosis}`, { pageBreakBefore: true }),
     field('פרטים', `${patient.sex === 'male' ? 'זכר' : 'נקבה'}, גיל ${patient.age}. רמת קושי: ${DIFFICULTIES[patient.difficulty]}. מזהה: ${patient.id}`),
     field('תלונה בפתיחה', patient.openingComplaint),
+    ...(hidden.medicalProfile ? [field('פרופיל רפואי לפני הביקור', [hidden.medicalProfile.value, ...hidden.medicalProfile.reasons].join(', '))] : []),
     field('מחלות רקע', list(hidden.medicalHistory)),
     field('תרופות', list(hidden.medications)),
     field('אלרגיות', list(hidden.allergies)),

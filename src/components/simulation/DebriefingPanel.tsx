@@ -12,6 +12,7 @@ import { DiagnosisIllustration } from '@/components/simulation/DiagnosisIllustra
 import { DoctorFinding } from '@/components/simulation/DoctorFinding';
 import { RewardCard } from '@/components/progress/RewardCard';
 import { FREE_EXTRAS } from '@/engine/report';
+import { levelOf } from '@/data/medicalProfiles';
 import type { Debriefing } from '@/engine/scoring';
 import { he } from '@/i18n/he';
 import { caseSummary, deductionText, missingFromReport } from '@/presentation/caseSummary';
@@ -102,6 +103,15 @@ export function DebriefingPanel({ patient, debriefing: d, reward, timedOut, revi
         <Text style={typography.caption}>{t.alsoCalled(d.diagnosisNames)}</Text>
         <DiagnosisIllustration caseId={patient.id} />
       </Card>
+
+      {d.medicalProfile && (
+        <Card title={t.medicalProfile}>
+          <Text style={typography.body}>{t.profileLine(d.medicalProfile.value, levelOf(d.medicalProfile).level)}</Text>
+          <Text style={typography.body}>{t.profileReasons(d.medicalProfile.reasons)}</Text>
+          <Text style={typography.caption}>{levelOf(d.medicalProfile).meaning}</Text>
+          <Text style={typography.caption}>{t.profileNote}</Text>
+        </Card>
+      )}
 
       {!!d.doctorFindings?.length && (
         <Card title={t.doctorFindings}>

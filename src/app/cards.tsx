@@ -6,12 +6,14 @@ import { Header } from '@/components/Header';
 import { PressableScale } from '@/components/motion/PressableScale';
 import { Screen } from '@/components/Screen';
 import { complaintCards, painQuestions, type ComplaintCard } from '@/data/complaintCards';
+import { profileScale } from '@/data/medicalProfiles';
 import { vitals } from '@/engine/clinicalActions';
 import { needsConsultation, treatments } from '@/engine/managementActions';
 import { he } from '@/i18n/he';
 import { colors, minTouchSize, radius, spacing, typography } from '@/theme';
 
 const t = he.cards;
+const PROFILES = 'medicalProfiles';
 
 export default function Cards() {
   const [openId, setOpenId] = useState<string>();
@@ -21,7 +23,7 @@ export default function Cards() {
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={typography.caption}>{t.explanation}</Text>
         <Text style={[typography.caption, styles.draft]}>{t.draft}</Text>
-        {complaintCards.map((card) => {
+        {[...complaintCards, { id: PROFILES, title: t.profiles }].map((card) => {
           const open = card.id === openId;
           return (
             <View key={card.id} style={[styles.card, open && styles.openCard]}>
@@ -35,13 +37,22 @@ export default function Cards() {
                 <Text style={[typography.heading, styles.titleText]}>{card.title}</Text>
                 <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={22} color={colors.accent} />
               </PressableScale>
-              {open && <Details card={card} />}
+              {open && ('questions' in card ? <Details card={card} /> : <Profiles />)}
             </View>
           );
         })}
         <Text style={typography.caption}>{he.disclaimer}</Text>
       </ScrollView>
     </Screen>
+  );
+}
+
+function Profiles() {
+  return (
+    <View style={styles.details}>
+      {profileScale.map(({ values, level, meaning }) => <List key={values} title={`${values} · ${level}`} items={[meaning]} />)}
+      <Text style={typography.caption}>{t.profilesNote}</Text>
+    </View>
   );
 }
 

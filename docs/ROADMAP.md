@@ -40,6 +40,8 @@ Each phase ends with a stop for the owner's approval.
   examinations and medicine, answered by every patient. DRAFT: the answers need medical review
 - [x] **Slang and typing mistakes:** military and everyday slang, abbreviations, spelling and keyboard mistakes, and
   an answer from every patient to every question of a general history form
+- [x] **Medical profiles:** every soldier has a profile that follows from a known condition before the visit, shown in
+  the debriefing and explained in the study cards. DRAFT: the link between conditions and values is an example
 - [ ] **5. Backend:** Supabase, sign-in, hidden case data moved to the server
 - [ ] **6. AI patient:** server-side Claude API (paid; needs explicit approval)
 - [ ] **7. More game modes and store release** (needs explicit approval)

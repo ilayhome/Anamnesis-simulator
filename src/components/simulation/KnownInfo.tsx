@@ -13,9 +13,10 @@ const items: { topic: TopicId; label: string; icon: ComponentProps<typeof Ionico
   { topic: 'medicalHistory', label: t.history, icon: 'heart-outline' },
   { topic: 'medications', label: t.medications, icon: 'medkit-outline' },
   { topic: 'allergies', label: t.allergies, icon: 'flower-outline' },
+  { topic: 'medicalProfile', label: t.medicalProfile, icon: 'shield-outline' },
 ];
 
-/** Background the player has already asked about, in every case the same three things. */
+/** Background the player has already asked about, in every case the same things. The profile has room only in the open list. */
 export function KnownInfo({ messages }: { messages: readonly Message[] }) {
   const [open, setOpen] = useState(false);
   const shortScreen = useWindowDimensions().height < SHORT_SCREEN;
@@ -45,7 +46,7 @@ export function KnownInfo({ messages }: { messages: readonly Message[] }) {
       ) : (
         !shortScreen && (
           <View style={styles.row}>
-            {answers.map(({ topic, label, icon, answer }) => (
+            {answers.slice(0, 3).map(({ topic, label, icon, answer }) => (
               <View key={topic} accessible style={[styles.cell, answer !== undefined && styles.answered]}>
                 <Ionicons name={icon} size={14} color={answer ? colors.accent : colors.textMuted} />
                 <Text numberOfLines={1} style={[styles.text, answer !== undefined && styles.asked]}>

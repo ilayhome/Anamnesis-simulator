@@ -122,3 +122,26 @@ test('a suspected stiff neck can be asked about, and is found only by asking or 
   expect(await patient.diagnose('חשד לקשיון עורף')).toBe('partial');
   expect(await patient.diagnose('חשד לדלקת קרום המוח')).toBe('correct');
 });
+
+test('the medical profile follows from what was known before the visit', () => {
+  const values = new Set<number>();
+  for (const soldier of soldiers) {
+    for (const problem of problems) {
+      if (problem.sex && problem.sex !== soldier.sex) continue;
+      const { hidden } = buildParadeCase('parade-x-0', problem, soldier);
+      const { value, reasons } = hidden.medicalProfile!;
+      values.add(value);
+      expect(value === 97).toBe(reasons.length === 0);
+      expect(hidden.answers.medicalProfile).toContain(String(value));
+      // Every answer tells the same story, and none of them tells the diagnosis.
+      for (const reason of reasons) {
+        expect(hidden.answers.medicalProfile).toContain(reason);
+        expect(hidden.answers.medicalHistory).toContain(reason);
+        expect([problem.id, mentionsTerm(reason, hidden.diagnosisTerm)]).toEqual([problem.id, false]);
+      }
+      // Combat roles need at least 72.
+      if (/^לוחמת?$/.test(soldier.role)) expect(value).toBeGreaterThanOrEqual(72);
+    }
+  }
+  expect([...values].sort()).toEqual([45, 64, 72, 82, 97]);
+});

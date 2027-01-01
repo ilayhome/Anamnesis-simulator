@@ -1,3 +1,4 @@
+import { profileOf, type BackgroundId, type MedicalProfile } from '@/data/medicalProfiles';
 import { usualAdvice } from '@/data/usualAdvice';
 import type { ExaminationId } from '@/engine/clinicalActions';
 import type { DispositionId, PainReliefId, TreatmentClass, TreatmentId } from '@/engine/managementActions';
@@ -32,6 +33,8 @@ export interface Problem {
   progress: HiddenProfile['progressAnswers'];
   vitalSigns: Partial<VitalSigns>;
   examination: Partial<Record<ExaminationId, string>>;
+  /** Known before the visit, where the soldier's story already tells of it. */
+  background?: BackgroundId;
   /** What only the doctor checks, where it says something about this problem. */
   doctorFindings?: HiddenProfile['doctorFindings'];
   diagnosis: Pick<HiddenProfile, 'expectedDiagnosis' | 'diagnosisTerm' | 'partialDiagnoses' | 'differentialDiagnoses'>;
@@ -46,7 +49,7 @@ export interface Problem {
   learningPoints: string[];
 }
 
-const healthyAnswers: Omit<Record<BaseTopicId | 'fullName', string>, 'chiefComplaint' | 'onset' | 'location' | 'character'> = {
+const healthyAnswers: Omit<Record<BaseTopicId | 'fullName', string>, 'medicalProfile' | 'chiefComplaint' | 'onset' | 'location' | 'character'> = {
   greeting: 'שלום.',
   name: 'קוראים לי {name}.',
   fullName: 'קוראים לי {name} {surname}.',
@@ -84,7 +87,6 @@ const healthyAnswers: Omit<Record<BaseTopicId | 'fullName', string>, 'chiefCompl
   discharge: 'לא, אין שום הפרשה.',
   vaccinations: 'כן, קיבלתי את כל החיסונים בגיוס.',
   otherComplaints: 'לא, זה מה שמפריע לי.',
-  medicalProfile: 'הפרופיל שלי 97, ואין לי סעיפי ליקוי או מגבלות.',
   progress: 'אותו דבר כמו קודם.',
   injury: 'לא, לא נפלתי ולא קיבלתי מכה.',
   previousEpisodes: 'לא, אף פעם לא היה לי כזה דבר.',
@@ -209,11 +211,21 @@ function personalize<Value>(value: Value, soldier: Soldier): Value {
   return value;
 }
 
+/** What the soldier says about the profile, and a history that agrees with it. */
+function backgroundAnswers({ value, reasons }: MedicalProfile, history: string) {
+  const known = reasons.join(', וגם ');
+  return reasons.length === 0
+    ? { medicalProfile: 'הפרופיל שלי 97, בלי סעיפי ליקוי ובלי מגבלות.', medicalHistory: history }
+    : { medicalProfile: `הפרופיל שלי ${value}. יש לי סעיף ליקוי על ${known}.`, medicalHistory: `יש לי ${known}. חוץ מזה ${history}` };
+}
+
 /** Which wording a soldier uses: 0 is the usual one. */
 export const variantOf = ({ variants = [] }: Problem, soldierIndex: number) => soldierIndex % (variants.length + 1);
 
 export function buildParadeCase(id: string, problem: Problem, soldier: Soldier, variant = 0): MedicalCase {
   const wording = variant > 0 ? problem.variants?.[variant - 1] : undefined;
+  const answers = { ...healthyAnswers, ...problem.answers, ...wording?.answers };
+  const medicalProfile = profileOf(soldier.background, problem.background);
   // Medical terms are shared and contain no placeholders, so personalizing copies them unchanged.
   return personalize<MedicalCase>(
     {
@@ -228,10 +240,11 @@ export function buildParadeCase(id: string, problem: Problem, soldier: Soldier, 
         reviewStatus: 'draft',
       },
       hidden: {
-        answers: { ...healthyAnswers, ...problem.answers, ...wording?.answers },
+        answers: { ...answers, ...backgroundAnswers(medicalProfile, answers.medicalHistory) },
+        medicalProfile,
         progressAnswers: problem.progress,
         answersAfterVitals: {},
-        medicalHistory: [],
+        medicalHistory: [...medicalProfile.reasons],
         medications: [],
         allergies: [],
         previousSurgeries: [],
