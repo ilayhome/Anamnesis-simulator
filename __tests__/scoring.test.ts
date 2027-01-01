@@ -1,4 +1,5 @@
 import { abdominalPain01 } from '@/data/cases/abdominalPain01';
+import { weakness01 } from '@/data/cases/weakness01';
 import type { ManagementPlan } from '@/engine/scoring';
 import { createVirtualPatient } from '@/engine/virtualPatient';
 
@@ -19,7 +20,7 @@ async function play({ investigate = true, diagnoses = ['אפנדציטיס'], pl
     await patient.measure('vital.heartRate');
     await patient.measure('vital.bloodPressure');
     await patient.examine('exam.general');
-    await patient.examine('exam.abdomenPalpation');
+    await patient.examine('exam.abdomenInspection');
   }
   for (const diagnosis of diagnoses) await patient.diagnose(diagnosis);
   const debriefing = await patient.finish({ ...bestPlan, ...plan });
@@ -116,12 +117,20 @@ test('other possible diagnoses are practice: leaving them out costs nothing, and
 });
 
 test('what was measured or examined counts as if it was asked', async () => {
-  const patient = createVirtualPatient(abdominalPain01.hidden);
-  await patient.measure('vital.temperature');
-  await patient.examine('exam.abdomenPalpation');
-  const { deductions } = await patient.finish(bestPlan);
-  const missed = deductions.map(({ description }) => description).join();
-  const criteria = abdominalPain01.hidden.scoring.filter(({ category, satisfiedByAny }) => category === 'history' && satisfiedByAny.some((topic) => ['fever', 'location', 'touchPain'].includes(topic)));
-  expect(criteria.length).toBeGreaterThan(1);
-  for (const { description } of criteria) expect(missed).not.toContain(description);
+  const fever = createVirtualPatient(abdominalPain01.hidden);
+  await fever.measure('vital.temperature');
+  const weakness = createVirtualPatient(weakness01.hidden);
+  await weakness.examine('exam.limbStrength');
+  for (const [patient, { hidden }, topic] of [[fever, abdominalPain01, 'fever'], [weakness, weakness01, 'neurological']] as const) {
+    const { deductions } = await patient.finish(bestPlan);
+    const answered = hidden.scoring.filter(({ category, satisfiedByAny }) => category === 'history' && satisfiedByAny.includes(topic)).map(({ description }) => description);
+    expect(answered.length).toBeGreaterThan(0);
+    expect(deductions.filter(({ description }) => answered.includes(description))).toEqual([]);
+  }
+});
+
+test('what a doctor would find is told only in the debriefing, and is never scored', async () => {
+  const { doctorFindings, met, deductions } = await play();
+  expect(doctorFindings?.map(({ examination }) => examination)).toEqual(['doctor.abdomenPalpation', 'doctor.flankPercussion']);
+  expect([...met, ...deductions].map(({ description }) => description).join()).not.toMatch(/מישוש|האזנה|הקשה/);
 });

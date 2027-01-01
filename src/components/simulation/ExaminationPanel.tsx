@@ -5,7 +5,6 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ActionOverlay } from '@/components/ActionOverlay';
 import { BodyMap } from '@/components/bodyMap/BodyMap';
 import { examinationRegions, type BodySide, type RegionId } from '@/components/bodyMap/regions';
-import { examinationTime } from '@/components/examination/scenes';
 import { ExaminationScene } from '@/components/findings';
 import { PressableScale } from '@/components/motion/PressableScale';
 import { SegmentedControl } from '@/components/SegmentedControl';
@@ -14,11 +13,10 @@ import {
   examinationCategories,
   examinationCategoryIds,
   examinations,
-  examinationsFor,
+  examinationIds,
   type ExaminationId,
 } from '@/engine/clinicalActions';
 import { he } from '@/i18n/he';
-import { auscultationSound } from '@/presentation/auscultationSounds';
 import { findingOf, insideOf } from '@/presentation/findings';
 import { appearanceOf } from '@/presentation/patientAppearance';
 import type { Session } from '@/state/SimulationProvider';
@@ -27,6 +25,7 @@ import { duration } from '@/theme/motion';
 import type { Condition, PublicCase } from '@/types/medicalCase';
 
 const t = he.simulation;
+const available = new Set(examinationIds.flatMap((id) => examinationRegions[id]));
 
 interface Props {
   patient: PublicCase;
@@ -40,16 +39,10 @@ export function ExaminationPanel({ patient, condition, results, onExamine }: Pro
   const [view, setView] = useState<'map' | 'list'>('map');
   const [side, setSide] = useState<BodySide>('front');
   const [region, setRegion] = useState<RegionId>('general');
-  const soundOf = (id: ExaminationId) => auscultationSound(patient.id, id);
   const drawingOf = (id: ExaminationId) => findingOf(patient.id, id, condition);
-  const examineTime = (id: ExaminationId) => examinationTime(soundOf(id) !== undefined);
-  const insideTime = (id: ExaminationId) => examineTime(id) + (drawingOf(id) ? duration.finding : 0);
+  const insideTime = (id: ExaminationId) => duration.examination + (drawingOf(id) ? duration.finding : 0);
   const totalTime = (id: ExaminationId) => insideTime(id) + (insideOf(patient.id, id) ? duration.inside : 0);
-  const { active, start, stop } = useActionRun<ExaminationId>(totalTime, (id) => totalTime(id) > examineTime(id));
-  const sound = active && soundOf(active);
-
-  const offered = examinationsFor(patient.sex);
-  const available = new Set(offered.flatMap((id) => examinationRegions[id]));
+  const { active, start, stop } = useActionRun<ExaminationId>(totalTime, (id) => totalTime(id) > duration.examination);
 
   const examine = (id: ExaminationId) => {
     onExamine(id);
@@ -106,14 +99,14 @@ export function ExaminationPanel({ patient, condition, results, onExamine }: Pro
               <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={typography.heading}>
                 {t.region[region]}
               </Text>
-              {rows(offered.filter((id) => examinationRegions[id].includes(region)))}
+              {rows(examinationIds.filter((id) => examinationRegions[id].includes(region)))}
             </View>
           </View>
         ) : (
           examinationCategoryIds.map((category) => (
             <View key={category} style={styles.category}>
               <Text accessibilityRole="header" style={typography.heading}>{examinationCategories[category]}</Text>
-              {rows(offered.filter((id) => examinations[id].category === category))}
+              {rows(examinationIds.filter((id) => examinations[id].category === category))}
             </View>
           ))
         )}
@@ -123,10 +116,9 @@ export function ExaminationPanel({ patient, condition, results, onExamine }: Pro
           key={active}
           label={examinations[active].label}
           time={totalTime(active)}
-          sound={sound}
-          note={sound ? t.soundNote : t.examinationNote}
+          note={t.examinationNote}
           reveal={[
-            ...(results[active] && totalTime(active) > examineTime(active) ? [{ at: examineTime(active) / totalTime(active), text: results[active] }] : []),
+            ...(results[active] && totalTime(active) > duration.examination ? [{ at: duration.examination / totalTime(active), text: results[active] }] : []),
             ...(insideOf(patient.id, active) ? [{ at: insideTime(active) / totalTime(active), text: t.insideNote }] : []),
           ]}
           render={(progress) => (
@@ -134,7 +126,7 @@ export function ExaminationPanel({ patient, condition, results, onExamine }: Pro
               examination={active}
               finding={drawingOf(active)}
               inside={insideOf(patient.id, active)}
-              findingAt={examineTime(active) / totalTime(active)}
+              findingAt={duration.examination / totalTime(active)}
               insideAt={insideTime(active) / totalTime(active)}
               progress={progress}
               appearance={appearanceOf(patient.id)}

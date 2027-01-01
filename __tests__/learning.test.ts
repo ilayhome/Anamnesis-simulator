@@ -29,7 +29,7 @@ test('every example of the guide is understood and marks its own item', () => {
   for (const { items } of historyGuide) {
     for (const { id, example } of items) expect([id, [...coveredItems(matchTopics(example), [])]]).toEqual([id, expect.arrayContaining([id])]);
   }
-  expect([...coveredItems([], ['exam.abdomenPalpation'])].sort()).toEqual(['location', 'worse']);
+  expect([...coveredItems([], ['exam.limbInjury'])].sort()).toEqual(['location', 'worse']);
 });
 
 describe('outbreak', () => {

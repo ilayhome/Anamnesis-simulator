@@ -9,6 +9,7 @@ import { CountUp } from '@/components/motion/CountUp';
 import { FadeInItem } from '@/components/motion/FadeInItem';
 import { ProgressBar } from '@/components/motion/ProgressBar';
 import { DiagnosisIllustration } from '@/components/simulation/DiagnosisIllustration';
+import { DoctorFinding } from '@/components/simulation/DoctorFinding';
 import { RewardCard } from '@/components/progress/RewardCard';
 import { FREE_EXTRAS } from '@/engine/report';
 import type { Debriefing } from '@/engine/scoring';
@@ -101,6 +102,13 @@ export function DebriefingPanel({ patient, debriefing: d, reward, timedOut, revi
         <Text style={typography.caption}>{t.alsoCalled(d.diagnosisNames)}</Text>
         <DiagnosisIllustration caseId={patient.id} />
       </Card>
+
+      {!!d.doctorFindings?.length && (
+        <Card title={t.doctorFindings}>
+          <Text style={typography.caption}>{t.doctorFindingsNote}</Text>
+          {d.doctorFindings.map((item) => <DoctorFinding key={item.examination} caseId={patient.id} {...item} />)}
+        </Card>
+      )}
 
       <List
         title={t.criticalErrors}

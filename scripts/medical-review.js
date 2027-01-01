@@ -25,7 +25,7 @@ require.extensions['.ts'] = (module, file) =>
     file,
   );
 
-const { vitals, vitalIds, examinations, examinationsFor } = require('@/engine/clinicalActions');
+const { vitals, vitalIds, examinationIds, examinations, doctorExaminations } = require('@/engine/clinicalActions');
 const management = require('@/engine/managementActions');
 const { detailOf, topicIds } = require('@/engine/topics');
 const { assessTreatment, PENALTIES, VICTORY_SCORE } = require('@/engine/scoring');
@@ -162,7 +162,10 @@ function caseSection({ public: patient, hidden }, index) {
     h(2, 'שינויים במצב לאורך הזמן'),
     table(['מתי', 'שינוי', 'מה קורה'], [3, 1.3, 5, 2.5], hidden.conditionChanges.map(change)),
     h(2, 'ממצאי הבדיקה הגופנית'),
-    table(['בדיקה', 'ממצא'], [2.4, 5, 2.6], examinationsFor(patient.sex).map((id) => [examinations[id].label, hidden.examination[id]])),
+    table(['בדיקה', 'ממצא'], [2.4, 5, 2.6], [
+      ...examinationIds.map((id) => [examinations[id].label, hidden.examination[id]]),
+      ...Object.entries(hidden.doctorFindings).map(([id, finding]) => [`${doctorExaminations[id]} (רופא)`, finding]),
+    ]),
     h(2, 'טיפולים'),
     table(['טיפול', 'הערכה', 'הסבר לשחקן'], [2.6, 1.7, 4, 2.4], assessments(management.treatments, Object.fromEntries(management.treatmentIds.map((id) => [id, assessTreatment(hidden, id)])))),
     h(2, 'הפניה'),

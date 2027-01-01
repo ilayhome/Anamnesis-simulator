@@ -35,7 +35,9 @@ const cough: Problem = {
   examination: {
     'exam.general': 'במצב כללי טוב, {מדבר|מדברת} במשפטים מלאים. שיעול יבש מדי פעם.',
     'exam.throat': 'הלוע מעט אדום, ללא תפליט וללא נפיחות.',
-    'exam.lungAuscultation': 'כניסת אוויר טובה ושווה משני הצדדים, ללא חרחורים וללא צפצופים.',
+  },
+  doctorFindings: {
+    'doctor.lungAuscultation': 'כניסת אוויר טובה ושווה משני הצדדים, ללא חרחורים וללא צפצופים.',
   },
   diagnosis: {
     expectedDiagnosis: 'שיעול שנשאר אחרי מחלה נגיפית',
@@ -73,7 +75,7 @@ const cough: Problem = {
       [4, 'מדידת דופק', ['vital.heartRate']],
     ],
     examination: [
-      [10, 'האזנה לריאות', ['exam.lungAuscultation'], true],
+      [10, 'התרשמות כללית: נשימה, דיבור ושיעול', ['exam.general'], true],
       [5, 'הסתכלות על הלוע', ['exam.throat']],
     ],
     management: [
@@ -120,6 +122,7 @@ const bloody: Problem = {
     exposure: 'לא, אף אחד אחר לא חולה, וכולנו אוכלים אותו דבר.',
     familyHistory: 'לאח של אבא שלי יש מחלה כרונית במעיים.',
     previousEpisodes: 'לפני כמה חודשים היה משהו דומה, קצר יותר.',
+    touchPain: 'קצת, למטה בצד שמאל.',
   },
   progress: { worse: 'הכאב התחזק, ושוב יש דם.', better: 'קצת יותר נוח לי עכשיו.' },
   vitalSigns: { heartRateBpm: 92, systolicMmHg: 114, diastolicMmHg: 70, temperatureCelsius: 37.8 },
@@ -127,7 +130,9 @@ const bloody: Problem = {
     'exam.general': '{נראה עייף ומעט חיוור|נראית עייפה ומעט חיוורת}, {הולך|הולכת} לבד.',
     'exam.skin': 'מעט חיוור. ללא פריחה.',
     'exam.throat': 'ריריות לחות. ללא אדמומיות.',
-    'exam.abdomenPalpation': 'בטן רכה, רגישות קלה למטה משמאל, ללא התנגדות.',
+  },
+  doctorFindings: {
+    'doctor.abdomenPalpation': 'בטן רכה, רגישות קלה למטה משמאל, ללא התנגדות.',
   },
   diagnosis: {
     expectedDiagnosis: 'חשד למחלת מעי דלקתית',
@@ -164,7 +169,7 @@ const bloody: Problem = {
       [5, 'מדידת לחץ דם', ['vital.bloodPressure']],
     ],
     examination: [
-      [10, 'מישוש הבטן', ['exam.abdomenPalpation'], true],
+      [10, 'הסתכלות על הבטן', ['exam.abdomenInspection']],
       [5, 'חיפוש סימני התייבשות או חיוורון', ['exam.throat', 'exam.skin']],
     ],
     management: [
@@ -215,6 +220,9 @@ const hives: Problem = {
     'exam.skin': 'כתמים מורמים ואדומים בגדלים שונים על הבטן והגפיים, מחווירים בלחיצה. ללא נפיחות בפנים.',
     'exam.throat': 'לוע, לשון ושפתיים תקינים, ללא נפיחות.',
   },
+  doctorFindings: {
+    'doctor.lungAuscultation': 'כניסת אוויר טובה ושווה משני הצדדים, ללא צפצופים.',
+  },
   diagnosis: {
     expectedDiagnosis: 'חרלת, בלי סימנים לתגובה אלרגית קשה',
     diagnosisTerm: medicalTerms.urticaria,
@@ -251,7 +259,7 @@ const hives: Problem = {
     ],
     examination: [
       [8, 'הסתכלות על העור', ['exam.skin'], true],
-      [7, 'חיפוש נפיחות בפה וצפצופים בריאות', ['exam.throat', 'exam.lungAuscultation']],
+      [7, 'חיפוש נפיחות בפה', ['exam.throat']],
     ],
     management: [
       [9, 'השגחה ומדידה חוזרת', ['treat.monitoring'], true],
@@ -390,7 +398,9 @@ const mumble: Problem = {
   examination: {
     'exam.general': '{נראה|נראית} חולה, {יושב|יושבת} עם הראש נוטה הצידה. קול עמום, ורוק בזווית הפה.',
     'exam.throat': 'הפה נפתח רק בחלקו. בליטה גדולה ואדומה ליד השקד השמאלי, והענבל נדחף לצד השני.',
-    'exam.neckLymphNodes': 'בלוטות מוגדלות ורגישות משמאל.',
+  },
+  doctorFindings: {
+    'doctor.neckLymphNodes': 'בלוטות מוגדלות ורגישות משמאל.',
   },
   diagnosis: {
     expectedDiagnosis: 'חשד למורסה ליד השקד',
@@ -428,7 +438,7 @@ const mumble: Problem = {
     ],
     examination: [
       [10, 'הסתכלות על הלוע ופתיחת הפה', ['exam.throat'], true],
-      [5, 'בדיקת הצוואר', ['exam.neckLymphNodes']],
+      [5, 'התרשמות כללית: קול, רוק ותנוחת הראש', ['exam.general']],
     ],
     management: [
       [7, 'השגחה צמודה', ['treat.monitoring']],
@@ -736,9 +746,11 @@ const ribs: Problem = {
   progress: { worse: 'השפתיים שלי מתנפחות, וקשה לי לנשום!', better: 'פחות דוקר כשאני {זז|זזה}.' },
   vitalSigns: { heartRateBpm: 72, systolicMmHg: 120, diastolicMmHg: 76, respiratoryRatePerMinute: 14 },
   examination: {
-    'exam.general': 'במצב כללי טוב, לא {מזיע|מזיעה}. {מצביע|מצביעה} על נקודה אחת, ולחיצה עליה מחזירה בדיוק את אותו כאב.',
-    'exam.heartAuscultation': 'קולות סדירים, ללא אוושות וללא חיכוך.',
-    'exam.lungAuscultation': 'כניסת אוויר שווה משני הצדדים, ללא חרחורים.',
+    'exam.general': 'במצב כללי טוב, לא {מזיע|מזיעה}. {מצביע|מצביעה} על נקודה אחת. {לוחץ|לוחצת} עליה לבד, וזה בדיוק אותו כאב.',
+  },
+  doctorFindings: {
+    'doctor.heartAuscultation': 'קולות סדירים, ללא אוושות וללא חיכוך.',
+    'doctor.lungAuscultation': 'כניסת אוויר שווה משני הצדדים, ללא חרחורים.',
   },
   diagnosis: {
     expectedDiagnosis: 'כאב שרירי בדופן החזה',
@@ -777,8 +789,8 @@ const ribs: Problem = {
       [5, 'מדידת סטורציה', ['vital.oxygenSaturation']],
     ],
     examination: [
-      [8, 'האזנה לריאות', ['exam.lungAuscultation']],
-      [7, 'האזנה ללב', ['exam.heartAuscultation']],
+      [8, 'התרשמות כללית: נשימה והצבעה על המקום', ['exam.general']],
+      [7, 'הסתכלות על העור: חיוורון או הזעה', ['exam.skin']],
     ],
     management: [
       [7, 'הקלה על הכאב, בלי התרופה שיש אליה אלרגיה', ['treat.analgesia']],
@@ -788,7 +800,7 @@ const ribs: Problem = {
     partialReferral: { points: 6, actions: ['refer.immediate'] },
   },
   conditionChanges: [
-    { afterMinutes: 3, after: 'treat.dipyrone', condition: 'worse', description: 'השפתיים של {name} מתנפחות, והנשימה מצפצפת.', vitalSigns: { heartRateBpm: 128, systolicMmHg: 88, diastolicMmHg: 54, oxygenSaturationPercent: 92, respiratoryRatePerMinute: 26 }, examination: { 'exam.skin': 'פריחה אדומה מתפשטת, ונפיחות בשפתיים.', 'exam.lungAuscultation': 'צפצופים משני הצדדים.' } },
+    { afterMinutes: 3, after: 'treat.dipyrone', condition: 'worse', description: 'השפתיים של {name} מתנפחות, והנשימה מצפצפת.', vitalSigns: { heartRateBpm: 128, systolicMmHg: 88, diastolicMmHg: 54, oxygenSaturationPercent: 92, respiratoryRatePerMinute: 26 }, examination: { 'exam.skin': 'פריחה אדומה מתפשטת, ונפיחות בשפתיים.', 'exam.general': '{נבהל|נבהלת} ו{מתאמץ|מתאמצת} לנשום.' } },
     { afterMinutes: 5, after: 'treat.analgesia', condition: 'better', description: '{name} {מתיישר|מתיישרת} בלי לעצור באמצע.', vitalSigns: {} },
   ],
   learningPoints: [
@@ -912,9 +924,12 @@ const legsNumb: Problem = {
   vitalSigns: { heartRateBpm: 96, systolicMmHg: 130, diastolicMmHg: 80, temperatureCelsius: 36.8 },
   examination: {
     'exam.general': '{סובל|סובלת}, {הולך|הולכת} לאט ובהישענות על הקיר.',
-    'exam.spine': 'רגישות בקו האמצע בגב התחתון. ללא אודם או עיוות.',
+    'exam.spine': 'ללא אודם או עיוות. {name} {מצביע|מצביעה} על קו האמצע בגב התחתון.',
     'exam.limbStrength': 'חולשה בשתי כפות הרגליים, ותחושה ירודה מאחור בשתי הרגליים ובמפשעה, לפי התיאור.',
     'exam.jointRange': 'כיפוף הגב מוגבל מאוד מכאב.',
+  },
+  doctorFindings: {
+    'doctor.spinePalpation': 'רגישות בקו האמצע בגב התחתון.',
   },
   diagnosis: {
     expectedDiagnosis: 'חשד לתסמונת זנב הסוס',
@@ -952,7 +967,7 @@ const legsNumb: Problem = {
     ],
     examination: [
       [8, 'כוח ותחושה ברגליים', ['exam.limbStrength'], true],
-      [7, 'מישוש קו האמצע של הגב', ['exam.spine']],
+      [7, 'הסתכלות על הגב ומיקום הכאב', ['exam.spine']],
     ],
     management: [
       [5, 'שכיבה ומניעת הליכה', ['treat.rest']],

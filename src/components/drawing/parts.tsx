@@ -228,17 +228,6 @@ export function Forearm({ appearance }: { appearance: PatientAppearance }) {
   );
 }
 
-export function Curtain() {
-  return (
-    <>
-      <Path d="M14 22h172" {...inked} strokeWidth={8} />
-      <Path d="M24 26h152v150q-10 8-19 0t-19 0-19 0-19 0-19 0-19 0-19 0-19 0z" fill="#5FA8B8" {...inked} />
-      <Path d="M46 28v144M70 28v146M94 28v144M118 28v146M142 28v144" {...detail} />
-      <Ellipse cx={100} cy={192} rx={70} ry={4} fill="#000000" opacity={0.2} />
-    </>
-  );
-}
-
 const styles = StyleSheet.create({
   // Twice the box, so a part is not cut off where it extends beyond the box and then moves into view.
   moving: { position: 'absolute', top: -SIZE / 2, left: -SIZE / 2 },

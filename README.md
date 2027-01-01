@@ -84,7 +84,9 @@ React Native, Expo SDK 58, TypeScript, Expo Router. No backend, accounts, paid s
 - **Report to the doctor:** `report.ts` scores it apart from the case, from the same criteria. It never changes the case score.
 - **Outbreak:** only problems with `variants` (other wordings) can spread. `evaluateOutbreak` judges the player's report.
 - **Deductions:** `scoring.ts` lists every reason for losing points; they always add up to 100 minus the score.
-- An examination also earns the credit for questions it already answers (`EXAMINATION_ANSWERS`).
+- **Examinations:** `examinations` are what a medic does by looking, measuring and asking. `doctorExaminations`
+  (auscultation, palpation of the abdomen and spine, flank percussion, lymph nodes) are never offered or scored: the
+  debriefing shows what a doctor would find (`doctorFindings`). The source material has no official list, so this division needs review.
 - A hint names a missing history, vital signs or examination criterion, never the diagnosis or treatment.
 - An unfinished case is saved as a log of the player's actions (`actionLog.ts`). When the app opens,
   a new patient replays the log, so the hidden data of an open case is never saved. Changing a case's content may
@@ -112,7 +114,7 @@ React Native, Expo SDK 58, TypeScript, Expo Router. No backend, accounts, paid s
 
 Copy `src/data/cases/abdominalPain01.ts`, keep `reviewStatus: 'draft'`, and add it to
 `caseRepository.ts` and to the list in `__tests__/cases.test.ts`. Set its look in
-`patientAppearance.ts` and, if a finding needs it, its sound in `auscultationSounds.ts`. The type checker reports any missing answer or finding. Only a qualified clinician's
+`patientAppearance.ts` and, if a finding needs it, the sound of a doctor's finding in `auscultationSounds.ts`. The type checker reports any missing answer or finding. Only a qualified clinician's
 review justifies changing the status.
 
 To add a sick parade problem, add it to one of the files that `src/data/parade/problems.ts` joins and its look to `problemLooks`

@@ -1,6 +1,7 @@
 import { abdominalPain01 } from '@/data/cases/abdominalPain01';
 import { breathlessness01 } from '@/data/cases/breathlessness01';
 import { itching01 } from '@/data/cases/itching01';
+import { weakness01 } from '@/data/cases/weakness01';
 import { EMPTY_PROGRESS, levelOf, parseProgress, recordResult, totalXp } from '@/engine/progress';
 import { createVirtualPatient } from '@/engine/virtualPatient';
 
@@ -89,13 +90,13 @@ test('damaged saved progress starts from zero', () => {
 });
 
 test('an examination earns the credit for the questions it answers', async () => {
-  const patient = createVirtualPatient(abdominalPain01.hidden);
-  await patient.examine('exam.abdomenPalpation');
+  const patient = createVirtualPatient(weakness01.hidden);
+  await patient.examine('exam.limbStrength');
   const hints: string[] = [];
   for (let hint = await patient.hint(); hint; hint = await patient.hint()) hints.push(hint);
-  expect(hints).not.toContain('בירור מיקום הכאב');
+  expect(hints).not.toContain('בירור חולשה, תחושה או דיבור');
   const { categories, deductions } = await finish(patient);
   expect(categories.find(({ category }) => category === 'history')?.points).toBe(5);
-  expect(JSON.stringify(deductions)).not.toContain('בירור מיקום הכאב');
-  expect(JSON.stringify(deductions)).toContain('בירור אלרגיות');
+  expect(JSON.stringify(deductions)).not.toContain('בירור חולשה, תחושה או דיבור');
+  expect(JSON.stringify(deductions)).toContain('בירור תרופות');
 });

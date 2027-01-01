@@ -3,15 +3,13 @@ import Animated, { interpolate, useAnimatedProps, type SharedValue } from 'react
 import { Circle, Ellipse, G, Line, Path, Rect } from 'react-native-svg';
 
 import { clinic, detail, INK, INK_EDGE, inked, SHADOW_OPACITY } from '@/components/drawing/comic';
-import type { ExaminationId } from '@/engine/clinicalActions';
+import type { DoctorExaminationId, ExaminationId } from '@/engine/clinicalActions';
 import type { PatientAppearance } from '@/presentation/patientAppearance';
-import { duration } from '@/theme/motion';
 
 import {
   Back,
   Belly,
   Chest,
-  Curtain,
   Drawing,
   Forearm,
   GloveFingers,
@@ -102,15 +100,6 @@ function BellyInspection({ progress, appearance }: SceneProps) {
     <Stage>
       <Drawing><Belly appearance={appearance} /></Drawing>
       <Moving progress={progress} at={[0, 0.25, 0.5, 0.75, 1]} x={[70, 130, 130, 72, 100]} y={[82, 82, 140, 140, 110]}><Magnifier /></Moving>
-    </Stage>
-  );
-}
-
-/** Private by design: only a closed curtain is shown. */
-function Private({ progress }: SceneProps) {
-  return (
-    <Stage>
-      <Moving progress={progress} at={[0, 0.35, 1]} x={[-90, 100, 100]} y={[100, 100, 100]}><Curtain /></Moving>
     </Stage>
   );
 }
@@ -328,7 +317,16 @@ function NeckStiffness({ progress, appearance }: SceneProps) {
   );
 }
 
-function Spine({ progress, appearance }: SceneProps) {
+function BackInspection({ progress, appearance }: SceneProps) {
+  return (
+    <Stage>
+      <Drawing><Back appearance={appearance} /></Drawing>
+      <Moving progress={progress} at={[0, 0.5, 1]} x={[100, 100, 100]} y={[44, 172, 110]}><Magnifier /></Moving>
+    </Stage>
+  );
+}
+
+function SpinePalpation({ progress, appearance }: SceneProps) {
   const path = { at: [0, 1], x: [100, 100], y: [44, 172] };
   return (
     <Stage>
@@ -382,31 +380,28 @@ const Bowel = auscultation(Belly, [[72, 92], [128, 136]]);
  * Shows how each examination is done. It plays the same way in every case, and
  * the drawing of the finding comes only after it.
  */
-export const examinationScenes: Record<ExaminationId, Scene> = {
+export const examinationScenes: Record<ExaminationId | DoctorExaminationId, Scene> = {
   'exam.general': General,
   'exam.consciousness': Consciousness,
   'exam.skin': Skin,
   'exam.throat': Throat,
   'exam.abdomenInspection': BellyInspection,
-  'exam.testicular': Private,
-  'exam.abdomenPalpation': BellyPalpation,
-  'exam.flankPercussion': FlankPercussion,
   'exam.peripheralPulses': Pulses,
-  'exam.neckLymphNodes': LymphNodes,
-  'exam.heartAuscultation': Heart,
-  'exam.lungAuscultation': Lungs,
-  'exam.abdomenAuscultation': Bowel,
   'exam.pupils': Pupils,
   'exam.faceAndSpeech': FaceAndSpeech,
   'exam.limbStrength': LimbStrength,
   'exam.neckStiffness': NeckStiffness,
-  'exam.spine': Spine,
+  'exam.spine': BackInspection,
   'exam.limbInjury': LimbInjury,
   'exam.jointRange': JointRange,
   'exam.eyes': Eyes,
   'exam.ears': Ears,
   'exam.urineDipstick': UrineDipstick,
+  'doctor.abdomenPalpation': BellyPalpation,
+  'doctor.abdomenAuscultation': Bowel,
+  'doctor.flankPercussion': FlankPercussion,
+  'doctor.lungAuscultation': Lungs,
+  'doctor.heartAuscultation': Heart,
+  'doctor.neckLymphNodes': LymphNodes,
+  'doctor.spinePalpation': SpinePalpation,
 };
-
-/** Listening takes as long as its sound. */
-export const examinationTime = (hasSound: boolean) => (hasSound ? duration.equipmentWithScreen : duration.examination);

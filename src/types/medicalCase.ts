@@ -1,4 +1,4 @@
-import type { ExaminationId, VitalId } from '@/engine/clinicalActions';
+import type { DoctorExaminationId, ExaminationId, VitalId } from '@/engine/clinicalActions';
 import type { DispositionId, PainReliefId, TreatmentClass, TreatmentId } from '@/engine/managementActions';
 import type { BaseTopicId, DetailId, TopicId } from '@/engine/topics';
 
@@ -102,6 +102,8 @@ export interface HiddenProfile {
   vitalSigns: VitalSigns;
   /** One finding per examination, normal findings included; none may be missing. */
   examination: Record<ExaminationId, string>;
+  /** Found on arrival by examinations left to the doctor. Shown only in the debriefing. */
+  doctorFindings: Partial<Record<DoctorExaminationId, string>>;
   expectedDiagnosis: string;
   /** Any of its names or variants counts as the correct diagnosis. */
   diagnosisTerm: MedicalTerm;

@@ -159,7 +159,9 @@ const throat: Problem = {
   examination: {
     'exam.general': 'במצב כללי טוב, הקול מעט צרוד. {נושם|נושמת} ללא מאמץ.',
     'exam.throat': 'לוע אדום ושקדים מוגדלים משני הצדדים, עם מעט תפליט לבן. הענבל במרכז.',
-    'exam.neckLymphNodes': 'בלוטות מוגדלות ורגישות בקדמת הצוואר.',
+  },
+  doctorFindings: {
+    'doctor.neckLymphNodes': 'בלוטות מוגדלות ורגישות בקדמת הצוואר.',
   },
   diagnosis: {
     expectedDiagnosis: 'דלקת גרון',
@@ -198,7 +200,7 @@ const throat: Problem = {
     ],
     examination: [
       [10, 'הסתכלות על הלוע והשקדים', ['exam.throat'], true],
-      [5, 'בדיקת בלוטות הלימפה בצוואר', ['exam.neckLymphNodes']],
+      [5, 'התרשמות כללית: קול ונשימה', ['exam.general']],
     ],
     management: [
       [5, 'עידוד שתייה', ['treat.oralFluids']],
@@ -241,6 +243,7 @@ const stomach: Problem = {
     bowel: 'שש פעמים שלשול מימי מאז הלילה.',
     urination: 'השתנתי מעט, והשתן כהה.',
     exposure: 'כן, עוד מישהו שאכל איתי מרגיש ככה.',
+    touchPain: 'קצת, בכל הבטן. אין נקודה אחת.',
   },
   variants: [
     {
@@ -268,8 +271,10 @@ const stomach: Problem = {
   examination: {
     'exam.general': '{נראה עייף|נראית עייפה}, {הולך|הולכת} לאט.',
     'exam.throat': 'שפתיים ולשון מעט יבשות. לוע ללא אודם.',
-    'exam.abdomenPalpation': 'בטן רכה, רגישות קלה ומפושטת, ללא התנגדות.',
-    'exam.abdomenAuscultation': 'קולות מעיים ערים.',
+  },
+  doctorFindings: {
+    'doctor.abdomenPalpation': 'בטן רכה, רגישות קלה ומפושטת, ללא התנגדות.',
+    'doctor.abdomenAuscultation': 'קולות מעיים ערים.',
   },
   diagnosis: {
     expectedDiagnosis: 'גסטרואנטריטיס (דלקת קיבה ומעיים)',
@@ -311,7 +316,7 @@ const stomach: Problem = {
       [5, 'מדידת לחץ דם', ['vital.bloodPressure']],
     ],
     examination: [
-      [9, 'מישוש הבטן', ['exam.abdomenPalpation']],
+      [9, 'הסתכלות על הבטן', ['exam.abdomenInspection']],
       [6, 'הערכת יובש בפה', ['exam.throat', 'exam.general']],
     ],
     management: [
@@ -457,8 +462,11 @@ const back: Problem = {
   examination: {
     'exam.general': 'במצב כללי טוב, {זז|זזה} בזהירות.',
     'exam.limbStrength': 'כוח ותחושה תקינים בשתי הרגליים. {הולך|הולכת} על קצות האצבעות ועל העקבים.',
-    'exam.spine': 'רגישות בשריר בצד ימין של הגב התחתון. ללא רגישות על החוליות.',
+    'exam.spine': 'הגב ישר, ללא סימן חבלה. {name} {מצביע|מצביעה} על השריר בצד ימין של הגב התחתון, ולא על עמוד השדרה עצמו.',
     'exam.jointRange': 'כיפוף הגב מוגבל בגלל כאב. מפרקי הירך נעים בחופשיות.',
+  },
+  doctorFindings: {
+    'doctor.spinePalpation': 'רגישות בשריר בצד ימין של הגב התחתון. ללא רגישות על החוליות.',
   },
   diagnosis: {
     expectedDiagnosis: 'מתיחת שריר בגב התחתון',
@@ -496,7 +504,7 @@ const back: Problem = {
       [5, 'מדידת לחץ דם', ['vital.bloodPressure']],
     ],
     examination: [
-      [8, 'בדיקת עמוד השדרה', ['exam.spine']],
+      [8, 'הסתכלות על הגב', ['exam.spine']],
       [7, 'כוח ותחושה ברגליים', ['exam.limbStrength']],
     ],
     management: [
@@ -512,7 +520,7 @@ const back: Problem = {
   learningPoints: [
     'בכל כאב גב שואלים על חולשה, נימול, ושליטה בשתן ובצואה.',
     'רוב כאבי הגב אחרי הרמה חולפים, ותנועה עדינה עדיפה על שכיבה ממושכת.',
-    'כאב במותן עם רגישות בהקשה מכוון דווקא לכליות.',
+    'כאב במותן, בעיקר עם חום או צריבה בשתן, מכוון דווקא לכליות.',
   ],
 };
 
@@ -541,10 +549,12 @@ const heartburn: Problem = {
     painkillers: 'לקחתי השבוע כמה פעמים כדורים נגד כאבי שרירים.',
     familyHistory: 'אין מחלות לב במשפחה.',
     substances: 'אני {מעשן|מעשנת} כמה סיגריות ביום.',
+    touchPain: 'קצת, בבטן העליונה, מתחת לחזה.',
   },
   progress: { worse: 'שורף יותר מקודם.', better: 'הרבה פחות שורף.' },
   vitalSigns: {},
-  examination: { 'exam.abdomenPalpation': 'בטן רכה, רגישות קלה ברום הבטן, ללא התנגדות.' },
+  examination: { 'exam.general': 'במצב כללי טוב. לא {חיוור|חיוורת} ולא {מזיע|מזיעה}, {נושם|נושמת} ללא מאמץ.' },
+  doctorFindings: { 'doctor.abdomenPalpation': 'בטן רכה, רגישות קלה ברום הבטן, ללא התנגדות.', 'doctor.heartAuscultation': 'קולות סדירים, ללא אוושות.' },
   diagnosis: {
     expectedDiagnosis: 'ריפלוקס (צרבת)',
     diagnosisTerm: medicalTerms.reflux,
@@ -584,8 +594,8 @@ const heartburn: Problem = {
       [2, 'מדידת חום', ['vital.temperature']],
     ],
     examination: [
-      [8, 'האזנה ללב', ['exam.heartAuscultation']],
-      [7, 'מישוש הבטן', ['exam.abdomenPalpation']],
+      [8, 'התרשמות כללית: חיוורון, הזעה ומאמץ בנשימה', ['exam.general']],
+      [7, 'הסתכלות על הבטן', ['exam.abdomenInspection']],
     ],
     management: [
       [6, 'מדידה חוזרת של מדדים', ['treat.monitoring']],
@@ -625,13 +635,16 @@ const bowel: Problem = {
     medications: 'לא, ולא התחלתי שום תרופה חדשה.',
     bloating: 'כן, אני {מרגיש נפוח|מרגישה נפוחה}.',
     previousEpisodes: 'כן, קצת, גם בטיול ארוך בשנה שעברה.',
+    touchPain: 'קצת, בצד שמאל למטה.',
   },
   progress: { worse: 'הלחץ בבטן התגבר.', better: 'קצת יותר קל לי.' },
   vitalSigns: {},
   examination: {
     'exam.abdomenInspection': 'בטן מעט תפוחה, ללא צלקות.',
-    'exam.abdomenPalpation': 'בטן רכה, מלאות ורגישות קלה בצד שמאל למטה, ללא התנגדות.',
-    'exam.abdomenAuscultation': 'קולות מעיים נשמעים.',
+  },
+  doctorFindings: {
+    'doctor.abdomenPalpation': 'בטן רכה, מלאות ורגישות קלה בצד שמאל למטה, ללא התנגדות.',
+    'doctor.abdomenAuscultation': 'קולות מעיים נשמעים.',
   },
   diagnosis: {
     expectedDiagnosis: 'עצירות',
@@ -670,8 +683,8 @@ const bowel: Problem = {
       [7, 'מדידת דופק', ['vital.heartRate']],
     ],
     examination: [
-      [9, 'מישוש הבטן', ['exam.abdomenPalpation']],
-      [6, 'האזנה למעיים', ['exam.abdomenAuscultation']],
+      [9, 'הסתכלות על הבטן', ['exam.abdomenInspection']],
+      [6, 'התרשמות כללית', ['exam.general']],
     ],
     management: [
       [9, 'עידוד שתייה', ['treat.oralFluids']],
@@ -723,8 +736,9 @@ const chest: Problem = {
   examination: {
     'exam.general': '{נראה חולה|נראית חולה}, {משתעל|משתעלת} ו{נושם|נושמת} מהר.',
     'exam.skin': 'לחיים סמוקות, עור חם. ללא פריחה.',
-    'exam.lungAuscultation': 'חרחורים וכניסת אוויר ירודה בבסיס ריאה ימין. ללא צפצופים.',
-    'exam.heartAuscultation': 'קולות סדירים ומהירים, ללא אוושות.',
+  },
+  doctorFindings: {
+    'doctor.lungAuscultation': 'חרחורים וכניסת אוויר ירודה בבסיס ריאה ימין. ללא צפצופים.',
   },
   diagnosis: {
     expectedDiagnosis: 'חשד לדלקת ריאות',
@@ -764,8 +778,8 @@ const chest: Problem = {
       [3, 'מדידת לחץ דם', ['vital.bloodPressure']],
     ],
     examination: [
-      [11, 'האזנה לריאות', ['exam.lungAuscultation'], true],
-      [4, 'התרשמות ממאמץ נשימתי', ['exam.general']],
+      [11, 'התרשמות ממאמץ נשימתי', ['exam.general'], true],
+      [4, 'הסתכלות על העור', ['exam.skin']],
     ],
     management: [
       [6, 'ניטור', ['treat.monitoring']],
@@ -778,7 +792,7 @@ const chest: Problem = {
     { afterMinutes: 2, after: 'treat.activity', condition: 'worse', description: '{name} {מתנשף|מתנשפת} ו{עוצר|עוצרת} אחרי כמה צעדים.', vitalSigns: { oxygenSaturationPercent: 90, heartRateBpm: 124, respiratoryRatePerMinute: 28 } },
   ],
   learningPoints: [
-    'חום, שיעול וחרחורים בצד אחד מעלים חשד לדלקת ריאות.',
+    'חום, שיעול עם ליחה ודקירה בנשימה עמוקה מעלים חשד לדלקת ריאות. חרחורים בצד אחד הרופא שומע בהאזנה.',
     'קצב נשימה מהיר הוא אחד הסימנים המוקדמים להידרדרות, ושוכחים למדוד אותו.',
     'חובש לא נותן טיפול לשיעול לבד: מודדים את כל המדדים, מתייעצים עם רופא או אח ומפנים.',
     'צינון שהשתפר ואז החמיר בבת אחת מצדיק בדיקה חוזרת.',
@@ -920,7 +934,7 @@ const fever: Problem = {
     'exam.consciousness': '{ער ומתמצא|ערה ומתמצאת}, אבל {איטי|איטית} בתשובות.',
     'exam.skin': 'עור חם וחיוור. שתי נקודות אדומות קטנות בשוק שלא נעלמות בלחיצה.',
     'exam.neckStiffness': 'קשיון עורף: כיפוף הצוואר כואב ומוגבל מאוד.',
-    'exam.spine': 'ללא רגישות על החוליות. כיפוף הגב מגביר את הכאב בעורף.',
+    'exam.spine': 'הגב ישר, ללא סימן חבלה. כיפוף הגב מגביר את הכאב בעורף.',
   },
   diagnosis: {
     expectedDiagnosis: 'חשד לדלקת קרום המוח',
@@ -1020,8 +1034,9 @@ const groin: Problem = {
   vitalSigns: { heartRateBpm: 108, systolicMmHg: 132, diastolicMmHg: 82, respiratoryRatePerMinute: 20 },
   examination: {
     'exam.general': 'סובל מאוד, הולך כפוף ובצעדים קטנים.',
-    'exam.abdomenPalpation': 'בטן רכה, ללא רגישות ממוקדת וללא התנגדות.',
-    'exam.testicular': 'חובש לא מבצע את הבדיקה הזאת, אלא שואל ומפנה מיד לרופא. לפי התיאור של {name}, אשך שמאל נפוח, גבוה מהרגיל וכואב מאוד.',
+  },
+  doctorFindings: {
+    'doctor.abdomenPalpation': 'בטן רכה, ללא רגישות ממוקדת וללא התנגדות.',
   },
   diagnosis: {
     expectedDiagnosis: 'חשד לתסביב אשך',
@@ -1058,7 +1073,7 @@ const groin: Problem = {
     ],
     examination: [
       [7, 'התרשמות כללית', ['exam.general']],
-      [8, 'מישוש הבטן', ['exam.abdomenPalpation']],
+      [8, 'הסתכלות על הבטן', ['exam.abdomenInspection']],
     ],
     management: [
       [5, 'צום', ['treat.nilByMouth']],

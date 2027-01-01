@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 
-import { examinations } from '@/engine/clinicalActions';
+import { doctorExaminations, examinations } from '@/engine/clinicalActions';
 import { dispositions, treatments } from '@/engine/managementActions';
 import { EMPTY_PROGRESS } from '@/engine/progress';
 import { he } from '@/i18n/he';
@@ -96,6 +96,7 @@ test('diagnosis, then treatment, then a scored debriefing', async () => {
   // Diagnosis 20 - 2, management 15 + 5; no history or examination, so no victory.
   expect(await screen.findByLabelText('38')).toBeTruthy();
   expect(screen.getByText(he.debriefing.deductions)).toBeTruthy();
+  expect(screen.getByText(he.debriefing.doctorFindings)).toBeTruthy();
   expect(screen.getByText(he.debriefing.outcome.solvedWithErrors)).toBeTruthy();
   expect(screen).toHavePathname('/simulation/abdominal-pain-01');
 
@@ -115,12 +116,12 @@ test('the pulse oximeter shows and records both saturation and heart rate', asyn
   expect(screen.queryByLabelText(/^לחץ דם: /)).toBeNull();
 });
 
-test('a female patient is not offered a testicular examination', async () => {
+test('examinations that only a doctor does are not offered', async () => {
   await renderRouter('./src/app', { initialUrl: '/simulation/breathlessness-01' });
   await fireEvent.press(screen.getByRole('tab', { name: he.simulation.examination }));
   await fireEvent.press(screen.getByRole('radio', { name: he.simulation.examinationList }));
-  expect(screen.getByText(examinations['exam.lungAuscultation'].label)).toBeTruthy();
-  expect(screen.queryByText(examinations['exam.testicular'].label)).toBeNull();
+  expect(screen.getByText(examinations['exam.general'].label)).toBeTruthy();
+  for (const label of Object.values(doctorExaminations)) expect(screen.queryByText(label)).toBeNull();
 });
 
 test('an unknown case shows a message instead of crashing', async () => {
@@ -198,11 +199,3 @@ test('saved records and settings are loaded, and can be changed', async () => {
   expect(JSON.parse((await AsyncStorage.getItem('progress.v1')) ?? '')).toEqual(EMPTY_PROGRESS);
 });
 
-test('a finding is played with a matching sound', async () => {
-  await renderRouter('./src/app', { initialUrl: '/simulation/itching-01' });
-  await fireEvent.press(await screen.findByRole('tab', { name: he.simulation.examination }));
-  await fireEvent.press(screen.getByLabelText(he.simulation.region.chest));
-  await fireEvent.press(screen.getByText(examinations['exam.lungAuscultation'].label));
-  expect(playSound).toHaveBeenCalledWith('wheezing');
-  expect(screen.getByText(he.simulation.soundNote)).toBeTruthy();
-});

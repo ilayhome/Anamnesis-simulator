@@ -31,7 +31,9 @@ const ear: Problem = {
   vitalSigns: { heartRateBpm: 84, temperatureCelsius: 37.9 },
   examination: {
     'exam.ears': 'אוזן ימין: אודם ונפיחות בפתח התעלה, הפרשה צהבהבה ורגישות במשיכת האפרכסת. ללא נפיחות מאחורי האוזן. אוזן שמאל תקינה.',
-    'exam.neckLymphNodes': 'בלוטה קטנה ורגישה מתחת לאוזן הימנית.',
+  },
+  doctorFindings: {
+    'doctor.neckLymphNodes': 'בלוטה קטנה ורגישה מתחת לאוזן הימנית.',
   },
   diagnosis: {
     expectedDiagnosis: 'חשד לדלקת אוזניים',
@@ -66,7 +68,7 @@ const ear: Problem = {
     ],
     examination: [
       [11, 'הסתכלות על האוזן מבחוץ', ['exam.ears']],
-      [4, 'בלוטות לימפה או לוע', ['exam.neckLymphNodes', 'exam.throat']],
+      [4, 'הסתכלות על הלוע', ['exam.throat']],
     ],
     management: [
       [7, 'הקלה על הכאב', ['treat.analgesia']],
@@ -448,7 +450,7 @@ const cold: Problem = {
     ],
     examination: [
       [10, 'הסתכלות על הלוע', ['exam.throat']],
-      [5, 'התרשמות כללית או האזנה לריאות', ['exam.general', 'exam.lungAuscultation']],
+      [5, 'התרשמות כללית', ['exam.general']],
     ],
     management: [
       [8, 'טיפות לגודש, לזמן קצר', ['treat.nasalDrops']],

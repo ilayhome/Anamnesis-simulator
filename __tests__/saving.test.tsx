@@ -204,3 +204,18 @@ test('a saved case in which a removed medicine was given can still be finished',
   const debrief = await patients['practice-ankle-0'].finish({ level: 'basicMedic', treatments: [], alternativeDiagnoses: [], disposition: 'refer.routine' });
   expect(debrief.score).toBeGreaterThanOrEqual(0);
 });
+
+test('a saved case in which a removed examination was done still opens', async () => {
+  await AsyncStorage.setItem('sessions.v1', JSON.stringify({
+    trainingLevel: 'basicMedic',
+    sessions: {
+      'practice-chest-0': {
+        examinations: { 'exam.lungAuscultation': 'x', 'exam.general': 'y' },
+        log: [{ method: 'examine', argument: 'exam.lungAuscultation' }, { method: 'examine', argument: 'exam.general' }],
+      },
+    },
+  }));
+  const { sessions } = await restoreSessions();
+  expect(sessions['practice-chest-0']).toMatchObject({ examinations: { 'exam.general': 'y' }, status: { minutes: 2 } });
+  expect(Object.keys(sessions['practice-chest-0'].examinations)).toHaveLength(1);
+});

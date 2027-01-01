@@ -32,6 +32,8 @@ export interface Problem {
   progress: HiddenProfile['progressAnswers'];
   vitalSigns: Partial<VitalSigns>;
   examination: Partial<Record<ExaminationId, string>>;
+  /** What only the doctor checks, where it says something about this problem. */
+  doctorFindings?: HiddenProfile['doctorFindings'];
   diagnosis: Pick<HiddenProfile, 'expectedDiagnosis' | 'diagnosisTerm' | 'partialDiagnoses' | 'differentialDiagnoses'>;
   redFlags: string[];
   treatments: Partial<Record<TreatmentId | TreatmentClass, Assessment>>;
@@ -111,22 +113,15 @@ const healthyExamination: Record<ExaminationId, string> = {
   'exam.skin': 'גוון תקין, ללא פריחה.',
   'exam.throat': 'לוע תקין, ריריות לחות.',
   'exam.abdomenInspection': 'בטן לא תפוחה, ללא צלקות.',
-  'exam.testicular': '{חובש לא מבצע את הבדיקה הזאת. {name} מספר שאין שם כאב או נפיחות|לא רלוונטי}.',
   'exam.eyes': 'לובן העין תקין, ללא אודם או הפרשה. הראייה שווה בשתי העיניים.',
   'exam.ears': 'אוזניים תקינות מבחוץ, ללא הפרשה.',
   'exam.urineDipstick': 'ללא ממצא במקלון: אין דם, אין סימני זיהום ואין סוכר.',
-  'exam.abdomenPalpation': 'בטן רכה, ללא רגישות.',
-  'exam.flankPercussion': 'ללא רגישות בהקשה משני הצדדים.',
   'exam.peripheralPulses': 'דפקים נימושים וסדירים, מילוי קפילרי פחות משתי שניות.',
-  'exam.neckLymphNodes': 'ללא בלוטות מוגדלות.',
-  'exam.heartAuscultation': 'קולות סדירים, ללא אוושות.',
-  'exam.lungAuscultation': 'כניסת אוויר טובה ושווה משני הצדדים, ללא חרחורים או צפצופים.',
-  'exam.abdomenAuscultation': 'קולות מעיים תקינים.',
   'exam.pupils': 'אישונים שווים ומגיבים לאור.',
   'exam.faceAndSpeech': 'פנים סימטריות, דיבור ברור.',
   'exam.limbStrength': 'כוח ותחושה תקינים בכל הגפיים.',
   'exam.neckStiffness': 'ללא קשיון עורף.',
-  'exam.spine': 'ללא רגישות לאורך עמוד השדרה.',
+  'exam.spine': 'הגב ישר, ללא נפיחות או סימן חבלה.',
   'exam.limbInjury': 'ללא נפיחות, עיוות או רגישות.',
   'exam.jointRange': 'טווחי תנועה מלאים.',
 };
@@ -242,6 +237,7 @@ export function buildParadeCase(id: string, problem: Problem, soldier: Soldier, 
         relevantInjuries: [],
         vitalSigns: { ...healthyVitals, ...problem.vitalSigns },
         examination: { ...healthyExamination, ...problem.examination },
+        doctorFindings: problem.doctorFindings ?? {},
         ...problem.diagnosis,
         redFlags: problem.redFlags,
         treatments: {

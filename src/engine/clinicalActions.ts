@@ -1,4 +1,4 @@
-import type { PublicCase, VitalSigns } from '@/types/medicalCase';
+import type { VitalSigns } from '@/types/medicalCase';
 
 import type { TopicId } from './topics';
 
@@ -32,8 +32,7 @@ export function measuredBy(vital: VitalId): VitalId[] {
 export const examinationCategories = {
   general: 'כללי',
   inspection: 'הסתכלות',
-  palpation: 'מישוש והקשה',
-  auscultation: 'האזנה',
+  palpation: 'מישוש',
   neurological: 'בדיקה נוירולוגית',
   orthopedic: 'בדיקה אורתופדית',
 } as const;
@@ -44,8 +43,6 @@ export const examinationCategoryIds = Object.keys(examinationCategories) as Exam
 interface ExaminationDefinition {
   category: ExaminationCategory;
   label: string;
-  /** Offered only to patients of this sex; omitted means everyone. */
-  sex?: PublicCase['sex'];
 }
 
 export const examinations = {
@@ -57,19 +54,12 @@ export const examinations = {
   'exam.eyes': { category: 'inspection', label: 'עיניים וראייה' },
   'exam.ears': { category: 'inspection', label: 'אוזניים: הסתכלות מבחוץ' },
   'exam.abdomenInspection': { category: 'inspection', label: 'הסתכלות על הבטן' },
-  'exam.testicular': { category: 'inspection', label: 'בדיקת אשכים', sex: 'male' },
-  'exam.abdomenPalpation': { category: 'palpation', label: 'מישוש הבטן' },
-  'exam.flankPercussion': { category: 'palpation', label: 'הקשה על המותניים' },
   'exam.peripheralPulses': { category: 'palpation', label: 'דפקים היקפיים ומילוי קפילרי' },
-  'exam.neckLymphNodes': { category: 'palpation', label: 'בלוטות לימפה בצוואר' },
-  'exam.heartAuscultation': { category: 'auscultation', label: 'האזנה ללב' },
-  'exam.lungAuscultation': { category: 'auscultation', label: 'האזנה לריאות' },
-  'exam.abdomenAuscultation': { category: 'auscultation', label: 'האזנה לבטן' },
   'exam.pupils': { category: 'neurological', label: 'אישונים' },
   'exam.faceAndSpeech': { category: 'neurological', label: 'סימטריית פנים ודיבור' },
   'exam.limbStrength': { category: 'neurological', label: 'כוח ותחושה בגפיים' },
   'exam.neckStiffness': { category: 'neurological', label: 'חשד לקשיון עורף (התקשות בעורף)' },
-  'exam.spine': { category: 'orthopedic', label: 'עמוד שדרה' },
+  'exam.spine': { category: 'orthopedic', label: 'הסתכלות על הגב' },
   'exam.limbInjury': { category: 'orthopedic', label: 'גפיים: נפיחות, עיוות ורגישות' },
   'exam.jointRange': { category: 'orthopedic', label: 'טווחי תנועה במפרקים' },
 } as const satisfies Record<string, ExaminationDefinition>;
@@ -77,12 +67,22 @@ export const examinations = {
 export type ExaminationId = keyof typeof examinations;
 export const examinationIds = Object.keys(examinations) as ExaminationId[];
 
-export function examinationsFor(sex: PublicCase['sex']): ExaminationId[] {
-  return examinationIds.filter((id) => {
-    const examination: ExaminationDefinition = examinations[id];
-    return !examination.sex || examination.sex === sex;
-  });
-}
+/**
+ * The medics' training material does not mention these, so they are never offered to the player and never scored.
+ * The debriefing tells what a doctor would find.
+ */
+export const doctorExaminations = {
+  'doctor.abdomenPalpation': 'מישוש הבטן',
+  'doctor.abdomenAuscultation': 'האזנה לבטן',
+  'doctor.flankPercussion': 'הקשה על המותניים',
+  'doctor.lungAuscultation': 'האזנה לריאות',
+  'doctor.heartAuscultation': 'האזנה ללב',
+  'doctor.neckLymphNodes': 'בלוטות לימפה בצוואר',
+  'doctor.spinePalpation': 'מישוש עמוד השדרה',
+} as const;
+
+export type DoctorExaminationId = keyof typeof doctorExaminations;
+export const doctorExaminationIds = Object.keys(doctorExaminations) as DoctorExaminationId[];
 
 /**
  * Questions that a measurement or an examination already answers, in every
@@ -97,15 +97,10 @@ const ANSWERED_BY: Partial<Record<VitalId | ExaminationId, readonly TopicId[]>> 
   'vital.heartRate': ['palpitations'],
   'exam.skin': ['rashLook', 'swelling', 'jaundice'],
   'exam.abdomenInspection': ['bloating'],
-  'exam.abdomenPalpation': ['location', 'touchPain', 'bloating'],
-  'exam.testicular': ['testicularSymptoms'],
   'exam.throat': ['throat', 'teeth'],
   'exam.eyes': ['eyes'],
   'exam.ears': ['ears'],
   'exam.urineDipstick': ['urination'],
-  'exam.neckLymphNodes': ['neckGlands'],
-  'exam.heartAuscultation': ['palpitations'],
-  'exam.lungAuscultation': ['chestBreathing'],
   'exam.faceAndSpeech': ['neurological'],
   'exam.limbStrength': ['neurological'],
   'exam.neckStiffness': ['neckStiffness'],

@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { interpolate, useAnimatedStyle, useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
 import { examinationScenes } from '@/components/examination/scenes';
-import type { ExaminationId } from '@/engine/clinicalActions';
+import type { DoctorExaminationId, ExaminationId } from '@/engine/clinicalActions';
 import type { PatientAppearance } from '@/presentation/patientAppearance';
 
 import { externalFindings } from './external';
@@ -16,7 +16,7 @@ export type IllustrationId = FindingId | keyof typeof internalFindings;
 export const illustrations = { ...externalFindings, ...internalFindings };
 
 interface Props {
-  examination: ExaminationId;
+  examination: ExaminationId | DoctorExaminationId;
   finding?: FindingId;
   /** What happens inside the body, shown last. */
   inside?: IllustrationId;

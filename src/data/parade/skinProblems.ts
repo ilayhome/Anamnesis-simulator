@@ -215,7 +215,9 @@ const crusts: Problem = {
   examination: {
     'exam.skin': 'חמישה פצעים אדומים ושטחיים בגב כפות הידיים, מכוסים בגלדים בצבע דבש. ללא פס אדום וללא נפיחות מפושטת.',
     'exam.throat': 'שפתיים ופה תקינים, ללא פצעים.',
-    'exam.neckLymphNodes': 'ללא בלוטות מוגדלות.',
+  },
+  doctorFindings: {
+    'doctor.neckLymphNodes': 'ללא בלוטות מוגדלות.',
   },
   diagnosis: {
     expectedDiagnosis: 'חשד לאימפטיגו',
@@ -254,7 +256,7 @@ const crusts: Problem = {
     ],
     examination: [
       [11, 'בדיקת העור', ['exam.skin'], true],
-      [4, 'שלילת פצעים בפה או בלוטות מוגדלות', ['exam.throat', 'exam.neckLymphNodes']],
+      [4, 'שלילת פצעים בפה', ['exam.throat']],
     ],
     management: [
       [11, 'הדרכה למניעת הדבקה', ['treat.hygieneAdvice']],

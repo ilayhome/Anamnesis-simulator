@@ -301,13 +301,16 @@ const burning: Problem = {
     discharge: 'לא, אין הפרשה ואין גירוד.',
     pregnancy: 'לא, אני לא בהיריון. המחזור היה לפני שבועיים.',
     previousEpisodes: 'לא, זו פעם ראשונה.',
+    touchPain: 'רק לחץ קל למטה, מעל הערווה.',
   },
   progress: { worse: 'שורף יותר, ועכשיו כואב לי גם במותן.', better: 'קצת פחות שורף אחרי ששתיתי.' },
   vitalSigns: { heartRateBpm: 78, temperatureCelsius: 37 },
   examination: {
-    'exam.abdomenPalpation': 'בטן רכה, רגישות קלה מעל הערווה.',
-    'exam.flankPercussion': 'ללא רגישות בהקשה משני הצדדים.',
     'exam.urineDipstick': 'המקלון חיובי לתאי דם לבנים ולניטריטים. ללא סוכר.',
+  },
+  doctorFindings: {
+    'doctor.abdomenPalpation': 'בטן רכה, רגישות קלה מעל הערווה.',
+    'doctor.flankPercussion': 'ללא רגישות בהקשה משני הצדדים.',
   },
   diagnosis: {
     expectedDiagnosis: 'חשד לדלקת בדרכי השתן',
@@ -346,7 +349,7 @@ const burning: Problem = {
     ],
     examination: [
       [10, 'בדיקת שתן במקלון', ['exam.urineDipstick']],
-      [5, 'הקשה על המותניים', ['exam.flankPercussion']],
+      [5, 'התרשמות כללית', ['exam.general']],
     ],
     management: [
       [6, 'שתייה מרובה', ['treat.oralFluids']],
@@ -390,13 +393,16 @@ const stinging: Problem = {
     testicularSymptoms: 'לא, אין כאב ואין נפיחות באשכים.',
     discharge: 'לא, אין הפרשה, ואין שם פצעים.',
     previousEpisodes: 'לא, אף פעם.',
+    touchPain: 'רק לחץ קל למטה, מעל הערווה.',
   },
   progress: { worse: 'זה מחמיר, ויש לי צמרמורות.', better: 'קצת פחות שורף אחרי ששתיתי.' },
   vitalSigns: { heartRateBpm: 88, temperatureCelsius: 37.6 },
   examination: {
-    'exam.testicular': 'חובש לא מבצע את הבדיקה הזאת. לפי התשאול אין שם כאב, נפיחות או פצעים.',
-    'exam.abdomenPalpation': 'בטן רכה, רגישות קלה מעל הערווה.',
     'exam.urineDipstick': 'המקלון חיובי לתאי דם לבנים ולניטריטים. עקבות של דם. ללא סוכר.',
+  },
+  doctorFindings: {
+    'doctor.abdomenPalpation': 'בטן רכה, רגישות קלה מעל הערווה.',
+    'doctor.flankPercussion': 'ללא רגישות בהקשה משני הצדדים.',
   },
   diagnosis: {
     expectedDiagnosis: 'חשד לדלקת בדרכי השתן',
@@ -435,7 +441,7 @@ const stinging: Problem = {
     ],
     examination: [
       [10, 'בדיקת שתן במקלון', ['exam.urineDipstick']],
-      [5, 'הקשה על המותניים', ['exam.flankPercussion']],
+      [5, 'התרשמות כללית', ['exam.general']],
     ],
     management: [
       [5, 'שתייה', ['treat.oralFluids']],

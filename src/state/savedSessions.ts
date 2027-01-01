@@ -1,5 +1,6 @@
 import { createPatient, getCase } from '@/data/caseRepository';
 import { replay } from '@/engine/actionLog';
+import { examinations } from '@/engine/clinicalActions';
 import { offeredLevelIds, treatments, type TrainingLevel } from '@/engine/managementActions';
 import type { VirtualPatient } from '@/engine/virtualPatient';
 import { load, save } from '@/services/storage';
@@ -57,9 +58,10 @@ export async function restoreSessions(): Promise<Restored> {
       const patient = createPatient(caseId);
       if (!patient) continue;
       const session = { ...EMPTY_SESSION, ...savedSession };
-      // A treatment that was removed from the game can no longer be chosen, or have been given.
+      // What was removed from the game can no longer be chosen, or have been done.
+      session.examinations = Object.fromEntries(Object.entries(session.examinations).filter(([id]) => id in examinations));
       session.treatments = session.treatments.filter((id) => id in treatments);
-      session.log = session.log.map((entry) => (entry.method === 'treat' ? { ...entry, argument: (entry.argument as string[]).filter((id) => id in treatments) } : entry));
+      session.log = session.log.filter(({ method, argument }) => method !== 'examine' || (argument as string) in examinations).map((entry) => (entry.method === 'treat' ? { ...entry, argument: (entry.argument as string[]).filter((id) => id in treatments) } : entry));
       await replay(patient, session.log);
       restored.patients[caseId] = patient;
       restored.sessions[caseId] = { ...session, status: await patient.status() };

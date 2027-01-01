@@ -34,6 +34,8 @@ Each phase ends with a stop for the owner's approval.
   in the debriefing, and two presses to skip an animation.
 - [x] **Better conversations:** freely worded and follow-up questions, "did you mean…?", credit for what was
   measured or examined, specific advice in every case, and the inside of the body during the key examination.
+- [x] **Medic-level examinations:** the player does only what fits a medic, and the debriefing shows what a doctor
+  would find. The division still needs confirmation against the full official scope of practice.
 - [ ] **5. Backend:** Supabase, sign-in, hidden case data moved to the server
 - [ ] **6. AI patient:** server-side Claude API (paid; needs explicit approval)
 - [ ] **7. More game modes and store release** (needs explicit approval)

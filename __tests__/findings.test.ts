@@ -11,7 +11,8 @@ import { weakness01 } from '@/data/cases/weakness01';
 import { buildParadeCase } from '@/data/parade/build';
 import { problems } from '@/data/parade/problems';
 import { soldiers } from '@/data/parade/soldiers';
-import { examinationIds, type ExaminationId } from '@/engine/clinicalActions';
+import { examinationIds, type DoctorExaminationId, type ExaminationId } from '@/engine/clinicalActions';
+import { auscultationSound } from '@/presentation/auscultationSounds';
 import { caseDrawings, findingOf, insideOf } from '@/presentation/findings';
 
 const main = [abdominalPain01, armPain01, breathlessness01, chestPain01, dizziness01, itching01, shakiness01, weakness01];
@@ -60,4 +61,23 @@ test.each(Object.entries(caseDrawings))('%s: the inside of the body is shown in 
   expect(examinationIds.filter((examination) => insideOf(caseId, examination))).toEqual([insideIn]);
   expect(insideOf(caseId, insideIn)).toBe(diagnosis);
   expect(scoredExaminationsOf.get(caseId)).toContain(insideIn);
+});
+
+const doctorFindingsOf = new Map<string, Partial<Record<DoctorExaminationId, string>>>([
+  ...main.map(({ public: { id }, hidden }) => [id, hidden.doctorFindings] as const),
+  ...problems.map(({ id, doctorFindings }) => [`parade-${id}`, doctorFindings ?? {}] as const),
+]);
+
+test('a doctor\'s finding is drawn only where the case describes one', () => {
+  for (const [caseId, { doctor = {} }] of Object.entries(caseDrawings)) {
+    expect([caseId, Object.keys(doctorFindingsOf.get(caseId)!)]).toEqual([caseId, expect.arrayContaining(Object.keys(doctor))]);
+  }
+});
+
+test('the sound of the lungs matches what the doctor finds', () => {
+  for (const [caseId, { 'doctor.lungAuscultation': finding }] of doctorFindingsOf) {
+    if (!finding) continue;
+    const sound = /^צפצופים/.test(finding) ? 'wheezing' : /^חרחורים/.test(finding) ? 'crackles' : 'breathing';
+    expect([caseId, auscultationSound(caseId, 'doctor.lungAuscultation')]).toEqual([caseId, sound]);
+  }
 });

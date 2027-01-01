@@ -208,8 +208,10 @@ const loose: Problem = {
   examination: {
     'exam.general': 'במצב כללי טוב, {ערני|ערנית}, {הולך|הולכת} רגיל.',
     'exam.throat': 'ריריות לחות. לוע תקין.',
-    'exam.abdomenPalpation': 'בטן רכה, ללא רגישות ממוקדת וללא התנגדות.',
-    'exam.abdomenAuscultation': 'קולות מעיים ערים.',
+  },
+  doctorFindings: {
+    'doctor.abdomenPalpation': 'בטן רכה, ללא רגישות ממוקדת וללא התנגדות.',
+    'doctor.abdomenAuscultation': 'קולות מעיים ערים.',
   },
   diagnosis: {
     expectedDiagnosis: 'שלשול קל, ללא התייבשות',
@@ -250,7 +252,7 @@ const loose: Problem = {
       [5, 'מדידת לחץ דם', ['vital.bloodPressure']],
     ],
     examination: [
-      [9, 'מישוש הבטן', ['exam.abdomenPalpation']],
+      [9, 'הסתכלות על הבטן', ['exam.abdomenInspection']],
       [6, 'הערכת יובש והתרשמות כללית', ['exam.throat', 'exam.general']],
     ],
     management: [
