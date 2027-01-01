@@ -37,6 +37,7 @@ export const caseDrawings: Record<string, CaseDrawings> = {
   'weakness-01': { findings: { 'exam.faceAndSpeech': 'faceDroop', 'exam.limbStrength': 'armDrift' }, doctor: { 'doctor.heartAuscultation': 'pulseIrregular' }, diagnosis: 'stroke', insideIn: 'exam.faceAndSpeech' },
 
   'parade-ankle': { findings: { 'exam.limbInjury': 'ankleSwollen' }, diagnosis: 'ankleLigament', insideIn: 'exam.limbInjury' },
+  'parade-ankleAgain': { findings: {}, diagnosis: 'healthyAnkle', insideIn: 'exam.limbInjury' },
   'parade-throat': { findings: { 'exam.throat': 'throatInfected' }, doctor: { 'doctor.neckLymphNodes': 'nodesBoth' }, diagnosis: 'throatInfected' },
   'parade-stomach': { findings: { 'exam.throat': 'throatDry' }, doctor: { 'doctor.abdomenPalpation': 'bellyAllOver' }, diagnosis: 'gastroenteritis', insideIn: 'exam.abdomenInspection' },
   'parade-headache': { findings: {}, diagnosis: 'tensionHeadache', insideIn: 'exam.neckStiffness' },

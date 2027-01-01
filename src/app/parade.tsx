@@ -15,6 +15,8 @@ import { ModePicker } from '@/components/ModePicker';
 import { OutbreakForm, OutbreakSummary } from '@/components/parade/Outbreak';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { getCase } from '@/data/caseRepository';
+import { patientTypeIds, patientTypes, typeLabel, type PatientTypeId } from '@/data/parade/patientTypes';
+import { parseSoldierId } from '@/engine/parade';
 import { he } from '@/i18n/he';
 import { appearanceOf } from '@/presentation/patientAppearance';
 import { useParade, useStartedCases, type Parade } from '@/state/SimulationProvider';
@@ -54,9 +56,41 @@ function Setup() {
       <SegmentedControl label={t.size} options={sizes.map((value) => ({ value, label: value }))} value={size} onChange={setSize} />
       <Text style={typography.heading}>{he.cases.modeTitle}</Text>
       <ModePicker />
+      <TypeGuide />
       <MenuButton primary icon="walk" label={t.start} onPress={() => startParade(Number(size), kind === 'outbreak')} />
       {previous && previous.results.length > 0 && <Results title={t.previous} parade={previous} />}
     </>
+  );
+}
+
+function nameOf(caseId: string) {
+  const patient = getCase(caseId);
+  return patient?.visit ? `${patient.patientName} (${t.visit(patient.visit)})` : (patient?.patientName ?? '');
+}
+
+/** What each type of patient does, and what to check. The same list for everyone. */
+function TypeGuide() {
+  const [open, setOpen] = useState(false);
+  return (
+    <View style={styles.card}>
+      <PressableScale accessibilityRole="button" accessibilityLabel={t.types} accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={styles.result}>
+        <Ionicons name="people-circle" size={24} color={colors.accent} />
+        <Text style={[typography.heading, styles.fill]}>{t.types}</Text>
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={22} color={colors.accent} />
+      </PressableScale>
+      {open && patientTypeIds.map((type) => <TypeHint key={type} type={type} sex="male" />)}
+      {open && <Text style={typography.caption}>{t.typesNote}</Text>}
+    </View>
+  );
+}
+
+function TypeHint({ type, sex }: { type: PatientTypeId; sex: 'male' | 'female' }) {
+  return (
+    <View accessible style={styles.type}>
+      <Text style={styles.typeLabel}>{typeLabel(type, sex)}</Text>
+      <Text style={typography.caption}>{patientTypes[type].sign}</Text>
+      <Text style={typography.caption}>{patientTypes[type].check}</Text>
+    </View>
   );
 }
 
@@ -71,17 +105,19 @@ function Line({ parade }: { parade: Parade }) {
   if (!patient) return null;
   return (
     <>
-      <WaitingLine caseIds={caseIds.slice(results.length)} paused={!isFocused} />
+      {/* A soldier who will come back is not seen in line twice. */}
+      <WaitingLine caseIds={caseIds.slice(results.length).filter((id, index) => index === 0 || !parseSoldierId(id)?.visit)} paused={!isFocused} />
       <View style={styles.card}>
         <Text style={typography.caption}>{t.turn(results.length + 1, caseIds.length)}</Text>
         <View style={styles.identity}>
           <PatientAvatar key={caseId} appearance={appearanceOf(caseId)} size={72} paused={!isFocused} />
           <View style={styles.fill}>
             <Text accessibilityRole="header" style={typography.heading}>{patient.patientName}</Text>
-            <Text style={typography.caption}>{he.cases.age(patient.age)}</Text>
+            <Text style={typography.caption}>{[he.cases.age(patient.age), ...(patient.visit ? [t.visit(patient.visit)] : [])].join(' · ')}</Text>
           </View>
         </View>
         <Text style={typography.body}>״{patient.openingComplaint}״</Text>
+        {patient.patientType && <TypeHint type={patient.patientType} sex={patient.sex} />}
         <ReviewBadge status={patient.reviewStatus} />
         <MenuButton
           primary
@@ -145,7 +181,7 @@ function Results({ title, parade: { caseIds, results } }: { title: string; parad
         >
           <PatientPortrait appearance={appearanceOf(caseIds[index])} size={44} />
           <View style={styles.fill}>
-            <Text style={typography.body}>{t.result(getCase(caseIds[index])?.patientName ?? '', diagnosis, score)}</Text>
+            <Text style={typography.body}>{t.result(nameOf(caseIds[index]), diagnosis, score)}</Text>
             {criticalErrors > 0 && <Text style={styles.critical}>{t.critical(criticalErrors)}</Text>}
             {details && <Text style={styles.link}>{t.details}</Text>}
           </View>
@@ -161,6 +197,8 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   card: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   identity: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  type: { gap: 2, paddingStart: spacing.sm, borderStartWidth: 3, borderColor: colors.accent },
+  typeLabel: { ...typography.body, fontWeight: '700', color: colors.accent },
   result: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: minTouchSize },
   link: { ...typography.caption, color: colors.accent },
   numbers: { flexDirection: 'row', gap: spacing.sm },

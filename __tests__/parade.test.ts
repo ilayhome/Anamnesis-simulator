@@ -1,4 +1,4 @@
-import { createPatient, getCase, newParade } from '@/data/caseRepository';
+import { createPatient, getCase, listPractice, newParade } from '@/data/caseRepository';
 import { buildParadeCase } from '@/data/parade/build';
 import { problems } from '@/data/parade/problems';
 import { soldiers } from '@/data/parade/soldiers';
@@ -92,10 +92,13 @@ describe.each(variants)('%s', (id, medicalCase) => {
 test('a parade brings different soldiers with different problems, and the next one brings others', () => {
   let previous: string[] = [];
   for (let round = 0; round < 200; round++) {
-    const parade = newParade(5, previous);
+    const all = newParade(5, previous);
+    expect(all).toHaveLength(5);
+    // The soldier who returns is tested on his own.
+    const parade = all.filter((id) => !soldiers[parseSoldierId(id)!.soldier].returns);
     const keys = parade.map((id) => parseSoldierId(id)!);
-    expect(new Set(keys.map(({ problem }) => problem)).size).toBe(5);
-    expect(new Set(keys.map(({ soldier }) => soldier)).size).toBe(5);
+    expect(new Set(keys.map(({ problem }) => problem)).size).toBe(parade.length);
+    expect(new Set(keys.map(({ soldier }) => soldier)).size).toBe(parade.length);
     for (const id of parade) {
       const required = problems.find(({ id: problem }) => problem === parseSoldierId(id)!.problem)!.sex;
       if (required) expect(getCase(id)?.sex).toBe(required);
@@ -144,4 +147,59 @@ test('the medical profile follows from what was known before the visit', () => {
     }
   }
   expect([...values].sort()).toEqual([45, 64, 72, 82, 97]);
+});
+
+describe('a soldier who comes back', () => {
+  const returning = soldiers.findIndex(({ returns }) => returns);
+  const visitsIn = (parade: readonly string[]) => parade.filter((id) => parseSoldierId(id)!.soldier === returning);
+
+  test('may come several times, never twice in a row, and sometimes with something real', () => {
+    const seen = new Set<number>();
+    const last = new Set<string>();
+    for (let round = 0; round < 400; round++) {
+      for (const count of [3, 5, 7]) {
+        const parade = newParade(count, []);
+        expect(parade).toHaveLength(count);
+        expect(new Set(parade).size).toBe(count);
+        const visits = visitsIn(parade);
+        seen.add(visits.length);
+        const places = visits.map((id) => parade.indexOf(id));
+        places.slice(1).forEach((place, i) => expect(place - places[i]).toBeGreaterThan(1));
+        expect(visits.map((id) => parseSoldierId(id)!.visit ?? 1)).toEqual(visits.map((_, i) => i + 1));
+        for (const id of visits) expect(getCase(id)?.patientName).toBe('שלומי');
+        if (visits.length > 1) last.add(parseSoldierId(visits.at(-1)!)!.problem);
+      }
+      expect(visitsIn(newParade(5, [], true))).toEqual([]);
+    }
+    expect([...seen].sort()).toEqual([0, 1, 2, 3]);
+    expect([...last].sort()).toEqual(['ankle', 'ankleAgain', 'twisted']);
+  });
+
+  test('nothing is found only after examining, and naming it is accepted', async () => {
+    for (const visit of ['', '-2', '-3']) {
+      const patient = createPatient(`parade-ankleAgain-${returning}${visit}`)!;
+      expect(await patient.diagnose('נקע בקרסול')).toBe('incorrect');
+      expect(await patient.diagnose('מתחזה')).toBe('partial');
+      expect(await patient.diagnose('אין שבר')).toBe('partial');
+      for (const words of ['אין כלום', 'ללא ממצא', 'הכל תקין', 'אין לו כלום']) expect([words, await patient.diagnose(words)]).toEqual([words, 'correct']);
+      const result = await patient.finish({ level: 'basicMedic', treatments: [], alternativeDiagnoses: [], disposition: 'refer.none' });
+      expect(result.missedCritical).toHaveLength(1);
+    }
+    // With a real injury, "nothing" is a mistake.
+    expect(await createPatient(`parade-ankle-${returning}-2`)!.diagnose('אין כלום')).toBe('incorrect');
+  });
+});
+
+test('the type belongs to the soldier, is shown only in the parade, and proves nothing', () => {
+  const nothing = problems.find(({ id }) => id === 'ankleAgain')!;
+  for (const [index, { type }] of soldiers.entries()) {
+    expect(getCase(`parade-throat-${index}`)?.patientType).toBe(type);
+    expect(getCase(`practice-throat-${index}`)?.patientType).toBeUndefined();
+  }
+  expect(listPractice().filter(({ patientType }) => patientType)).toEqual([]);
+  for (const type of nothing.types!) {
+    const real = Array.from({ length: 200 }, () => newParade(5, [])).flat().map((id) => parseSoldierId(id)!);
+    expect(real.some(({ problem, soldier }) => soldiers[soldier].type === type && problem !== nothing.id)).toBe(true);
+    expect(real.some(({ problem, soldier }) => soldiers[soldier].type === type && problem === nothing.id)).toBe(true);
+  }
 });

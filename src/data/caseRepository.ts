@@ -34,8 +34,8 @@ export function listCases(): PublicCase[] {
 }
 
 /** Every short problem, always with the same soldier, so a started one can be found again. */
-const practiceIds = problems.map(({ id, sex }, index) => {
-  const suitable = [...soldiers.keys()].filter((soldier) => !sex || soldiers[soldier].sex === sex);
+const practiceIds = problems.map(({ id, sex, visits }, index) => {
+  const suitable = [...soldiers.keys()].filter((soldier) => !soldiers[soldier].returns === !visits && (!sex || soldiers[soldier].sex === sex));
   return practiceId({ problem: id, soldier: suitable[index % suitable.length] });
 });
 
@@ -49,6 +49,7 @@ function findCase(id: string): MedicalCase | undefined {
   if (!key) return cases.find((candidate) => candidate.public.id === id);
   const problem = problems.find((candidate) => candidate.id === key.problem);
   const soldier = soldiers[key.soldier];
+  if (key.visit && !soldier?.returns) return undefined;
   return problem && soldier && buildParadeCase(id, problem, soldier, variantOf(problem, key.soldier));
 }
 

@@ -48,8 +48,12 @@ export interface VirtualPatient extends PatientResponder {
 const NEGATIONS = new Set(['לא', 'אינ', 'שולל', 'שוללת', 'בלי', 'ללא']);
 
 function assessDiagnosis(profile: HiddenProfile, diagnosis: string): DiagnosisResult {
-  if (tokenize(diagnosis).some((word) => NEGATIONS.has(word))) return 'incorrect';
+  const negated = tokenize(diagnosis).some((word) => NEGATIONS.has(word));
+  const nothingFound = tokenize(profile.diagnosisTerm.names[0]).some((word) => NEGATIONS.has(word));
+  if (negated && !nothingFound) return 'incorrect';
   if (mentionsTerm(diagnosis, profile.diagnosisTerm, profile.differentialDiagnoses)) return 'correct';
+  // "No fracture" is true where nothing was found, but it is not the whole answer.
+  if (negated) return profile.differentialDiagnoses.some((term) => mentionsTerm(diagnosis, term)) ? 'partial' : 'incorrect';
   if (profile.differentialDiagnoses.some((term) => mentionsTerm(diagnosis, term, [profile.diagnosisTerm]))) return 'incorrect';
   return containsPhrase(diagnosis, profile.partialDiagnoses) ? 'partial' : 'incorrect';
 }

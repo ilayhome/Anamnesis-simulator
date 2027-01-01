@@ -1,4 +1,5 @@
 import type { MedicalProfile } from '@/data/medicalProfiles';
+import type { PatientTypeId } from '@/data/parade/patientTypes';
 import type { DoctorExaminationId, ExaminationId, VitalId } from '@/engine/clinicalActions';
 import type { DispositionId, PainReliefId, TreatmentClass, TreatmentId } from '@/engine/managementActions';
 import type { BaseTopicId, DetailId, TopicId } from '@/engine/topics';
@@ -20,6 +21,10 @@ export interface PublicCase {
   difficulty: Difficulty;
   subject: Subject;
   reviewStatus: ReviewStatus;
+  /** Only in the sick parade. A hint about behaviour, never about the diagnosis. */
+  patientType?: PatientTypeId;
+  /** Which time the soldier comes in the same parade. */
+  visit?: number;
 }
 
 export interface VitalSigns {

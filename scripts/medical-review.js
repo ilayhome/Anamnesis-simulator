@@ -45,7 +45,7 @@ const { medicines, supplies } = require('@/data/medicines');
 const { outbreakSteps } = require('@/engine/parade');
 // Soldiers change in every sick parade, so each problem is shown with one example.
 const paradeCases = problems.map((problem, index) => {
-  const suitable = soldiers.filter(({ sex }) => !problem.sex || sex === problem.sex);
+  const suitable = soldiers.filter(({ sex, returns }) => !returns === !problem.visits && (!problem.sex || sex === problem.sex));
   const soldier = suitable[index % suitable.length];
   return buildParadeCase(`parade-${problem.id}-${soldiers.indexOf(soldier)}`, problem, soldier);
 });

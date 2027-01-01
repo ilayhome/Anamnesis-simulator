@@ -2,20 +2,22 @@
  * Short problems, in the sick parade or practised one at a time. The case id
  * holds the problem and the soldier, so a saved case can be rebuilt from its id.
  */
-const ID = /^(?:parade|practice)-([a-zA-Z]+)-(\d+)$/;
+const ID = /^(?:parade|practice)-([a-zA-Z]+)-(\d+)(?:-([2-9]))?$/;
 
 export interface SoldierKey {
   problem: string;
   /** Index in the list of soldiers. */
   soldier: number;
+  /** Missing for the first visit. The same soldier may come again in one parade. */
+  visit?: number;
 }
 
 export function parseSoldierId(caseId: string): SoldierKey | undefined {
   const match = ID.exec(caseId);
-  return match ? { problem: match[1], soldier: Number(match[2]) } : undefined;
+  return match ? { problem: match[1], soldier: Number(match[2]), ...(match[3] && { visit: Number(match[3]) }) } : undefined;
 }
 
-export const paradeId = ({ problem, soldier }: SoldierKey) => `parade-${problem}-${soldier}`;
+export const paradeId = ({ problem, soldier, visit = 1 }: SoldierKey) => `parade-${problem}-${soldier}${visit > 1 ? `-${visit}` : ''}`;
 /** Another id than in the parade, so practising a problem never touches a parade in progress. */
 export const practiceId = ({ problem, soldier }: SoldierKey) => `practice-${problem}-${soldier}`;
 export const isInParade = (caseId: string) => caseId.startsWith('parade-') && parseSoldierId(caseId) !== undefined;
@@ -30,8 +32,8 @@ export const isProblemRecord = (recordKey: string) => recordKey.startsWith('para
 type Sex = 'male' | 'female';
 
 interface Pool {
-  problems: readonly { id: string; sex?: Sex; variants?: readonly unknown[] }[];
-  soldiers: readonly { sex: Sex }[];
+  problems: readonly { id: string; sex?: Sex; types?: readonly string[]; variants?: readonly unknown[] }[];
+  soldiers: readonly { sex: Sex; type: string; returns?: true }[];
 }
 
 /** A random order in which whatever was used last time comes only at the end. */
@@ -47,20 +49,49 @@ const keysOf = (caseIds: readonly string[]) => caseIds.map(parseSoldierId).filte
 /** Gives each problem a different soldier, taken from `waiting`. */
 function assign(chosen: readonly Pool['problems'][number][], waiting: number[], soldiers: Pool['soldiers']): string[] {
   const pairs = new Map<string, number>();
-  // Problems limited to one sex choose first, so a suitable soldier is always left.
-  for (const { id, sex } of [...chosen].sort((a, b) => Number(!a.sex) - Number(!b.sex))) {
-    const position = waiting.findIndex((index) => !sex || soldiers[index].sex === sex);
+  // The most limited problems choose first, so a suitable soldier is always left.
+  const freedom = ({ types, sex }: Pool['problems'][number]) => (types ? 0 : sex ? 1 : 2);
+  for (const { id, sex, types } of [...chosen].sort((a, b) => freedom(a) - freedom(b))) {
+    const position = waiting.findIndex((index) => (!sex || soldiers[index].sex === sex) && (!types || types.includes(soldiers[index].type)));
     pairs.set(id, waiting.splice(position, 1)[0]);
   }
   return chosen.map(({ id }) => paradeId({ problem: id, soldier: pairs.get(id)! }));
 }
 
-/** Draws different problems and soldiers. Those of the previous parade come only when nothing else is left. */
+/** Everyone but the soldier who returns, in a random order. */
+const ordinary = (soldiers: Pool['soldiers'], last: readonly SoldierKey[], random: () => number) =>
+  mixed([...soldiers.keys()].filter((index) => !soldiers[index].returns), (index) => last.some(({ soldier }) => soldier === index), random);
+
+/** What the returning soldier has when there is nothing, and what it may be when something did happen. */
+const NOTHING = 'ankleAgain';
+const REAL = ['ankle', 'twisted'];
+const CHANCE = { comes: 0.6, returns: 0.6, comesThirdTime: 0.4, isReal: 0.4 } as const;
+
+/** The first visit is always for nothing. Later ones may not be, so each needs a new examination. */
+function drawVisits(count: number, soldiers: Pool['soldiers'], random: () => number): string[] {
+  const soldier = soldiers.findIndex(({ returns }) => returns);
+  if (soldier < 0 || random() >= CHANCE.comes) return [];
+  const visits = count < 3 || random() >= CHANCE.returns ? 1 : count < 5 || random() >= CHANCE.comesThirdTime ? 2 : 3;
+  // Something real happens only at the last visit: nobody comes back for nothing right after that.
+  const isReal = visits > 1 && random() < CHANCE.isReal;
+  return Array.from({ length: visits }, (_, i) =>
+    paradeId({ problem: isReal && i === visits - 1 ? REAL[Math.floor(random() * REAL.length)] : NOTHING, soldier, visit: i + 1 }),
+  );
+}
+
+/**
+ * Draws different problems and soldiers. Those of the previous parade come only when nothing else is left.
+ * One soldier may come several times, always with someone else in between.
+ */
 export function drawParade(count: number, { problems, soldiers }: Pool, previous: readonly string[], random = Math.random): string[] {
   const last = keysOf(previous);
-  const waiting = mixed([...soldiers.keys()], (index) => last.some(({ soldier }) => soldier === index), random);
-  const chosen = mixed(problems, ({ id }) => last.some(({ problem }) => problem === id), random).slice(0, count);
-  return assign(chosen, waiting, soldiers);
+  const visits = drawVisits(count, soldiers, random);
+  const taken = new Set(visits.length > 0 ? [NOTHING, ...REAL] : []);
+  const chosen = mixed(problems.filter(({ id }) => !taken.has(id)), ({ id }) => last.some(({ problem }) => problem === id), random).slice(0, count - visits.length);
+  const line = assign(chosen, ordinary(soldiers, last, random), soldiers);
+  const first = Math.floor(random() * (count - 2 * visits.length + 2));
+  visits.forEach((id, i) => line.splice(first + 2 * i, 0, id));
+  return line;
 }
 
 /** How many soldiers of an outbreak parade share the same illness. */
@@ -75,7 +106,7 @@ export function drawOutbreak(count: number, { problems, soldiers }: Pool, previo
   const wasSeen = ({ id }: { id: string }) => last.some(({ problem }) => problem === id);
   const spreading = mixed(problems.filter(({ variants }) => variants), wasSeen, random)[0];
   const wordings = (spreading.variants?.length ?? 0) + 1;
-  const waiting = mixed([...soldiers.keys()], (index) => last.some(({ soldier }) => soldier === index), random);
+  const waiting = ordinary(soldiers, last, random);
   const sick: string[] = [];
   const used = new Set<number>();
   while (sick.length < outbreakSize(count)) {

@@ -85,7 +85,9 @@ test('a parade goes soldier by soldier, only when the player calls the next one,
   expect(screen.getAllByText(he.parade.details)).toHaveLength(3);
   await fireEvent.press(screen.getByText(he.parade.start));
   const next = (await readSaved('sessions.v1')).parade.caseIds as string[];
-  expect(next.filter((id) => parade.caseIds.includes(id))).toEqual([]);
+  // Only the soldier who returns may come to the next parade too.
+  const returns = (id: string) => soldiers[Number(id.split('-')[2])].returns;
+  expect(next.filter((id) => parade.caseIds.includes(id) && !returns(id))).toEqual([]);
   // Plays three whole cases, and is the first to load the app.
 }, 20_000);
 

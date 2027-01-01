@@ -5,6 +5,7 @@ import type { Problem } from './build';
 import { complaintProblems } from './complaintProblems';
 import { everydayProblems } from './everydayProblems';
 import { headProblems } from './headProblems';
+import { nothingProblems } from './nothingProblems';
 import { skinProblems } from './skinProblems';
 
 /**
@@ -1146,4 +1147,5 @@ export const problems: readonly Problem[] = [
   ...bodyProblems,
   ...everydayProblems,
   ...complaintProblems,
+  ...nothingProblems,
 ];

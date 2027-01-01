@@ -2,9 +2,11 @@ import { profileOf, type BackgroundId, type MedicalProfile } from '@/data/medica
 import { usualAdvice } from '@/data/usualAdvice';
 import type { ExaminationId } from '@/engine/clinicalActions';
 import type { DispositionId, PainReliefId, TreatmentClass, TreatmentId } from '@/engine/managementActions';
+import { isInParade, parseSoldierId } from '@/engine/parade';
 import type { BaseTopicId, TopicId } from '@/engine/topics';
 import type { ActionAssessment, HiddenProfile, MedicalCase, PublicCase, ScoringCriterion, VitalSigns } from '@/types/medicalCase';
 
+import { patientTypes, type PatientType, type PatientTypeId } from './patientTypes';
 import type { Soldier } from './soldiers';
 
 /**
@@ -25,6 +27,10 @@ export interface Problem {
   difficulty: PublicCase['difficulty'];
   openingComplaint: string;
   answers: Partial<Record<TopicId, string>> & Record<'chiefComplaint' | 'onset' | 'location' | 'character' | 'constancy', string>;
+  /** Only soldiers of these types come with it. */
+  types?: readonly PatientTypeId[];
+  /** The second visit of the same soldier with the same problem, and the next ones. */
+  visits?: readonly { openingComplaint: string; answers: Partial<Record<TopicId, string>> }[];
   /**
    * Marks a problem that spreads. Other wordings of the same problem, so several
    * soldiers of one outbreak do not sound the same.
@@ -223,8 +229,16 @@ function backgroundAnswers({ value, reasons }: MedicalProfile, history: string) 
 export const variantOf = ({ variants = [] }: Problem, soldierIndex: number) => soldierIndex % (variants.length + 1);
 
 export function buildParadeCase(id: string, problem: Problem, soldier: Soldier, variant = 0): MedicalCase {
-  const wording = variant > 0 ? problem.variants?.[variant - 1] : undefined;
-  const answers = { ...healthyAnswers, ...problem.answers, ...wording?.answers };
+  const visit = parseSoldierId(id)?.visit ?? 1;
+  const wording = visit > 1 && problem.visits ? problem.visits[visit - 2] : variant > 0 ? problem.variants?.[variant - 1] : undefined;
+  const patientType = isInParade(id) ? soldier.type : undefined;
+  const behaviour: PatientType | undefined = patientType && patientTypes[patientType];
+  const opening = [
+    ...(visit > 1 && !problem.visits ? ['שוב אני, והפעם זה משהו אחר.'] : []),
+    wording?.openingComplaint ?? problem.openingComplaint,
+    ...(behaviour?.says ? [behaviour.says] : []),
+  ].join(' ');
+  const answers = { ...healthyAnswers, ...(behaviour?.exemptions && { exemptions: behaviour.exemptions }), ...problem.answers, ...wording?.answers };
   const medicalProfile = profileOf(soldier.background, problem.background);
   // Medical terms are shared and contain no placeholders, so personalizing copies them unchanged.
   return personalize<MedicalCase>(
@@ -234,10 +248,12 @@ export function buildParadeCase(id: string, problem: Problem, soldier: Soldier, 
         patientName: soldier.name,
         age: soldier.age,
         sex: soldier.sex,
-        openingComplaint: wording?.openingComplaint ?? problem.openingComplaint,
+        openingComplaint: opening,
         difficulty: problem.difficulty,
         subject: problem.subject,
         reviewStatus: 'draft',
+        patientType,
+        ...(visit > 1 && { visit }),
       },
       hidden: {
         answers: { ...answers, ...backgroundAnswers(medicalProfile, answers.medicalHistory) },

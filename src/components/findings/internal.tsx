@@ -165,6 +165,26 @@ function AnkleLigament({ progress }: FindingProps) {
   );
 }
 
+/** The same ankle with nothing wrong: whole bones and whole ligaments. */
+function HealthyAnkle({ progress }: FindingProps) {
+  return (
+    <Inside
+      still={
+        <>
+          <Shank />
+          <Path d="M54-10v120c-4 20-2 36 8 40 12 2 12-20 10-40V-10z" {...bone} />
+          <Path d="M66 146q18 4 32 18M62 148v26" {...detail} stroke="#F2B8A0" strokeWidth={8} />
+        </>
+      }
+    >
+      <Layer progress={progress} show={[0.35, 0.55]} grow={0.5} origin={[160, 50]}>
+        <Circle cx={160} cy={50} r={22} fill="#3C9D5D" {...inked} />
+        <Path d="M149 51l8 8 14-17" {...detail} stroke="#FFFFFF" strokeWidth={5} />
+      </Layer>
+    </Inside>
+  );
+}
+
 /** A disc presses on the nerves at the end of the spinal canal. */
 function PressedNerves({ progress }: FindingProps) {
   return (
@@ -543,6 +563,7 @@ export const internalFindings = {
   kneeLigament: KneeLigament,
   patellaPain: PatellaPain,
   ankleLigament: AnkleLigament,
+  healthyAnkle: HealthyAnkle,
   pressedNerves: PressedNerves,
   muscleSore: muscle('sore'),
   muscleStrained: muscle('strained'),

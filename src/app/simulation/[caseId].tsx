@@ -24,6 +24,7 @@ import { TreatmentPanel } from '@/components/simulation/TreatmentPanel';
 import { VitalsPanel } from '@/components/simulation/VitalsPanel';
 import { useKeyboardVisible } from '@/components/useKeyboardVisible';
 import { getCase } from '@/data/caseRepository';
+import { typeLabel } from '@/data/parade/patientTypes';
 import { examinationIds, vitalIds, type VitalId } from '@/engine/clinicalActions';
 import { PENALTIES } from '@/engine/scoring';
 import { isInParade } from '@/engine/parade';
@@ -106,7 +107,7 @@ function Simulation({ patient }: { patient: PublicCase }) {
         <Header
           title={patient.patientName}
           person
-          subtitle={`${he.cases.age(patient.age)} · ${t.minute(session.status.minutes)}`}
+          subtitle={[he.cases.age(patient.age), t.minute(session.status.minutes), ...(patient.patientType ? [typeLabel(patient.patientType, patient.sex)] : [])].join(' · ')}
           action={
             <>
               <IconButton

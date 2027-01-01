@@ -125,6 +125,7 @@ export const soldierLooks: readonly Pick<PatientAppearance, 'skin' | 'hair' | 'h
   { skin: '#7B4E35', hair: '#15100D', hairstyle: 'bun' },
   { skin: '#CC9670', hair: '#201814', hairstyle: 'curly', feature: 'mustache' },
   { skin: '#E8B893', hair: '#6B4A2E', hairstyle: 'buzz' },
+  { skin: '#D9A179', hair: '#2A1D17', hairstyle: 'curly', feature: 'stubble' },
 ];
 
 type Look = Pick<PatientAppearance, 'expression' | 'pose' | 'injuredLimb' | 'rash'>;
@@ -135,6 +136,7 @@ const look = (stable: ExpressionId, pose: PoseId, better: ExpressionId = 'calm')
 
 /** Matches the opening complaint only, so it never hints at how serious the problem is. */
 export const problemLooks: Record<string, Look> = {
+  ankleAgain: { ...look('mildPain', 'rest'), injuredLimb: 'leg' },
   ankle: { ...look('mildPain', 'rest'), injuredLimb: 'leg' },
   throat: look('mildPain', 'rest'),
   stomach: look('unwell', 'holdingBelly'),
