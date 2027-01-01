@@ -1,4 +1,4 @@
-import { beforeVisitQuestions, formQuestions, freeQuestions, slangAndTypos, unrelatedQuestions, unseenQuestions } from '../__fixtures__/questions';
+import { beforeVisitQuestions, exertionAndRestQuestions, formQuestions, freeQuestions, slangAndTypos, unrelatedQuestions, unseenQuestions } from '../__fixtures__/questions';
 import { treatmentGroups, treatmentIds } from '@/engine/managementActions';
 import { abdominalPain01 } from '@/data/cases/abdominalPain01';
 import { matchTopics } from '@/engine/matchTopics';
@@ -219,6 +219,11 @@ describe('conversation', () => {
     expect(missed).toEqual([]);
   });
 
+  test('tells effort, rest, what helps and what was done before apart', () => {
+    const wrong = exertionAndRestQuestions.map(([question, ...expected]) => [question, expected, matchTopics(question)]).filter(([, expected, found]) => `${expected}` !== `${found}`);
+    expect(wrong).toEqual([]);
+  });
+
   test('understands slang, abbreviations and typing mistakes', () => {
     const missed = [...formQuestions, ...slangAndTypos].filter(([question, ...accepted]) => !matchTopics(question).slice(0, 2).some((topic) => accepted.includes(topic)));
     expect(missed).toEqual([]);
@@ -240,9 +245,11 @@ describe('conversation', () => {
     [['הקאת?', 'כמה?'], 'nauseaVomiting'],
     [['איפה כואב לך?', 'וכמה?'], 'severity'],
     [['יש לך חום?', 'ואיפה?'], 'location'],
-    [['איפה כואב לך?', 'ובמנוחה?'], 'relieving'],
+    [['איפה כואב לך?', 'ובמנוחה?'], 'atRest'],
+    [['איפה כואב לך?', 'ובמאמץ?'], 'duringExertion'],
   ])('%j continues the conversation', async (questions, topic) => {
-    expect((await ask(...questions)).at(-1)?.topics).toEqual([topic]);
+    // A detail also counts as its wider topic, which comes second.
+    expect((await ask(...questions)).at(-1)?.topics[0]).toBe(topic);
   });
 
   test('two questions in one message get both answers', () => {

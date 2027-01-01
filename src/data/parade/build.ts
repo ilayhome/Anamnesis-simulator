@@ -26,7 +26,7 @@ export interface Problem {
   subject: PublicCase['subject'];
   difficulty: PublicCase['difficulty'];
   openingComplaint: string;
-  answers: Partial<Record<TopicId, string>> & Record<'chiefComplaint' | 'onset' | 'location' | 'character' | 'constancy', string>;
+  answers: Partial<Record<TopicId, string>> & Record<'chiefComplaint' | 'onset' | 'location' | 'character' | 'constancy' | 'duringExertion' | 'atRest', string>;
   /** Marks a problem with nothing behind it. Only soldiers of these types come with it. */
   types?: readonly PatientTypeId[];
   /** The second visit of the same soldier with the same problem, and the next ones. */

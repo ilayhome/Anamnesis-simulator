@@ -66,7 +66,7 @@ const TOPICS = {
   weightBearing: 'דריכה והליכה', movement: 'הגבלה בתנועה', physiotherapy: 'פיזיותרפיה', satiety: 'שובע מוקדם', jaundice: 'צהבת וצואה בהירה', sputum: 'ליחה', loudNoise: 'חשיפה לרעש',
   neckGlands: 'נפיחות בצוואר', rashLook: 'מראה הפריחה', itch: 'גירוד', recentIllness: 'מחלה לאחרונה', palpitations: 'דפיקות לב', jointPain: 'כאבי מפרקים',
   fullName: 'שם מלא', personalNumber: 'מספר אישי', idNumber: 'תעודת זהות', constancy: 'קבוע או בא והולך',
-  physicalActivity: 'פעילות גופנית לפני',
+  duringExertion: 'האם זה קורה במאמץ', atRest: 'האם זה קורה במנוחה', physicalActivity: 'פעילות גופנית לפני',
   trainingLoad: 'שינוי בעומס האימונים',
   measuredBefore: 'מדדים שנלקחו לפני ההגעה',
   examinedBefore: 'בדיקה קודמת אצל רופא או חובש',

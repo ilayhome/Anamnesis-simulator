@@ -146,11 +146,14 @@ export function readQuestions(message: string): { topics: TopicId[]; unclear?: s
 function matchQuestion(asked: string): TopicId[] {
   const question = normalizeQuestion(asked);
   const words = tokenize(question);
+  const exact = findTopics(words, strongPhrases);
+  // "During effort or at rest?" resembles a question about only one of them.
+  if (exact.includes('duringExertion') && exact.includes('atRest')) return exact;
   const similar = similarTopics(question)[0];
   const atLeast = (score: number) => (similar && similar.score >= score ? [similar.topic] : []);
   const attempts = [
     () => atLeast(SAME_QUESTION),
-    () => findTopics(words, strongPhrases),
+    () => exact,
     () => atLeast(hasNewWord(question) ? CLEAR_WITH_NEW_WORD : CLEAR),
     () => findTopics(words, strongPhrases, typoOf),
     () => findTopics(words, weakPhrases),

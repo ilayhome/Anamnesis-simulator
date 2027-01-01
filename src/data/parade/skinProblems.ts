@@ -9,6 +9,8 @@ const fungus: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'מגרד לי בטירוף בין האצבעות של הרגל.',
   answers: {
+    duringExertion: 'לא במאמץ עצמו, אבל אחרי יום של מאמץ בנעליים זה מגרד יותר.',
+    atRest: 'לפעמים, גם במנוחה. כשהרגל באוויר זה נרגע.',
     itch: 'כן, מאוד, בין האצבעות.',
     rashLook: 'בין האצבעות העור לבן ומתקלף.',
     chiefComplaint: 'גירוד בכף הרגל, והעור שם מתקלף.',
@@ -97,6 +99,8 @@ const nail: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'הבוהן שלי ברגל כואבת בתוך הנעל.',
   answers: {
+    duringExertion: 'כן, בהליכה ובריצה, כשהנעל לוחצת על הבוהן.',
+    atRest: 'קצת לחץ. בלי נעל כמעט לא כואב.',
     swelling: 'כן, הצד של הבוהן קצת נפוח ואדום.',
     weightBearing: 'אני {הולך|הולכת}, אבל הנעל לוחצת.',
     chiefComplaint: 'הבוהן כואבת ואדומה ליד הציפורן.',
@@ -183,6 +187,8 @@ const crusts: Problem = {
   difficulty: 'intermediate',
   openingComplaint: 'יצאו לי פצעים על הידיים, וזה לא נעלם.',
   answers: {
+    duringExertion: 'לא, זה לא קשור למאמץ.',
+    atRest: 'כן, הגירוד בא והולך גם במנוחה.',
     itch: 'כן, הפצעים מגרדים.',
     rashLook: 'פצעים קטנים עם גלד צהבהב.',
     chiefComplaint: 'פצעים אדומים בידיים, עם קרום צהוב.',
@@ -287,6 +293,8 @@ const scald: Problem = {
   difficulty: 'intermediate',
   openingComplaint: 'נשפך לי סיר רותח על היד!',
   answers: {
+    duringExertion: 'לא, זה לא קשור למאמץ. נשפכו עליי מים רותחים.',
+    atRest: 'כן, גם במנוחה זה שורף בלי הפסקה.',
     swelling: 'כן, אדום ונפוח, עם שלפוחיות.',
     movement: 'אני {מזיז|מזיזה} הכול, אבל זה כואב.',
     chiefComplaint: 'היד אדומה, כואבת, ויוצאות בה שלפוחיות.',
@@ -381,6 +389,8 @@ const rash: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'קמתי עם נקודות אדומות שמגרדות נורא.',
   answers: {
+    duringExertion: 'לא, אבל כשחם לי ואני {מזיע|מזיעה} זה מגרד יותר.',
+    atRest: 'כן, גם במנוחה זה מגרד כמעט כל הזמן.',
     itch: 'כן, מאוד.',
     rashLook: 'נקודות אדומות ובולטות, רק במקומות שהיו חשופים.',
     swelling: 'רק בליטות קטנות. אין נפיחות בפנים.',
@@ -469,6 +479,8 @@ const cut: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'נחתכתי מגדר חלודה. אפשר פלסטר?',
   answers: {
+    duringExertion: 'לא, זה לא קשור למאמץ. נשרטתי בזמן ניקיונות.',
+    atRest: 'כן, גם במנוחה זה שורף קצת.',
     foreignBody: 'לא נראה לי שנשאר משהו בפנים.',
     chiefComplaint: 'השתפשפתי באמה מגדר, וזה דימם קצת.',
     onset: 'לפני שעה, בזמן ניקיונות.',

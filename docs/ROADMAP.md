@@ -46,6 +46,7 @@ Each phase ends with a stop for the owner's approval.
   depend on the question before, repeated questions, and measuring or examining from the chat
 - [x] **Nothing found:** four complaints without a finding (ankle, back, head, abdomen), a soldier who may come back in the same parade, and types of
   patients that describe behaviour and never prove anything. DRAFT
+- [x] **Effort and rest:** every patient says whether it happens during effort and at rest, in many wordings. DRAFT
 - [ ] **5. Backend:** Supabase, sign-in, hidden case data moved to the server
 - [ ] **6. AI patient:** server-side Claude API (paid; needs explicit approval)
 - [ ] **7. More game modes and store release** (needs explicit approval)

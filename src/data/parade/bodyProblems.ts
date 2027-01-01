@@ -9,6 +9,8 @@ const knee: Problem = {
   difficulty: 'intermediate',
   openingComplaint: 'הברך הסתובבה לי, ואני לא {יכול|יכולה} לדרוך.',
   answers: {
+    duringExertion: 'כן, זה קרה באמצע משחק. עכשיו אני לא {מסוגל|מסוגלת} לשום מאמץ על הברך.',
+    atRest: 'כן, גם במנוחה כואב, אבל הרבה פחות.',
     swelling: 'כן, היא התנפחה מהר מאוד.',
     movement: 'אני לא {מצליח|מצליחה} לכופף או ליישר עד הסוף.',
     weightBearing: 'לא. הברך בורחת לי כשאני {מנסה|מנסה} לדרוך.',
@@ -106,6 +108,8 @@ const legs: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'הרגליים שלי גמורות אחרי המסע.',
   answers: {
+    duringExertion: 'לא בזמן המאמץ עצמו. זה הופיע יום אחרי המסע, ועכשיו מאמץ של הרגליים כואב.',
+    atRest: 'כמעט לא. במנוחה זה כמעט נעלם.',
     weightBearing: 'אני {הולך|הולכת}, רק לאט ובמוזר.',
     movement: 'קצת נוקשה, אבל הכול זז.',
     chiefComplaint: 'הירכיים תפוסות וכואבות בכל צעד.',
@@ -199,6 +203,8 @@ const darkUrine: Problem = {
   difficulty: 'advanced',
   openingComplaint: 'הרגליים תפוסות לי מהאימון. אפשר משהו למרוח?',
   answers: {
+    duringExertion: 'זה התחיל כמה שעות אחרי אימון קשה. עכשיו כל מאמץ קטן כואב מאוד.',
+    atRest: 'כן, גם במנוחה זה כואב מאוד.',
     weightBearing: 'קשה לי ללכת. הרגליים כואבות וחלשות.',
     movement: 'כל תנועה של הרגליים כואבת.',
     swelling: 'השרירים קשים ונפוחים.',
@@ -300,6 +306,8 @@ const burning: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'שורף לי כשאני משתינה, ואני בשירותים כל רגע.',
   answers: {
+    duringExertion: 'לא, זה לא קשור למאמץ. זה שורף רק כשאני משתינה.',
+    atRest: 'הצריבה באה רק כשאני משתינה. במנוחה נשאר קצת לחץ.',
     chiefComplaint: 'צריבה בזמן מתן שתן, וזה חוזר כל חצי שעה.',
     onset: 'מאתמול בצהריים.',
     location: 'למטה, ולחץ קל מעל הערווה.',
@@ -393,6 +401,8 @@ const stinging: Problem = {
   difficulty: 'intermediate',
   openingComplaint: 'יש לי משהו קצת מביך... שורף לי בשירותים.',
   answers: {
+    duringExertion: 'לא, זה לא קשור למאמץ. זה שורף רק כשאני משתין.',
+    atRest: 'לא, במנוחה זה לא שורף. רק כשאני משתין.',
     nightSweats: 'לא שמתי לב.',
     chiefComplaint: 'שורף לי בזמן שאני משתין.',
     onset: 'מאתמול, וזה לא עובר.',

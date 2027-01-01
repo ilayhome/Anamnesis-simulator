@@ -9,6 +9,8 @@ const ear: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'האוזן שלי הורגת אותי מאז אתמול.',
   answers: {
+    duringExertion: 'לא, זה לא קשור למאמץ.',
+    atRest: 'כן, גם במנוחה. בלילה, בשכיבה על הצד הזה, זה חזק יותר.',
     wakes: 'כן, בגלל זה לא ישנתי טוב.',
     loudNoise: 'לא, לא היה רעש חזק.',
     chiefComplaint: 'כואבת לי האוזן, והיא מרגישה סתומה.',
@@ -97,6 +99,8 @@ const eye: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'קמתי עם עין אדומה ודבוקה.',
   answers: {
+    duringExertion: 'לא, זה לא קשור למאמץ.',
+    atRest: 'כן, גם במנוחה זה מציק.',
     itch: 'קצת, בעיקר שורף.',
     lightNoise: 'לא, האור לא כואב לי.',
     foreignBody: 'יש תחושה של חול, אבל לא נכנס לי כלום.',
@@ -203,6 +207,8 @@ const splash: Problem = {
   difficulty: 'intermediate',
   openingComplaint: 'ניתז לי משהו לעין! זה שורף!',
   answers: {
+    duringExertion: 'לא, זה לא קשור למאמץ. זה התחיל כשניתז לי חומר לעין.',
+    atRest: 'כן, גם במנוחה זה שורף בלי הפסקה.',
     lightNoise: 'כן, האור שורף לי בעין.',
     foreignBody: 'רק הנוזל שניתז. אני לא {מרגיש|מרגישה} משהו תקוע.',
     chiefComplaint: 'העין שורפת לי מאוד, ואני בקושי {פותח|פותחת} אותה.',
@@ -300,6 +306,8 @@ const headInjury: Problem = {
   difficulty: 'intermediate',
   openingComplaint: 'כואב לי הראש, ואני קצת לא {מאופס|מאופסת}.',
   answers: {
+    duringExertion: 'זה התחיל אחרי המכה במשחק. עכשיו כל תנועה או מאמץ מחמירים את הכאב.',
+    atRest: 'כן, גם במנוחה הראש כואב, וזה מתחזק.',
     consciousness: 'נראה לי שכן, לכמה שניות. אני לא {זוכר|זוכרת} את סוף המשחק.',
     witness: 'כן, חברים ראו. אמרו שלא עניתי להם כמה שניות.',
     lightNoise: 'רעש מפריע לי, וגם האור קצת.',
@@ -403,6 +411,8 @@ const cold: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'האף שלי סתום ואני לא {מצליח|מצליחה} לישון.',
   answers: {
+    duringExertion: 'לא, זה לא קשור למאמץ.',
+    atRest: 'כן, גם במנוחה האף סתום, ובשכיבה יותר.',
     sputum: 'כמעט אין ליחה.',
     wakes: 'האף הסתום מעיר אותי לפעמים.',
     chiefComplaint: 'האף סתום ונוזל, ואני {מתעטש|מתעטשת} המון.',
@@ -492,6 +502,8 @@ const tooth: Problem = {
   difficulty: 'intermediate',
   openingComplaint: 'קיבלתי מרפק בפה, ועכשיו השן שלי ביד.',
   answers: {
+    duringExertion: 'זה קרה במשחק, ממכה של מרפק. מאמץ עצמו לא משנה את הכאב.',
+    atRest: 'כן, גם במנוחה זה כואב כל הזמן.',
     swelling: 'כן, השפה קצת נפוחה.',
     chiefComplaint: 'השן הקדמית שלי בחוץ. היא אצלי ביד.',
     onset: 'לפני רבע שעה, במשחק כדורסל.',

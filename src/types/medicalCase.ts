@@ -96,7 +96,7 @@ export interface ConditionChange {
 /** Source of truth for a case. Never revealed to the player during a simulation. */
 export interface HiddenProfile {
   /** One scripted answer per topic; the compiler enforces that none is missing. Details have usual answers. */
-  answers: Record<BaseTopicId, string> & Partial<Record<DetailId, string>>;
+  answers: Record<BaseTopicId | 'duringExertion' | 'atRest', string> & Partial<Record<DetailId, string>>;
   /** Replaces the `progress` answer once the patient has changed. */
   progressAnswers: Record<Exclude<Condition, 'stable'>, string>;
   answersAfterVitals: Partial<Record<TopicId, AnswerAfterVital>>;

@@ -9,6 +9,8 @@ const nose: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'האף שלי מטפטף אדום, והטישו כבר מלא.',
   answers: {
+    duringExertion: 'לא, לא הייתי במאמץ. זה התחיל באמצע ארוחת הבוקר.',
+    atRest: 'כן, גם במנוחה. אני {יושב|יושבת} וזה ממשיך לטפטף.',
     swelling: 'לא, האף לא נפוח.',
     chiefComplaint: 'יורד לי דם, וזה לא מפסיק.',
     onset: 'לפני עשר דקות, באמצע ארוחת הבוקר.',
@@ -99,6 +101,8 @@ const lips: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'יצאו לי בועות קטנות על השפה, וזה שורף.',
   answers: {
+    duringExertion: 'לא, זה לא קשור למאמץ.',
+    atRest: 'כן, גם במנוחה יש עקצוץ וצריבה.',
     itch: 'קצת עקצוץ וגירוד בשפה.',
     rashLook: 'בועות קטנות יחד, רק בשפה.',
     swelling: 'רק מעט סביב הבועות.',
@@ -192,6 +196,8 @@ const loose: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'אני בשירותים מהבוקר. יש משהו שעוצר את זה?',
   answers: {
+    duringExertion: 'לא, זה לא קשור למאמץ.',
+    atRest: 'כן, גם במנוחה זה בא והולך.',
     chiefComplaint: 'יציאות מימיות מהבוקר, והבטן קצת מתכווצת.',
     onset: 'לפני חמש שעות בערך.',
     location: 'בכל הבטן. אין מקום אחד שכואב.',
@@ -286,6 +292,8 @@ const shin: Problem = {
   difficulty: 'intermediate',
   openingComplaint: 'השוק כואבת לי בכל ריצה, ועכשיו גם בהליכה.',
   answers: {
+    duringExertion: 'כן, במאמץ זה הכי חזק. בהתחלה זה כאב רק בריצה, ועכשיו גם בהליכה.',
+    atRest: 'כן, עכשיו כואב גם במנוחה. בהתחלה זה לא היה ככה.',
     weightBearing: 'אני {הולך|הולכת}, אבל {צולע|צולעת} אחרי מאמץ.',
     swelling: 'אולי קצת נפוח בנקודה שכואבת.',
     wakes: 'בלילות האחרונים כן, לפעמים.',

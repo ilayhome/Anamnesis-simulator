@@ -14,6 +14,8 @@ const ankleAgain: Problem = {
   difficulty: 'intermediate',
   openingComplaint: 'כואב לי ממש הקרסול. אני לא {מסוגל|מסוגלת} ללכת.',
   answers: {
+    duringExertion: 'כן, בריצות ובמסעות. בהליכה לחדר האוכל זה דווקא בסדר.',
+    atRest: 'לא, במנוחה זה לא כואב.',
     chiefComplaint: 'הקרסול. כאבים חזקים, אי אפשר ככה.',
     onset: 'מאתמול. או משלשום, לא {זוכר|זוכרת} בדיוק.',
     location: 'בקרסול ימין, בצד. רגע, לא, יותר מקדימה. בעצם בכל הקרסול.',
@@ -128,6 +130,8 @@ const backAgain: Problem = {
   difficulty: 'intermediate',
   openingComplaint: 'הגב שלי הרוס. אני לא {יכול|יכולה} לשבת ולא לעמוד.',
   answers: {
+    duringExertion: 'בשמירות כן. אתמול במשחק כדורסל זה דווקא לא הפריע.',
+    atRest: 'כן, גם במנוחה. כלומר, לא בהפסקות.',
     chiefComplaint: 'הגב. כולו.',
     onset: 'כבר הרבה זמן. אולי מהבוקר, כשראיתי את רשימת השמירות.',
     location: 'בגב התחתון. בעצם יותר בין השכמות. קשה לי להצביע על מקום.',
@@ -217,6 +221,8 @@ const headWorry: Problem = {
   difficulty: 'intermediate',
   openingComplaint: 'היה לי אתמול כאב ראש, ואני {מפחד|מפחדת} שזה משהו רציני.',
   answers: {
+    duringExertion: 'לא, זה לא קשור למאמץ. עשיתי היום הכול כרגיל ולא כאב.',
+    atRest: 'אתמול זה בא כשישבתי בחדר. עכשיו לא כואב, גם לא במנוחה.',
     chiefComplaint: 'אתמול כאב לי הראש. עכשיו לא כואב, אבל אני לא {מפסיק|מפסיקה} לחשוב על זה.',
     onset: 'אתמול בערב, לאט. זה נמשך אולי חצי שעה ועבר לבד.',
     location: 'במצח. עכשיו זה לא כואב.',
@@ -305,6 +311,8 @@ const bellyAgain: Problem = {
   difficulty: 'intermediate',
   openingComplaint: 'כואבת לי הבטן נורא. אני לא {יכול|יכולה} לעלות לתורנות.',
   answers: {
+    duringExertion: 'לא, הלכתי לכאן מהר וזה לא החמיר.',
+    atRest: 'פחות. כשאני {שוכב|שוכבת} קצת זה עובר.',
     chiefComplaint: 'הבטן. היא כואבת לי מאוד.',
     onset: 'בערך מהרגע שאמרו לי שיש תורנות מטבח.',
     location: 'למעלה. או בצד. פעם פה ופעם שם.',

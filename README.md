@@ -65,7 +65,8 @@ React Native, Expo SDK 58, TypeScript, Expo Router. No backend, accounts, paid s
   profile is never passed to a screen.
 - The local responder matches Hebrew key phrases to topics, then returns the scripted answer. A
   server-side AI can later implement the same interface.
-- **Details:** `detailTopics` are narrower questions, each with a `usual` answer. A case adds an answer only where the
+- **Details:** `detailTopics` are narrower questions, most with a `usual` answer. Every case must say whether it
+  happens during effort and at rest (`duringExertion`, `atRest`). A case adds an answer only where the
   usual one does not fit, and asking a detail also covers its `parent` for the score.
 - **Pain relief:** every medicine is its own treatment, but a case assesses and scores the class `treat.analgesia` once.
   It adds an assessment for one medicine only when that medicine differs (an allergy, for example).

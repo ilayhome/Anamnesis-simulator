@@ -21,6 +21,8 @@ const ankle: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'עיקמתי את הרגל באימון וקשה לי לדרוך.',
   answers: {
+    duringExertion: 'כן, זה קרה באמצע ריצה. עכשיו כל דריכה או מאמץ כואבים.',
+    atRest: 'קצת. במנוחה, כשהרגל למעלה, זה נרגע.',
     swelling: 'כן, הצד החיצוני התנפח ומתחיל להכחיל.',
     weightBearing: 'אני {מצליח|מצליחה} לדרוך כמה צעדים, אבל אני {צולע|צולעת}.',
     movement: 'אפשר להזיז, אבל לסובב את כף הרגל כואב.',
@@ -119,6 +121,8 @@ const throat: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'כואב לי לבלוע ואין לי קול לצעוק.',
   answers: {
+    duringExertion: 'לא, זה לא קשור למאמץ. זה כואב בבליעה.',
+    atRest: 'כן, גם במנוחה זה מציק, ובבליעה הכי חזק.',
     neckGlands: 'כן, אני {מרגיש|מרגישה} גוש קטן ורגיש מתחת ללסת.',
     nightSweats: 'אתמול בלילה הזעתי קצת מהחום.',
     chiefComplaint: 'כואב לי הגרון, בעיקר כשאני {בולע|בולעת}.',
@@ -237,6 +241,8 @@ const stomach: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'כל הלילה רצתי לשירותים, ואין לי כוח.',
   answers: {
+    duringExertion: 'לא, זה לא קשור למאמץ. זה חוזר אחרי אוכל.',
+    atRest: 'כן, גם במנוחה זה בא והולך בגלים.',
     chiefComplaint: 'שלשול והקאות מאז הלילה, ויש לי גם כאבי בטן.',
     onset: 'זה התחיל בלילה, בערך לפני שמונה שעות.',
     location: 'בכל הבטן, אין מקום אחד.',
@@ -368,6 +374,8 @@ const headache: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'הראש לוחץ לי ואני לא {מצליח|מצליחה} להתרכז.',
   answers: {
+    duringExertion: 'לא, זה לא התחיל במאמץ. גם הליכה לא משנה את הכאב.',
+    atRest: 'כן, גם במנוחה. כשאני {עוצם|עוצמת} עיניים זה נרגע קצת.',
     lightNoise: 'האור לא מפריע לי. רעש חזק קצת מציק.',
     chiefComplaint: 'כואב לי הראש מאז הצהריים.',
     severity: '4 מתוך 10. מפריע, אבל נסבל, ולא מעיר אותי משינה.',
@@ -459,6 +467,8 @@ const back: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'הגב נתפס לי ואני בקושי {מתכופף|מתכופפת}.',
   answers: {
+    duringExertion: 'כן, במאמץ זה מתחזק, בעיקר כשאני {מתכופף|מתכופפת} או {מרים|מרימה} משהו.',
+    atRest: 'קצת. במנוחה נשאר כאב עמום, ועם ברכיים כפופות קל יותר.',
     movement: 'כן, קשה לי להתכופף.',
     weightBearing: 'אני {הולך|הולכת} לאט, אבל בלי צליעה.',
     swelling: 'לא ראיתי שם משהו.',
@@ -555,6 +565,8 @@ const heartburn: Problem = {
   difficulty: 'intermediate',
   openingComplaint: 'שורף לי באמצע החזה, במיוחד בלילה.',
   answers: {
+    duringExertion: 'לא, מאמץ לא משפיע על זה. זה בא אחרי אוכל.',
+    atRest: 'כן, זה בא גם במנוחה, בעיקר כשאני {שוכב|שוכבת} אחרי האוכל.',
     satiety: 'לא, רק שורף לי אחרי ארוחה גדולה.',
     wakes: 'לפעמים, אם אכלתי ממש לפני השינה.',
     chiefComplaint: 'שורף לי בחזה אחרי האוכל.',
@@ -649,6 +661,8 @@ const bowel: Problem = {
   difficulty: 'intermediate',
   openingComplaint: 'הבטן שלי נפוחה ולא נוח לי כבר כמה ימים.',
   answers: {
+    duringExertion: 'לא, זה לא קשור למאמץ גופני.',
+    atRest: 'כן, גם במנוחה אני {מרגיש|מרגישה} מלאות.',
     chiefComplaint: 'הבטן נפוחה, ולא הצלחתי להתרוקן.',
     onset: 'בערך חמישה ימים, מאז שהגענו לשטח.',
     location: 'בכל הבטן, קצת יותר למטה בצד שמאל.',
@@ -745,6 +759,8 @@ const chest: Problem = {
   difficulty: 'intermediate',
   openingComplaint: 'אני {משתעל|משתעלת} כבר כמה ימים, ועכשיו גם צמרמורות.',
   answers: {
+    duringExertion: 'כן, במאמץ אני {מתנשף|מתנשפת} ו{משתעל|משתעלת} יותר. אפילו מדרגות קשות לי.',
+    atRest: 'השיעול בא גם במנוחה. במנוחה אני {נושם|נושמת} יותר בקלות.',
     sputum: 'כן, רטוב. הליחה צהובה-ירוקה.',
     nightSweats: 'כן, הלילה החלפתי חולצה.',
     palpitations: 'כן, הלב דופק מהר.',
@@ -839,6 +855,8 @@ const foot: Problem = {
   difficulty: 'intermediate',
   openingComplaint: 'יש לי שלפוחית מהמסע, והיא נראית רע.',
   answers: {
+    duringExertion: 'כן, כל דריכה או הליכה כואבות יותר.',
+    atRest: 'כן, גם במנוחה העקב פועם.',
     swelling: 'כן, מסביב לשלפוחית אדום ונפוח.',
     weightBearing: 'כל דריכה כואבת, ואני {צולע|צולעת}.',
     chiefComplaint: 'העקב שמאל כואב, אדום וחם.',
@@ -943,6 +961,8 @@ const fever: Problem = {
   difficulty: 'advanced',
   openingComplaint: 'אני על הפנים, הראש מתפוצץ. אפשר לקבל כדור ולחזור לישון?',
   answers: {
+    duringExertion: 'לא, זה לא קשור למאמץ. זה התחיל הבוקר בלי שעשיתי משהו.',
+    atRest: 'כן, גם במנוחה הכאב חזק מאוד ולא עובר.',
     wakes: 'כן, לא הצלחתי לישון.',
     nightSweats: 'כן, הייתי {רטוב|רטובה} כולי.',
     lightNoise: 'כן, האור מפריע לי מאוד. גם רעש.',
@@ -1055,6 +1075,8 @@ const groin: Problem = {
   difficulty: 'advanced',
   openingComplaint: 'כואב לי למטה בבטן... לא נעים לי לדבר על זה.',
   answers: {
+    duringExertion: 'לא, זה לא התחיל במאמץ, ישנתי. עכשיו גם הליכה כואבת.',
+    atRest: 'כן, גם במנוחה. זה התחיל מתוך שינה, ושום תנוחה לא עוזרת.',
     swelling: 'כן, נראה לי שיש שם נפיחות.',
     wakes: 'כן, הכאב העיר אותי.',
     chiefComplaint: 'כואב לי חזק למטה, וזה התחיל בבת אחת.',

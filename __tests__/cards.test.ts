@@ -39,6 +39,15 @@ test('the same question gets an answer that fits the case', async () => {
   expect(await ask('legsNumb', 'יש לך שליטה על סוגרים?')).toMatch(/ברח/);
 });
 
+test('effort and rest fit the case', async () => {
+  const ask = async (id: string, question: string) => (await createPatient(id)!.reply(question)).text;
+  expect(await ask('chest-pain-01', 'האם זה קורה בזמן מאמץ גופני?')).toMatch(/^כן/);
+  expect(await ask('chest-pain-01', 'האם זה קורה בזמן מנוחה?')).toMatch(/^כן/);
+  expect(await ask('practice-heartburn-0', 'זה קורה במאמץ?')).toMatch(/^לא/);
+  expect(await ask('practice-ribs-0', 'זה כואב במנוחה?')).toMatch(/^לא/);
+  expect(await ask('practice-shin-0', 'זה כואב במאמץ או במנוחה?')).toMatch(/במאמץ.*במנוחה/);
+});
+
 test('what happened before the visit fits the rest of the story', async () => {
   const ask = async (id: string, question: string) => (await createPatient(id)!.reply(question)).text;
   expect(await ask('practice-throat-0', 'לקחת מדדים לפני שהגעת?')).toMatch(/38/);
