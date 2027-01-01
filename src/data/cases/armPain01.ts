@@ -135,6 +135,8 @@ export const armPain01: MedicalCase = {
     redFlags: ['עיוות ונפיחות אחרי נפילה', 'צריך לשלול פגיעת ראש וצוואר', 'צריך לוודא דופק ותחושה מעבר לפגיעה'],
     treatments: {
       ...usualAdvice,
+      'treat.recheckLimb': { verdict: 'appropriate', rationale: 'אחרי קיבוע בודקים שוב שהדופק והתחושה באצבעות תקינים.' },
+      'treat.supportBandage': { verdict: 'unnecessary', rationale: 'בחשד לשבר מקבעים. חבישה אלסטית לא מספיקה ועלולה ללחוץ.' },
       'treat.elevation': { verdict: 'acceptable', rationale: 'אחרי הקיבוע, הרמת היד מפחיתה נפיחות.' },
       'treat.warming': { verdict: 'unnecessary', rationale: 'חום סמוך לפציעה מגביר את הנפיחות.' },
       'treat.nilByMouth': { verdict: 'acceptable', rationale: 'סביר, כי ייתכן שיהיה צורך בהרדמה כדי ליישר את השבר.' },
@@ -196,7 +198,7 @@ export const armPain01: MedicalCase = {
       { id: 'diagnosis.primary', category: 'diagnosis', points: 20, description: 'חשד לשבר בשורש כף היד', satisfiedByAny: ['diagnosis.correct'], partial: { satisfiedByAny: ['diagnosis.partial'], points: 10 } },
       { id: 'management.immobilization', category: 'management', points: 9, description: 'קיבוע הגפה', satisfiedByAny: ['treat.immobilization'], critical: true },
       { id: 'management.analgesia', category: 'management', points: 5, description: 'הקלה על הכאב', satisfiedByAny: ['treat.analgesia'] },
-      { id: 'management.monitoring', category: 'management', points: 3, description: 'בדיקה חוזרת של דופק ותחושה', satisfiedByAny: ['treat.monitoring'] },
+      { id: 'management.monitoring', category: 'management', points: 3, description: 'בדיקה חוזרת של דופק ותחושה', satisfiedByAny: ['treat.monitoring', 'treat.recheckLimb'] },
       { id: 'management.referral', category: 'management', points: 8, description: 'הפניה לצילום ולטיפול בהקדם', satisfiedByAny: ['refer.urgent'], partial: { satisfiedByAny: ['refer.immediate', 'refer.within24h'], points: 5 } },
     ],
     conditionChanges: [

@@ -142,6 +142,7 @@ export const weakness01: MedicalCase = {
     redFlags: ['חולשה פתאומית בצד אחד', 'דיבור לא ברור וצניחת זווית הפה', 'הפרעת קצב ומדלל דם שלא נלקח', 'אירוע קצר דומה לפני חודש'],
     treatments: {
       ...usualAdvice,
+      'treat.noWalking': { verdict: 'appropriate', rationale: 'יש חולשה בצד אחד וסכנת נפילה.' },
       'treat.nilByMouth': { verdict: 'appropriate', rationale: 'הבליעה עלולה להיפגע, ולכן לא נותנים דבר דרך הפה עד להערכה.' },
       'treat.rest': { verdict: 'appropriate', rationale: 'תנוחה בטוחה ונוחה מונעת נפילה.' },
       'treat.monitoring': { verdict: 'appropriate', rationale: 'מצב ההכרה עלול להשתנות במהירות.' },

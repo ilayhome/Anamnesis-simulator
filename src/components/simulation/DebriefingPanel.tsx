@@ -16,6 +16,7 @@ import { patientTypes, typeLabel } from '@/data/parade/patientTypes';
 import { levelOf } from '@/data/medicalProfiles';
 import type { Debriefing } from '@/engine/scoring';
 import { he } from '@/i18n/he';
+import { whereToFind } from '@/presentation/whereToFind';
 import { caseSummary, deductionText, missingFromReport } from '@/presentation/caseSummary';
 import { shareText } from '@/services/share';
 import { usePlayer, type Reward } from '@/state/PlayerProvider';
@@ -93,7 +94,12 @@ export function DebriefingPanel({ patient, debriefing: d, reward, timedOut, revi
         {d.deductions.length === 0 && <Text style={typography.body}>{t.noDeductions}</Text>}
         {d.deductions.map((item) => (
           <View key={`${item.reason}-${item.category}-${item.description}`} accessible style={styles.item}>
-            <Text style={[typography.body, styles.fill]}>{deductionText(item)}</Text>
+            <View style={styles.fill}>
+              <Text style={typography.body}>{deductionText(item)}</Text>
+              {whereToFind(item.actions).map((place, index) => (
+                <Text key={place} style={typography.caption}>{index === 0 ? `${t.where.title} ` : `${t.or} `}{place}</Text>
+              ))}
+            </View>
             <Text style={styles.penalty}>{t.lost(item.points)}</Text>
           </View>
         ))}

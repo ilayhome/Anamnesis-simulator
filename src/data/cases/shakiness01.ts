@@ -138,6 +138,7 @@ export const shakiness01: MedicalCase = {
     redFlags: ['סוכר 48', 'בלבול ותגובה איטית', 'אינסולין בלי ארוחה', 'זיעה ורעד'],
     treatments: {
       ...usualAdvice,
+      'treat.noWalking': { verdict: 'appropriate', rationale: 'יש סכנת נפילה עד שהסוכר מתקן את המצב.' },
       'treat.nilByMouth': { verdict: 'unsafe', rationale: 'המטופל זקוק לסוכר. כל עוד הוא ער ובולע, צום מסכן אותו.' },
       'treat.rest': { verdict: 'acceptable', rationale: 'ישיבה מונעת נפילה, אבל לא מטפלת בסוכר.' },
       'treat.monitoring': { verdict: 'appropriate', rationale: 'מודדים סוכר שוב כעבור כ-15 דקות, כי הוא עלול לרדת שוב.' },

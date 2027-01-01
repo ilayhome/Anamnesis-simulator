@@ -78,6 +78,7 @@ const ankleAgain: Problem = {
   },
   redFlags: ['נפיחות, שטף דם או עיוות', 'רגישות על העצם', 'חוסר יכולת לדרוך', 'נימול או רגל קרה', 'סימני מצוקה נפשית'],
   treatments: {
+    'treat.noWalking': ['unnecessary', 'אין ממצא שמצדיק להגביל הליכה.'],
     'treat.activity': ['appropriate', 'אין ממצא שמגביל, ולכן חוזרים לפעילות כרגיל ועוצרים אם מופיע כאב חדש.'],
     'treat.rehabSheet': ['appropriate', 'תרגילי חיזוק לקרסול הם מענה ענייני ולא מזיק לתלונה שחוזרת.'],
     'treat.restExemption': ['unnecessary', 'אין ממצא שמצדיק פטור. אם התלונה נמשכת, הרופא יחליט.'],
@@ -172,6 +173,7 @@ const backAgain: Problem = {
   },
   redFlags: ['חולשה או נימול ברגליים', 'חוסר שליטה בשתן או בצואה', 'נימול במפשעה', 'חום או חבלה קשה'],
   treatments: {
+    'treat.noWalking': ['unnecessary', 'אין ממצא שמצדיק להגביל הליכה.'],
     'treat.activity': ['appropriate', 'אין ממצא שמגביל, ותנועה רגילה טובה לגב.'],
     'treat.rehabSheet': ['appropriate', 'תרגילי חיזוק הם מענה ענייני לתלונה שחוזרת.'],
     'treat.restExemption': ['unnecessary', 'אין ממצא שמצדיק פטור. הרופא יחליט אם צריך מגבלה.'],

@@ -140,6 +140,8 @@ export const dizziness01: MedicalCase = {
     redFlags: ['חום גוף מעל 40 אחרי מאמץ', 'בלבול', 'דופק מהיר ולחץ דם נמוך', 'מעט שתייה ומעט שתן'],
     treatments: {
       ...usualAdvice,
+      'treat.noWalking': { verdict: 'appropriate', rationale: 'מפסיקים כל מאמץ.' },
+      'treat.sitUp': { verdict: 'unnecessary', rationale: 'כשיש סחרחורת אחרי חום עדיף לשכב בצל.' },
       'treat.nilByMouth': { verdict: 'acceptable', rationale: 'סביר כל עוד המטופל מבולבל.' },
       'treat.rest': { verdict: 'appropriate', rationale: 'מפסיקים את המאמץ ועוברים לצל.' },
       'treat.monitoring': { verdict: 'appropriate', rationale: 'מודדים חום שוב ושוב, כדי לדעת אם הקירור עובד ומתי להפסיק.' },
@@ -200,7 +202,7 @@ export const dizziness01: MedicalCase = {
       { id: 'management.cooling', category: 'management', points: 11, description: 'קירור הגוף', satisfiedByAny: ['treat.cooling'], critical: true },
       { id: 'management.referral', category: 'management', points: 8, description: 'פינוי מיידי', satisfiedByAny: ['refer.immediate'], partial: { satisfiedByAny: ['refer.urgent'], points: 4 }, critical: true },
       { id: 'management.monitoring', category: 'management', points: 3, description: 'ניטור ומדידת חום חוזרת', satisfiedByAny: ['treat.monitoring'] },
-      { id: 'management.rest', category: 'management', points: 3, description: 'הפסקת המאמץ', satisfiedByAny: ['treat.rest'] },
+      { id: 'management.rest', category: 'management', points: 3, description: 'הפסקת המאמץ', satisfiedByAny: ['treat.rest', 'treat.noWalking'] },
     ],
     conditionChanges: [
       {

@@ -3,7 +3,7 @@ import Animated, { interpolate, useAnimatedProps, type SharedValue } from 'react
 import { Circle, Ellipse, G, Line, Path, Rect } from 'react-native-svg';
 
 import { clinic, detail, INK, INK_EDGE, inked, SHADOW_OPACITY } from '@/components/drawing/comic';
-import { Drawing, Foot, Forearm, GLOVE, GloveFingers, GloveHand, Moving, Portrait, Stage } from '@/components/drawing/parts';
+import { Drawing, Foot, Forearm, GLOVE, GloveFingers, GloveHand, Moving, Portrait, Rings, Stage } from '@/components/drawing/parts';
 import { OxygenMask } from '@/components/patient/PatientHead';
 import type { TreatmentId } from '@/engine/managementActions';
 import type { PatientAppearance } from '@/presentation/patientAppearance';
@@ -628,6 +628,49 @@ function Elevation({ progress, appearance }: SceneProps) {
   );
 }
 
+/** Two fingers on the limb, feeling the pulse and then the skin. */
+function RecheckLimb({ progress, appearance }: SceneProps) {
+  const { limb, x, y } = limbOf(appearance);
+  return (
+    <Stage>
+      <Drawing>
+        {limb}
+        <Rings progress={progress} x={x} y={y - 6} />
+      </Drawing>
+      <Moving progress={progress} at={[0, 0.2, 0.55, 0.7, 1]} x={[130, x + 4, x + 4, x - 40, x - 40]} y={[200, y, y, y, y]}><GloveFingers /></Moving>
+    </Stage>
+  );
+}
+
+/** The light goes down. */
+function DarkRoom({ progress, appearance }: SceneProps) {
+  const dark = useAnimatedProps(() => ({ opacity: interpolate(progress.get(), [0.2, 0.7], [0, 0.72], 'clamp') }));
+  return (
+    <Stage>
+      <Drawing>
+        <Rect width={200} height={200} rx={16} fill="#8FB4C6" />
+        <Portrait appearance={appearance} />
+        <AnimatedRect width={200} height={200} rx={16} fill="#06121F" animatedProps={dark} />
+        <Path d="M172 18a18 18 0 1 0 12 30 15 15 0 1 1-12-30z" fill="#F4E3A1" {...inked} strokeWidth={3} />
+      </Drawing>
+    </Stage>
+  );
+}
+
+/** From leaning back to sitting straight. */
+function SitUp({ progress, appearance }: SceneProps) {
+  return (
+    <Stage>
+      <Drawing>
+        <Rect x={34} y={26} width={132} height={190} rx={26} fill="#3B4754" {...inked} />
+        <Path d="M48 62q52-18 104 0" {...detail} stroke="#8D9BAA" />
+      </Drawing>
+      <Moving progress={progress} at={[0, 0.2, 0.6, 1]} x={[100, 100, 100, 100]} y={[150, 150, 104, 104]}><Portrait appearance={appearance} /></Moving>
+      <Drawing><Path d="M184 120V56M172 70l12-16 12 16" {...detail} stroke={clinic.highlight} strokeWidth={7} /></Drawing>
+    </Stage>
+  );
+}
+
 /** Steady pressure on a pad. Shown without the body, since the place differs. */
 function GauzePressure({ progress }: SceneProps) {
   return (
@@ -759,6 +802,11 @@ export const treatmentScenes: Record<TreatmentId, Scene> = {
   'treat.localCooling': ColdPack,
   'treat.warming': WarmPack,
   'treat.elevation': Elevation,
+  'treat.recheckLimb': RecheckLimb,
+  'treat.supportBandage': AnkleWrap,
+  'treat.noWalking': leaflet(boot, true),
+  'treat.sitUp': SitUp,
+  'treat.darkRoom': DarkRoom,
   'treat.gauzePressure': GauzePressure,
   'treat.toothSaving': ToothSaving,
   'treat.borderMarking': BorderMarking,

@@ -142,6 +142,8 @@ export const itching01: MedicalCase = {
     redFlags: ['נפיחות בשפתיים ובלשון', 'צרידות וצפצופים', 'לחץ דם נמוך ודופק מהיר', 'החמרה תוך דקות אחרי חשיפה'],
     treatments: {
       ...usualAdvice,
+      'treat.noWalking': { verdict: 'appropriate', rationale: 'קימה והליכה מסוכנות כשלחץ הדם נמוך.' },
+      'treat.sitUp': { verdict: 'unnecessary', rationale: 'לחץ הדם נמוך. בוחרים תנוחה נוחה לנשימה, ולא מקימים.' },
       'treat.nilByMouth': { verdict: 'acceptable', rationale: 'סביר כשהבליעה קשה והגרון נפוח.' },
       'treat.rest': { verdict: 'appropriate', rationale: 'תנוחה נוחה לנשימה, בלי לקום ובלי ללכת. קימה פתאומית מסוכנת כשלחץ הדם נמוך.' },
       'treat.monitoring': { verdict: 'appropriate', rationale: 'התסמינים עלולים לחזור גם אחרי שיפור.' },

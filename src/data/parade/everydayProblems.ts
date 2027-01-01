@@ -46,6 +46,7 @@ const nose: Problem = {
   },
   redFlags: ['דימום שלא נעצר למרות לחיצה', 'מכה באף או בראש', 'תרופה שמדללת דם', 'סחרחורת, חיוורון או דופק מהיר'],
   treatments: {
+    'treat.sitUp': ['appropriate', 'יושבים ומטים את הראש קדימה, כדי שהדם לא ירד לגרון.'],
     'treat.noseAdvice': ['appropriate', 'לא לחטט ולא לקנח חזק בשעות הקרובות, כדי שהדימום לא יחזור.'],
     'treat.gauzePressure': ['acceptable', 'גזה סופגת את הדם, אבל מה שעוצר אותו הוא לחיצה על החלק הרך של האף.'],
     'treat.nosePressure': ['appropriate', 'יושבים, הראש נוטה קדימה, לוחצים בלי להפסיק ולבדוק כל רגע, וסופגים בגזה.'],
@@ -338,6 +339,7 @@ const shin: Problem = {
   },
   redFlags: ['כאב בנקודה אחת על העצם', 'כאב במנוחה או בלילה', 'צליעה או קושי לדרוך', 'החמרה למרות מנוחה'],
   treatments: {
+    'treat.noWalking': ['appropriate', 'מפסיקים להעמיס על עצם שחשודה לשבר.'],
     'treat.rest': ['appropriate', 'מפסיקים את העומס מיד. המשך ריצה עלול להפוך סדק לשבר מלא.'],
     'treat.restExemption': ['appropriate', 'בלי ריצות, מסעות וציוד כבד עד שרופא בודק.'],
     'treat.immobilization': ['acceptable', 'סביר אם כואב לדרוך, בלי לעכב את ההפניה.'],
@@ -369,7 +371,7 @@ const shin: Problem = {
       [5, 'דופק בכף הרגל או טווח תנועה', ['exam.peripheralPulses', 'exam.jointRange']],
     ],
     management: [
-      [9, 'הפסקת העומס', ['treat.rest', 'treat.restExemption']],
+      [9, 'הפסקת העומס', ['treat.rest', 'treat.restExemption', 'treat.noWalking']],
       [16, 'הפניה דחופה לרופא', ['refer.urgent']],
     ],
     partialReferral: { points: 9, actions: ['refer.within24h', 'refer.immediate'] },

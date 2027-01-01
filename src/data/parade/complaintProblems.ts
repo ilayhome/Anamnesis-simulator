@@ -343,6 +343,7 @@ const migraine: Problem = {
   },
   redFlags: ['הכאב החזק ביותר אי פעם, או כאב שהופיע בשנייה', 'חום וקשיון עורף', 'חולשה, נימול או שינוי בדיבור', 'שינוי באופי הכאב המוכר'],
   treatments: {
+    'treat.darkRoom': ['appropriate', 'אור ורעש מחמירים את הכאב.'],
     'treat.analgesia': ['appropriate', 'עוזר יותר כשנותנים מוקדם. אחרי בירור אלרגיות ומה כבר נלקח היום.'],
     'treat.rest': ['appropriate', 'חדר חשוך ושקט הוא חלק מהטיפול.'],
     'treat.oralFluids': ['acceptable', 'עוזרת, בעיקר אחרי ארוחה שדילגו עליה.'],
@@ -374,7 +375,7 @@ const migraine: Problem = {
     ],
     management: [
       [8, 'הקלה על הכאב', ['treat.analgesia']],
-      [7, 'מנוחה בחושך ובשקט', ['treat.rest']],
+      [7, 'מנוחה בחושך ובשקט', ['treat.rest', 'treat.darkRoom']],
       [10, 'רופא תוך יממה', ['refer.within24h', 'refer.urgent']],
     ],
     partialReferral: { points: 5, actions: ['refer.routine'] },
@@ -438,6 +439,7 @@ const mumble: Problem = {
   },
   redFlags: ['לא מצליחים לבלוע רוק', 'קול עמום', 'הפה לא נפתח עד הסוף', 'ראש נוטה לצד', 'קושי בנשימה'],
   treatments: {
+    'treat.sitUp': ['appropriate', 'ישיבה מקלה על הנשימה ועל הרוק שקשה לבלוע.'],
     'treat.monitoring': ['appropriate', 'הנפיחות קרובה לדרכי האוויר, ולכן לא משאירים לבד.'],
     'treat.nilByMouth': ['appropriate', 'קשה לבלוע, וייתכן צורך בניקוז בבית החולים.'],
     'treat.rest': ['acceptable', 'ישיבה זקופה, לא שכיבה.'],
@@ -535,6 +537,7 @@ const shoulder: Problem = {
   },
   redFlags: ['שינוי בצורת הכתף', 'נימול או חולשה ביד', 'חוסר דופק בשורש כף היד'],
   treatments: {
+    'treat.recheckLimb': ['appropriate', 'בודקים דופק ותחושה ביד לפני הקיבוע ואחריו.'],
     'treat.elevation': ['unnecessary', 'מקבעים במנח הקיים ולא מזיזים את היד.'],
     'treat.warming': ['unnecessary', 'חום סמוך לפציעה מגביר את הנפיחות.'],
     'treat.immobilization': ['appropriate', 'מקבעים במנח שבו היד נמצאת. לא מנסים להחזיר את הכתף למקום.'],
@@ -722,6 +725,7 @@ const lens: Problem = {
   },
   redFlags: ['עדשות מגע', 'ירידה בראייה', 'רגישות לאור', 'כאב חזק', 'כתם על הקרנית'],
   treatments: {
+    'treat.darkRoom': ['appropriate', 'האור מחמיר את הכאב בעין.'],
     'treat.lensAdvice': ['appropriate', 'לא מרכיבים עדשות, ושומרים את העדשה והקופסה להראות לרופא.'],
     'treat.scratchAdvice': ['appropriate', 'שפשוף עלול להעמיק את הפגיעה בקרנית.'],
     'treat.antiseptic': ['unsafe', 'חומר חיטוי לעור פוגע בקרנית.'],
@@ -1006,6 +1010,9 @@ const legsNumb: Problem = {
   },
   redFlags: ['נימול במפשעה', 'בריחת שתן או קושי להשתין', 'חולשה בשתי הרגליים', 'כאב שמעיר משינה'],
   treatments: {
+    'treat.noWalking': ['appropriate', 'הרגליים חלשות, ויש סכנת נפילה.'],
+    'treat.sitUp': ['unnecessary', 'ישיבה מחמירה את הכאב. עדיף לשכב.'],
+    'treat.recheckLimb': ['appropriate', 'עוקבים אם הכוח והתחושה ברגליים משתנים.'],
     'treat.rest': ['appropriate', 'שכיבה בתנוחה נוחה עד הפינוי. לא הולכים לבד.'],
     'treat.monitoring': ['appropriate', 'בודקים שוב כוח ותחושה, ורושמים שעה.'],
     'treat.nilByMouth': ['acceptable', 'ייתכן ניתוח דחוף.'],
@@ -1037,8 +1044,8 @@ const legsNumb: Problem = {
       [7, 'הסתכלות על הגב ומיקום הכאב', ['exam.spine']],
     ],
     management: [
-      [5, 'שכיבה ומניעת הליכה', ['treat.rest']],
-      [4, 'בדיקה חוזרת של כוח ותחושה', ['treat.monitoring']],
+      [5, 'שכיבה ומניעת הליכה', ['treat.rest', 'treat.noWalking']],
+      [4, 'בדיקה חוזרת של כוח ותחושה', ['treat.monitoring', 'treat.recheckLimb']],
       [16, 'פינוי דחוף לבית חולים', ['refer.urgent', 'refer.immediate'], true],
     ],
   },
@@ -1099,6 +1106,9 @@ const twisted: Problem = {
   },
   redFlags: ['רגישות על העצם', 'חוסר יכולת לדרוך', 'שינוי צורה', 'חוסר דופק או תחושה בכף הרגל'],
   treatments: {
+    'treat.supportBandage': ['unnecessary', 'בחשד לשבר מקבעים. חבישה אלסטית לא מספיקה ועלולה ללחוץ.'],
+    'treat.noWalking': ['appropriate', 'לא דורכים כשיש חשד לשבר.'],
+    'treat.recheckLimb': ['appropriate', 'בודקים דופק ותחושה לפני הקיבוע ואחריו.'],
     'treat.elevation': ['appropriate', 'הרמת הרגל מפחיתה נפיחות.'],
     'treat.warming': ['unnecessary', 'חום סמוך לפציעה מגביר את הנפיחות.'],
     'treat.immobilization': ['appropriate', 'מקבעים בלי ליישר, ובודקים דופק ותחושה לפני ואחרי.'],

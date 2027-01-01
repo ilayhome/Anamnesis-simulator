@@ -349,6 +349,7 @@ const headInjury: Problem = {
   },
   redFlags: ['כאב ראש אחרי מכה', 'איבוד הכרה או חוסר זיכרון', 'הקאה, סחרחורת או ישנוניות', 'נוזל או דם מהאוזן או מהאף'],
   treatments: {
+    'treat.darkRoom': ['acceptable', 'שקט מקל, אבל רק בהשגחה צמודה ולא לבד.'],
     'treat.monitoring': ['appropriate', 'ההכרה עלולה להידרדר. בודקים שוב ושוב ולא משאירים לבד.'],
     'treat.rest': ['appropriate', 'שוכבים בשקט עד הפינוי, בהשגחה.'],
     'treat.nilByMouth': ['acceptable', 'סביר כשיש הקאה וייתכן טיפול בהרדמה.'],
@@ -448,6 +449,7 @@ const cold: Problem = {
   },
   redFlags: ['חום או דופק חריגים', 'קוצר נשימה או כאב בחזה', 'החמרה או חוסר שיפור אחרי טיפול'],
   treatments: {
+    'treat.sitUp': ['acceptable', 'ראש מורם מקל מעט על הגודש.'],
     'treat.lozenges': ['unnecessary', 'הגרון לא כואב.'],
     'treat.nasalDrops': ['appropriate', 'מקלות על הגודש. לשימוש קצר בלבד, כי שימוש ממושך גורם לתלות ולגודש חוזר.'],
     'treat.oralFluids': ['appropriate', 'שתייה מדללת את ההפרשות.'],

@@ -80,11 +80,11 @@ export function TreatmentPanel(props: Props) {
         )}
         <Section title={t.treatmentsTitle} hint={t.treatmentsHint}>
           <Text style={typography.caption}>{t.scopeOf(trainingLevels[level])}</Text>
-          {treatmentGroups.map(({ label, onTable, treatments: ids }) => (
+          {treatmentGroups.map(({ label, onTable, treatments: ids, alsoListed = [] }) => (
             <View key={label} style={styles.group}>
               <Text accessibilityRole="header" style={styles.groupTitle}>{label}</Text>
               {onTable && <MedicineTable chosen={treatments} given={given} level={level} consulted={consulted} onToggle={toggle} />}
-              {!onTable && ids.map((id) => (
+              {!onTable && [...ids, ...alsoListed].map((id) => (
                 <Choice
                   key={id}
                   kind="checkbox"

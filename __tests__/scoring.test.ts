@@ -1,7 +1,10 @@
+import { createPatient, listCases, listPractice } from '@/data/caseRepository';
 import { abdominalPain01 } from '@/data/cases/abdominalPain01';
 import { weakness01 } from '@/data/cases/weakness01';
+import { treatmentGroups, treatments } from '@/engine/managementActions';
 import type { ManagementPlan } from '@/engine/scoring';
 import { createVirtualPatient } from '@/engine/virtualPatient';
+import { whereToFind } from '@/presentation/whereToFind';
 
 const bestPlan: ManagementPlan = {
   level: 'basicMedic',
@@ -133,4 +136,20 @@ test('what a doctor would find is told only in the debriefing, and is never scor
   const { doctorFindings, met, deductions } = await play();
   expect(doctorFindings?.map(({ examination }) => examination)).toEqual(['doctor.abdomenPalpation', 'doctor.flankPercussion']);
   expect([...met, ...deductions].map(({ description }) => description).join()).not.toMatch(/מישוש|האזנה|הקשה/);
+});
+
+test('everything that costs points can be found on the screen, in the words of its button', async () => {
+  const offered = new Set<string>(treatmentGroups.flatMap(({ treatments: ids, alsoListed = [] }) => [...ids, ...alsoListed]).map((id) => treatments[id]));
+  for (const { id } of [...listCases(), ...listPractice()]) {
+    const { deductions } = await createPatient(id)!.finish({ level: 'basicMedic', treatments: [], alternativeDiagnoses: [] });
+    for (const { category, reason, description, actions } of deductions) {
+      if (category === 'diagnosis' || (reason !== 'missed' && reason !== 'partly')) continue;
+      const places = whereToFind(actions);
+      expect([id, description, places.length > 0]).toEqual([id, description, true]);
+      expect(places.join()).not.toMatch(/undefined|treat\.|exam\.|refer\./);
+      for (const place of places.filter((text) => text.startsWith('טיפול') && !text.startsWith('טיפול, הפניה'))) {
+        expect([...offered].some((label) => place.endsWith(label))).toBe(true);
+      }
+    }
+  }
 });

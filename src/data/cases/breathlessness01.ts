@@ -140,6 +140,8 @@ export const breathlessness01: MedicalCase = {
     redFlags: ['סטורציה נמוכה', 'קושי להשלים משפט', 'קצב נשימה מהיר', 'החמרה מהירה בתוך שעות'],
     treatments: {
       ...usualAdvice,
+      'treat.noWalking': { verdict: 'appropriate', rationale: 'הליכה מחמירה את קוצר הנשימה.' },
+      'treat.sitUp': { verdict: 'appropriate', rationale: 'ישיבה זקופה מקלה על הנשימה.' },
       'treat.nilByMouth': { verdict: 'unnecessary', rationale: 'אין סיבה לצום במקרה הזה.' },
       'treat.rest': { verdict: 'appropriate', rationale: 'ישיבה זקופה מקלה על הנשימה. לא משכיבים.' },
       'treat.monitoring': { verdict: 'appropriate', rationale: 'המצב עלול להחמיר מהר, ולכן עוקבים אחרי הסטורציה, הנשימה והדופק.' },

@@ -144,6 +144,8 @@ export const chestPain01: MedicalCase = {
     redFlags: ['לחץ בחזה שלא עובר במנוחה', 'הקרנה ליד וללסת', 'זיעה קרה וחיוורון', 'גורמי סיכון: עישון, לחץ דם וכולסטרול'],
     treatments: {
       ...usualAdvice,
+      'treat.noWalking': { verdict: 'appropriate', rationale: 'כל מאמץ, גם הליכה, מעמיס על הלב.' },
+      'treat.sitUp': { verdict: 'appropriate', rationale: 'ישיבה נוחה מקלה על הנשימה ועל הלב.' },
       'treat.nilByMouth': { verdict: 'acceptable', rationale: 'סביר עד להערכה בבית חולים.' },
       'treat.rest': { verdict: 'appropriate', rationale: 'מנוחה מוחלטת מקטינה את העומס על הלב.' },
       'treat.monitoring': { verdict: 'appropriate', rationale: 'המצב עלול להשתנות בבת אחת, ולכן לא משאירים את המטופל לבד.' },
@@ -205,7 +207,7 @@ export const chestPain01: MedicalCase = {
       { id: 'diagnosis.primary', category: 'diagnosis', points: 20, description: 'חשד להתקף לב', satisfiedByAny: ['diagnosis.correct'], partial: { satisfiedByAny: ['diagnosis.partial'], points: 10 } },
       { id: 'management.referral', category: 'management', points: 12, description: 'פינוי מיידי', satisfiedByAny: ['refer.immediate'], partial: { satisfiedByAny: ['refer.urgent'], points: 7 }, critical: true },
       { id: 'management.aspirin', category: 'management', points: 5, description: 'אספירין', satisfiedByAny: ['treat.aspirin'] },
-      { id: 'management.rest', category: 'management', points: 4, description: 'מנוחה מוחלטת', satisfiedByAny: ['treat.rest'] },
+      { id: 'management.rest', category: 'management', points: 4, description: 'מנוחה מוחלטת', satisfiedByAny: ['treat.rest', 'treat.noWalking'] },
       { id: 'management.monitoring', category: 'management', points: 4, description: 'ניטור מדדים', satisfiedByAny: ['treat.monitoring'] },
     ],
     conditionChanges: [

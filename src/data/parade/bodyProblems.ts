@@ -50,6 +50,9 @@ const knee: Problem = {
   },
   redFlags: ['חוסר יכולת לדרוך', 'נפיחות גדולה', 'כאב חזק מאוד', 'חוסר דופק או תחושה בכף הרגל'],
   treatments: {
+    'treat.supportBandage': ['acceptable', 'תומכת, אבל לא מחליפה קיבוע.'],
+    'treat.noWalking': ['appropriate', 'לא דורכים על ברך לא יציבה.'],
+    'treat.recheckLimb': ['appropriate', 'בודקים דופק ותחושה אחרי הקיבוע.'],
     'treat.elevation': ['appropriate', 'הרמת הרגל מפחיתה נפיחות.'],
     'treat.warming': ['unnecessary', 'חום סמוך לפציעה מגביר את הנפיחות.'],
     'treat.rehabSheet': ['unnecessary', 'קודם בודקים אם יש קרע. תרגילים יתאימו אחרי הבדיקה.'],
@@ -86,7 +89,7 @@ const knee: Problem = {
     management: [
       [6, 'קיבוע', ['treat.immobilization']],
       [3, 'קירור מקומי', ['treat.localCooling']],
-      [3, 'מנוחה בלי דריכה', ['treat.rest', 'treat.elevation']],
+      [3, 'מנוחה בלי דריכה', ['treat.rest', 'treat.elevation', 'treat.noWalking']],
       [13, 'הפניה דחופה', ['refer.urgent']],
     ],
     partialReferral: { points: 8, actions: ['refer.immediate', 'refer.within24h'] },
@@ -150,6 +153,7 @@ const legs: Problem = {
   },
   redFlags: ['שתן כהה', 'חולשת שרירים משמעותית', 'נפיחות, שינוי צורה או שטף דם', 'כאב בחזה'],
   treatments: {
+    'treat.noWalking': ['unnecessary', 'תנועה קלה דווקא עוזרת לשרירים תפוסים.'],
     'treat.warming': ['appropriate', 'חימום עדין ומתיחות קלות מקלים על הכאב.'],
     'treat.painGel': ['appropriate', 'מתאים לכאב מקומי על עור שלם. נותנים לפי הסמכות, אחרי בירור רגישות לתרופות דומות.'],
     'treat.restExemption': ['appropriate', 'פטור של כמה שעות מאפשר לשרירים להתאושש.'],
@@ -250,6 +254,7 @@ const darkUrine: Problem = {
   },
   redFlags: ['שתן כהה אחרי מאמץ', 'חולשת שרירים משמעותית', 'מיעוט שתן', 'נפיחות קשה של השרירים'],
   treatments: {
+    'treat.noWalking': ['appropriate', 'מפסיקים כל מאמץ של השרירים.'],
     'treat.elevation': ['acceptable', 'לא מזיק, אבל לא מטפל בבעיה.'],
     'treat.oralFluids': ['appropriate', 'נוזלים מגינים על הכליות. מתחילים מיד, בלי לעכב את הפינוי.'],
     'treat.rest': ['appropriate', 'מפסיקים כל מאמץ.'],
@@ -285,7 +290,7 @@ const darkUrine: Problem = {
     ],
     management: [
       [6, 'נוזלים', ['treat.oralFluids']],
-      [3, 'הפסקת מאמץ ומנוחה', ['treat.rest']],
+      [3, 'הפסקת מאמץ ומנוחה', ['treat.rest', 'treat.noWalking']],
       [16, 'הפניה דחופה', ['refer.urgent', 'refer.immediate'], true],
     ],
   },

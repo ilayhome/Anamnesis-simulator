@@ -58,6 +58,8 @@ export interface Deduction {
   reason: 'missed' | 'partly' | 'unsafe' | 'outOfScope' | 'notConsulted' | 'unnecessary' | 'deterioration' | 'wrongDiagnoses' | 'hints';
   description: string;
   points: number;
+  /** What would have earned the points. Missing for penalties and in results saved by an older version. */
+  actions?: readonly string[];
 }
 
 export interface Debriefing {
@@ -113,9 +115,9 @@ export function evaluate(profile: HiddenProfile, record: PlayerRecord, plan: Man
       met.push({ category, description });
     } else if (partial?.satisfiedByAny.some((id) => done.has(id))) {
       earned[category] += partial.points;
-      deductions.push({ category, reason: 'partly', description, points: points - partial.points });
+      deductions.push({ category, reason: 'partly', description, points: points - partial.points, actions: satisfiedByAny });
     } else {
-      deductions.push({ category, reason: 'missed', description, points });
+      deductions.push({ category, reason: 'missed', description, points, actions: satisfiedByAny });
       if (critical) missedCritical.push(description);
     }
   }

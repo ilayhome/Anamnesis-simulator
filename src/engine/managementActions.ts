@@ -64,6 +64,11 @@ export const treatments = {
   'treat.toothSaving': 'שמירת שן שנפלה בחלב או בסליין',
   'treat.borderMarking': 'סימון גבול האודם בעט',
   'treat.warming': 'חימום מקומי עדין',
+  'treat.recheckLimb': 'בדיקה חוזרת של דופק ותחושה בגפה',
+  'treat.supportBandage': 'חבישה אלסטית תומכת',
+  'treat.noWalking': 'בלי הליכה ובלי דריכה',
+  'treat.sitUp': 'הושבה זקופה',
+  'treat.darkRoom': 'חדר חשוך ושקט',
   'treat.restExemption': 'פטור קצר ממאמץ',
   'treat.shoeExemption': 'פטור מנעליים סגורות',
   'treat.nosePressure': 'לחיצה על האף, ראש קדימה',
@@ -80,11 +85,13 @@ export type PainReliefId = (typeof painRelief)[number];
 export const isPainRelief = (id: TreatmentId): id is PainReliefId => painRelief.some((relief) => relief === id);
 export const reliefOf = (id: TreatmentId): TreatmentClass | undefined => (isPainRelief(id) ? 'treat.analgesia' : undefined);
 
-/** How the treatments are arranged on the screen; what is on the medicine table is drawn there instead of listed. Every treatment appears exactly once; a test enforces this. */
-export const treatmentGroups: readonly { label: string; onTable?: true; treatments: readonly TreatmentId[] }[] = [
+/** How the treatments are arranged on the screen; what is on the medicine table is drawn there instead of listed. Every treatment appears exactly once; a test enforces this.
+ * `alsoListed` repeats what stands on the table but is not a medicine, so it is found by name too. */
+export const treatmentGroups: readonly { label: string; onTable?: true; treatments: readonly TreatmentId[]; alsoListed?: readonly TreatmentId[] }[] = [
   {
     label: 'תמיכה וטיפול מקומי',
-    treatments: ['treat.rest', 'treat.monitoring', 'treat.oralFluids', 'treat.nilByMouth', 'treat.cooling', 'treat.oxygen', 'treat.activity', 'treat.immobilization', 'treat.elevation', 'treat.warming', 'treat.nosePressure', 'treat.gauzePressure', 'treat.toothSaving', 'treat.borderMarking'],
+    treatments: ['treat.rest', 'treat.sitUp', 'treat.darkRoom', 'treat.noWalking', 'treat.monitoring', 'treat.oralFluids', 'treat.nilByMouth', 'treat.cooling', 'treat.oxygen', 'treat.activity', 'treat.immobilization', 'treat.supportBandage', 'treat.recheckLimb', 'treat.elevation', 'treat.warming', 'treat.nosePressure', 'treat.gauzePressure', 'treat.toothSaving', 'treat.borderMarking'],
+    alsoListed: ['treat.localCooling', 'treat.woundCare', 'treat.rinsing', 'treat.antiseptic'],
   },
   {
     label: 'שולחן התרופות',
@@ -133,7 +140,7 @@ export const dispositions = {
   'refer.none': 'שחרור עם הסבר מתי לחזור, ללא הפניה',
   'refer.routine': 'תור רגיל לרופא',
   'refer.within24h': 'רופא תוך 24 שעות',
-  'refer.urgent': 'הפניה דחופה לרופא או למיון',
+  'refer.urgent': 'הפניה דחופה: רופא, מיון, צילום או רופא שיניים',
   'refer.immediate': 'פינוי מיידי באמבולנס',
 } as const;
 

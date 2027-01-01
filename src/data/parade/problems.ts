@@ -59,6 +59,9 @@ const ankle: Problem = {
   },
   redFlags: ['חוסר יכולת לדרוך', 'רגישות על העצם או עיוות', 'חוסר דופק או תחושה בכף הרגל'],
   treatments: {
+    'treat.supportBandage': ['appropriate', 'חבישה תומכת מייצבת את הקרסול ומקטינה נפיחות.'],
+    'treat.noWalking': ['appropriate', 'לא מעמיסים על הקרסול עד לבדיקה.'],
+    'treat.recheckLimb': ['appropriate', 'בודקים שהחבישה לא לוחצת ושהדופק והתחושה תקינים.'],
     'treat.elevation': ['appropriate', 'הרמת הרגל מפחיתה נפיחות.'],
     'treat.warming': ['unnecessary', 'חום סמוך לפציעה מגביר את הנפיחות.'],
     'treat.rehabSheet': ['appropriate', 'תרגילים הדרגתיים אחרי שהכאב נרגע מורידים את הסיכון לנקע חוזר.'],
@@ -95,9 +98,9 @@ const ankle: Problem = {
       [7, 'דופק ומילוי קפילרי בכף הרגל', ['exam.peripheralPulses']],
     ],
     management: [
-      [6, 'חבישה תומכת או קיבוע לקרסול', ['treat.immobilization']],
+      [6, 'חבישה תומכת או קיבוע לקרסול', ['treat.immobilization', 'treat.supportBandage']],
       [4, 'קירור מקומי בהתחלה', ['treat.localCooling']],
-      [3, 'מנוחה והרמת הרגל', ['treat.rest', 'treat.elevation', 'treat.restExemption']],
+      [3, 'מנוחה והרמת הרגל', ['treat.rest', 'treat.elevation', 'treat.restExemption', 'treat.noWalking']],
       [4, 'הקלה על הכאב', ['treat.analgesia']],
       [8, 'הפניה לרופא תוך יממה', ['refer.within24h']],
     ],
@@ -412,6 +415,7 @@ const headache: Problem = {
   },
   redFlags: ['כאב ראש פתאומי וחזק מאוד', 'חום עם קשיון עורף', 'חולשה, בלבול או שינוי בראייה', 'כאב אחרי מכה בראש'],
   treatments: {
+    'treat.darkRoom': ['appropriate', 'שקט ומנוחה מהמסך מקלים על הכאב.'],
     'treat.rest': ['appropriate', 'מנוחה ושינה מטפלות בגורם העיקרי.'],
     'treat.oralFluids': ['appropriate', 'הייתה שתייה מעטה היום, וזה עלול לתרום לכאב.'],
     'treat.analgesia': ['appropriate', 'אין סימני אזהרה והכאב לא חוזר, ולכן מתאים. נותנים לפי הסמכות, אחרי בירור אלרגיות, מחלות רקע ותרופות.'],
@@ -443,7 +447,7 @@ const headache: Problem = {
       [6, 'בדיקת אישונים או סימטריה', ['exam.pupils', 'exam.faceAndSpeech']],
     ],
     management: [
-      [8, 'מנוחה', ['treat.rest']],
+      [8, 'מנוחה', ['treat.rest', 'treat.darkRoom']],
       [6, 'שתייה', ['treat.oralFluids']],
       [4, 'הקלה על הכאב', ['treat.analgesia']],
       [7, 'שחרור עם הסבר מתי לחזור, או תור רגיל', ['refer.none', 'refer.routine']],
@@ -511,6 +515,7 @@ const back: Problem = {
   },
   redFlags: ['חולשה או נימול ברגליים', 'חוסר שליטה בשתן או בצואה', 'נימול במפשעה', 'חום או חבלה קשה'],
   treatments: {
+    'treat.noWalking': ['unnecessary', 'תנועה עדינה מועילה יותר משכיבה ממושכת.'],
     'treat.warming': ['acceptable', 'חימום עדין מרפה את השריר ומקל.'],
     'treat.rehabSheet': ['acceptable', 'תנועה ותרגול קל עוזרים, אחרי שהכאב החד נרגע.'],
     'treat.analgesia': ['appropriate', 'מאפשר להמשיך לזוז. נותנים לפי הסמכות ואחרי בירור אלרגיות.'],
@@ -604,6 +609,7 @@ const heartburn: Problem = {
   },
   redFlags: ['לחץ בחזה במאמץ או הקרנה ליד', 'קוצר נשימה או הזעה', 'הקאה דמית או צואה שחורה', 'קושי בבליעה'],
   treatments: {
+    'treat.sitUp': ['appropriate', 'ישיבה מקלה, ושכיבה מחמירה.'],
     'treat.refluxAdvice': ['appropriate', 'ארוחות קטנות, ולא לשכב אחרי אוכל. לא מחליף את הבדיקה של כאב בחזה.'],
     'treat.fiberAdvice': ['acceptable', 'לא מזיק, אבל לא עוזר לצרבת.'],
     'treat.dietAdvice': ['acceptable', 'ארוחות קטנות ולא סמוך לשינה עוזרות.'],
@@ -640,7 +646,7 @@ const heartburn: Problem = {
     ],
     management: [
       [6, 'מדידה חוזרת של מדדים', ['treat.monitoring']],
-      [5, 'מנוחה בישיבה', ['treat.rest']],
+      [5, 'מנוחה בישיבה', ['treat.rest', 'treat.sitUp']],
       [14, 'הפניה דחופה של כאב בחזה', ['refer.urgent', 'refer.immediate']],
     ],
     partialReferral: { points: 6, actions: ['refer.within24h'] },
@@ -700,6 +706,7 @@ const bowel: Problem = {
   },
   redFlags: ['הקאות עם בטן תפוחה', 'התחלה אחרי תרופה חדשה', 'חוסר יציאת גזים', 'דם בצואה', 'חום או התנגדות בבטן'],
   treatments: {
+    'treat.noWalking': ['unnecessary', 'תנועה דווקא עוזרת לפעילות המעיים.'],
     'treat.fiberAdvice': ['appropriate', 'סיבים ושתייה יחד מרככים את הצואה.'],
     'treat.bladderAdvice': ['appropriate', 'לא מתאפקים: הולכים לשירותים כשמרגישים צורך.'],
     'treat.dietAdvice': ['unnecessary', 'בעצירות דווקא צריך יותר סיבים, לא פחות.'],
@@ -798,6 +805,8 @@ const chest: Problem = {
   },
   redFlags: ['סטורציה נמוכה', 'נשימה מהירה במנוחה', 'בלבול או לחץ דם נמוך', 'שיעול דמי'],
   treatments: {
+    'treat.sitUp': ['appropriate', 'ישיבה זקופה מקלה על הנשימה.'],
+    'treat.noWalking': ['appropriate', 'מאמץ מחמיר את קוצר הנשימה.'],
     'treat.monitoring': ['appropriate', 'סטורציה וקצב נשימה עלולים להידרדר.'],
     'treat.rest': ['appropriate', 'מנוחה בישיבה מקלה על הנשימה.'],
     'treat.oxygen': ['acceptable', 'הסטורציה גבולית. מי שמקבל חמצן מופנה בדחיפות.'],
@@ -833,7 +842,7 @@ const chest: Problem = {
     ],
     management: [
       [6, 'ניטור', ['treat.monitoring']],
-      [5, 'מנוחה בישיבה', ['treat.rest']],
+      [5, 'מנוחה בישיבה', ['treat.rest', 'treat.sitUp']],
       [14, 'הפניה דחופה', ['refer.urgent', 'refer.immediate']],
     ],
   },
@@ -899,6 +908,7 @@ const foot: Problem = {
   },
   redFlags: ['אודם שמתפשט במהירות או פס אדום', 'חום גבוה או הרגשה כללית רעה', 'כאב חזק מאוד ביחס למראה'],
   treatments: {
+    'treat.noWalking': ['appropriate', 'פחות דריכה מפחיתה לחץ על האזור הדלקתי.'],
     'treat.elevation': ['appropriate', 'הרמת הרגל מפחיתה נפיחות.'],
     'treat.borderMarking': ['appropriate', 'סימון הגבול בעט מראה אם האודם מתפשט עד הבדיקה.'],
     'treat.footAdvice': ['acceptable', 'גרביים יבשים ונעל מתאימה ימנעו את השלפוחית הבאה.'],
@@ -938,7 +948,7 @@ const foot: Problem = {
     ],
     management: [
       [6, 'חיטוי וחבישה', ['treat.woundCare']],
-      [4, 'הורדת עומס או פטור מנעליים סגורות', ['treat.rest', 'treat.shoeExemption', 'treat.restExemption', 'treat.elevation']],
+      [4, 'הורדת עומס או פטור מנעליים סגורות', ['treat.rest', 'treat.shoeExemption', 'treat.restExemption', 'treat.elevation', 'treat.noWalking']],
       [15, 'הפניה דחופה לרופא', ['refer.urgent']],
     ],
     partialReferral: { points: 7, actions: ['refer.within24h'] },
@@ -1007,6 +1017,7 @@ const fever: Problem = {
   },
   redFlags: ['חום עם קשיון עורף', 'רגישות לאור', 'נקודות אדומות שלא נעלמות בלחיצה', 'ישנוניות או בלבול'],
   treatments: {
+    'treat.darkRoom': ['appropriate', 'האור מחמיר את הכאב. לא מעכבים בגלל זה את הפינוי.'],
     'treat.monitoring': ['appropriate', 'ההכרה והמדדים עלולים להשתנות במהירות.'],
     'treat.rest': ['appropriate', 'השכבה במקום שקט וחשוך עד הפינוי.'],
     'treat.nilByMouth': ['acceptable', 'סביר כשיש הקאות וישנוניות.'],
@@ -1043,7 +1054,7 @@ const fever: Problem = {
     ],
     management: [
       [6, 'ניטור הכרה ומדדים', ['treat.monitoring']],
-      [3, 'השכבה במקום שקט', ['treat.rest']],
+      [3, 'השכבה במקום שקט', ['treat.rest', 'treat.darkRoom']],
       [16, 'פינוי מיידי', ['refer.immediate'], true],
     ],
     partialReferral: { points: 9, actions: ['refer.urgent'] },
