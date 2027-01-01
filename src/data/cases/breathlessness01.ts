@@ -1,4 +1,5 @@
 import { medicalTerms } from '@/data/medicalTerms';
+import { usualAdvice } from '@/data/usualAdvice';
 import type { MedicalCase } from '@/types/medicalCase';
 
 /**
@@ -133,6 +134,7 @@ export const breathlessness01: MedicalCase = {
     ],
     redFlags: ['סטורציה נמוכה', 'קושי להשלים משפט', 'קצב נשימה מהיר', 'החמרה מהירה בתוך שעות'],
     treatments: {
+      ...usualAdvice,
       'treat.nilByMouth': { verdict: 'unnecessary', rationale: 'אין סיבה לצום במקרה הזה.' },
       'treat.rest': { verdict: 'appropriate', rationale: 'ישיבה זקופה מקלה על הנשימה. לא משכיבים.' },
       'treat.monitoring': { verdict: 'appropriate', rationale: 'המצב עלול להחמיר מהר, ולכן עוקבים אחרי הסטורציה, הנשימה והדופק.' },
@@ -190,8 +192,7 @@ export const breathlessness01: MedicalCase = {
       { id: 'vitals.heartRate', category: 'vitals', points: 3, description: 'מדידת דופק', satisfiedByAny: ['vital.heartRate'] },
       { id: 'examination.lungs', category: 'examination', points: 10, description: 'האזנה לריאות', satisfiedByAny: ['exam.lungAuscultation'], critical: true },
       { id: 'examination.general', category: 'examination', points: 5, description: 'התרשמות כללית', satisfiedByAny: ['exam.general', 'exam.faceAndSpeech'] },
-      { id: 'diagnosis.primary', category: 'diagnosis', points: 14, description: 'חשד להתקף אסתמה', satisfiedByAny: ['diagnosis.correct'], partial: { satisfiedByAny: ['diagnosis.partial'], points: 7 } },
-      { id: 'diagnosis.differential', category: 'diagnosis', points: 6, description: 'שתי אבחנות מבדלות סבירות', satisfiedByAny: ['differential.two'], partial: { satisfiedByAny: ['differential.one'], points: 3 } },
+      { id: 'diagnosis.primary', category: 'diagnosis', points: 20, description: 'חשד להתקף אסתמה', satisfiedByAny: ['diagnosis.correct'], partial: { satisfiedByAny: ['diagnosis.partial'], points: 10 } },
       { id: 'management.referral', category: 'management', points: 10, description: 'הפניה דחופה', satisfiedByAny: ['refer.urgent', 'refer.immediate'], critical: true },
       { id: 'management.inhaler', category: 'management', points: 6, description: 'משאף מרחיב סימפונות', satisfiedByAny: ['treat.inhaler'] },
       { id: 'management.oxygen', category: 'management', points: 5, description: 'מתן חמצן', satisfiedByAny: ['treat.oxygen'] },

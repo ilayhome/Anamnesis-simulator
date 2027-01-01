@@ -123,7 +123,8 @@ function useSimulationState(restored: Restored) {
         const reply = await act(caseId, 'reply', text, (session, result, { minutes }) =>
           withMessage(session, { author: 'patient', ...result, minute: minutes }, replyId),
         );
-        if (reply?.topics.length === 0) recordUnclear(text);
+        // Single words such as "no" teach nothing about what patients fail to understand.
+        if (reply?.topics.length === 0 && /\s/.test(text)) recordUnclear(text);
       },
 
       measure: (caseId: string, vital: VitalId) =>

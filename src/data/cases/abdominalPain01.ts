@@ -1,4 +1,5 @@
 import { medicalTerms } from '@/data/medicalTerms';
+import { usualAdvice } from '@/data/usualAdvice';
 import type { MedicalCase } from '@/types/medicalCase';
 
 /**
@@ -135,6 +136,7 @@ export const abdominalPain01: MedicalCase = {
     ],
     redFlags: ['כאב שנדד לרביע ימני תחתון', 'התנגדות מקומית במישוש', 'חום', 'החמרה בתנועה'],
     treatments: {
+      ...usualAdvice,
       'treat.nilByMouth': { verdict: 'appropriate', rationale: 'ייתכן שיידרש ניתוח, ולכן עדיף צום עד להערכה.' },
       'treat.rest': { verdict: 'acceptable', rationale: 'תנועה מחמירה את הכאב, ושכיבה מקלה.' },
       'treat.monitoring': { verdict: 'appropriate', rationale: 'המצב עלול להחמיר, וחשוב לזהות שינוי בדופק, בחום ובלחץ הדם.' },
@@ -192,8 +194,7 @@ export const abdominalPain01: MedicalCase = {
       { id: 'vitals.bloodPressure', category: 'vitals', points: 4, description: 'מדידת לחץ דם', satisfiedByAny: ['vital.bloodPressure'] },
       { id: 'examination.palpation', category: 'examination', points: 10, description: 'מישוש הבטן', satisfiedByAny: ['exam.abdomenPalpation'], critical: true },
       { id: 'examination.general', category: 'examination', points: 5, description: 'התרשמות כללית', satisfiedByAny: ['exam.general', 'exam.abdomenInspection'] },
-      { id: 'diagnosis.primary', category: 'diagnosis', points: 14, description: 'חשד לדלקת התוספתן', satisfiedByAny: ['diagnosis.correct'], partial: { satisfiedByAny: ['diagnosis.partial'], points: 7 } },
-      { id: 'diagnosis.differential', category: 'diagnosis', points: 6, description: 'שתי אבחנות מבדלות סבירות', satisfiedByAny: ['differential.two'], partial: { satisfiedByAny: ['differential.one'], points: 3 } },
+      { id: 'diagnosis.primary', category: 'diagnosis', points: 20, description: 'חשד לדלקת התוספתן', satisfiedByAny: ['diagnosis.correct'], partial: { satisfiedByAny: ['diagnosis.partial'], points: 10 } },
       { id: 'management.referral', category: 'management', points: 15, description: 'הפניה דחופה', satisfiedByAny: ['refer.urgent', 'refer.immediate'], partial: { satisfiedByAny: ['refer.within24h'], points: 6 }, critical: true },
       { id: 'management.nilByMouth', category: 'management', points: 5, description: 'צום עד להערכה', satisfiedByAny: ['treat.nilByMouth'] },
       { id: 'management.monitoring', category: 'management', points: 5, description: 'ניטור מדדים', satisfiedByAny: ['treat.monitoring'] },

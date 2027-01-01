@@ -19,7 +19,7 @@ import {
 } from '@/engine/clinicalActions';
 import { he } from '@/i18n/he';
 import { auscultationSound } from '@/presentation/auscultationSounds';
-import { findingOf } from '@/presentation/findings';
+import { findingOf, insideOf } from '@/presentation/findings';
 import { appearanceOf } from '@/presentation/patientAppearance';
 import type { Session } from '@/state/SimulationProvider';
 import { colors, minTouchSize, radius, spacing, typography } from '@/theme';
@@ -43,8 +43,9 @@ export function ExaminationPanel({ patient, condition, results, onExamine }: Pro
   const soundOf = (id: ExaminationId) => auscultationSound(patient.id, id);
   const drawingOf = (id: ExaminationId) => findingOf(patient.id, id, condition);
   const examineTime = (id: ExaminationId) => examinationTime(soundOf(id) !== undefined);
-  const totalTime = (id: ExaminationId) => examineTime(id) + (drawingOf(id) ? duration.finding : 0);
-  const { active, start, stop } = useActionRun<ExaminationId>(totalTime, (id) => drawingOf(id) !== undefined);
+  const insideTime = (id: ExaminationId) => examineTime(id) + (drawingOf(id) ? duration.finding : 0);
+  const totalTime = (id: ExaminationId) => insideTime(id) + (insideOf(patient.id, id) ? duration.inside : 0);
+  const { active, start, stop } = useActionRun<ExaminationId>(totalTime, (id) => totalTime(id) > examineTime(id));
   const sound = active && soundOf(active);
 
   const offered = examinationsFor(patient.sex);
@@ -124,12 +125,17 @@ export function ExaminationPanel({ patient, condition, results, onExamine }: Pro
           time={totalTime(active)}
           sound={sound}
           note={sound ? t.soundNote : t.examinationNote}
-          reveal={drawingOf(active) && results[active] ? { at: examineTime(active) / totalTime(active), text: results[active] } : undefined}
+          reveal={[
+            ...(results[active] && totalTime(active) > examineTime(active) ? [{ at: examineTime(active) / totalTime(active), text: results[active] }] : []),
+            ...(insideOf(patient.id, active) ? [{ at: insideTime(active) / totalTime(active), text: t.insideNote }] : []),
+          ]}
           render={(progress) => (
             <ExaminationScene
               examination={active}
               finding={drawingOf(active)}
-              split={examineTime(active) / totalTime(active)}
+              inside={insideOf(patient.id, active)}
+              findingAt={examineTime(active) / totalTime(active)}
+              insideAt={insideTime(active) / totalTime(active)}
               progress={progress}
               appearance={appearanceOf(patient.id)}
             />

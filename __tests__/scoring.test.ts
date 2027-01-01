@@ -43,7 +43,7 @@ test('finishing without the correct diagnosis is unsolved', async () => {
 });
 
 test('a too general diagnosis earns half of its points', async () => {
-  expect((await play({ diagnoses: ['בטן חריפה'] })).pointsIn('diagnosis')).toBe(13);
+  expect((await play({ diagnoses: ['בטן חריפה'] })).pointsIn('diagnosis')).toBe(10);
 });
 
 test('wrong guesses cost points but never go below zero', async () => {
@@ -108,4 +108,20 @@ test('the listed deductions always add up to the lost points', async () => {
       }
     }
   }
+});
+
+test('other possible diagnoses are practice: leaving them out costs nothing, and naming them gives nothing', async () => {
+  expect(await play({ plan: { alternativeDiagnoses: [] } })).toMatchObject({ outcome: 'victory', score: 100, deductions: [] });
+  expect((await play({ diagnoses: [] })).pointsIn('diagnosis')).toBe(0);
+});
+
+test('what was measured or examined counts as if it was asked', async () => {
+  const patient = createVirtualPatient(abdominalPain01.hidden);
+  await patient.measure('vital.temperature');
+  await patient.examine('exam.abdomenPalpation');
+  const { deductions } = await patient.finish(bestPlan);
+  const missed = deductions.map(({ description }) => description).join();
+  const criteria = abdominalPain01.hidden.scoring.filter(({ category, satisfiedByAny }) => category === 'history' && satisfiedByAny.some((topic) => ['fever', 'location', 'touchPain'].includes(topic)));
+  expect(criteria.length).toBeGreaterThan(1);
+  for (const { description } of criteria) expect(missed).not.toContain(description);
 });

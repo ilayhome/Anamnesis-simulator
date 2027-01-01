@@ -1,4 +1,5 @@
 import { medicalTerms } from '@/data/medicalTerms';
+import { usualAdvice } from '@/data/usualAdvice';
 import type { MedicalCase } from '@/types/medicalCase';
 
 /**
@@ -64,7 +65,7 @@ export const shakiness01: MedicalCase = {
       consciousness: 'לא התעלפתי, אבל אני קצת מבולבל.',
       injury: 'לא נפלתי ולא קיבלתי מכה.',
       previousEpisodes: 'כן, זה קרה לי כמה פעמים כשלא אכלתי בזמן.',
-      exposure: 'לא, אף אחד סביבי לא חולה.',
+      exposure: 'לא, אף אחד סביבי לא מרגיש ככה.',
       medicalHistory: 'יש לי סוכרת מגיל 14.',
       medications: 'אני מזריק אינסולין. הזרקתי בצהריים כרגיל, אבל אז לא הספקתי לאכול.',
       allergies: 'אין לי אלרגיות.',
@@ -132,6 +133,7 @@ export const shakiness01: MedicalCase = {
     ],
     redFlags: ['סוכר 48', 'בלבול ותגובה איטית', 'אינסולין בלי ארוחה', 'זיעה ורעד'],
     treatments: {
+      ...usualAdvice,
       'treat.nilByMouth': { verdict: 'unsafe', rationale: 'המטופל זקוק לסוכר. כל עוד הוא ער ובולע, צום מסכן אותו.' },
       'treat.rest': { verdict: 'acceptable', rationale: 'ישיבה מונעת נפילה, אבל לא מטפלת בסוכר.' },
       'treat.monitoring': { verdict: 'appropriate', rationale: 'מודדים סוכר שוב כעבור כ-15 דקות, כי הוא עלול לרדת שוב.' },
@@ -187,8 +189,7 @@ export const shakiness01: MedicalCase = {
       { id: 'vitals.heartRate', category: 'vitals', points: 5, description: 'מדידת דופק', satisfiedByAny: ['vital.heartRate'] },
       { id: 'examination.consciousness', category: 'examination', points: 10, description: 'הערכת הכרה', satisfiedByAny: ['exam.consciousness'], critical: true },
       { id: 'examination.neurological', category: 'examination', points: 5, description: 'סימטריית פנים, דיבור או כוח', satisfiedByAny: ['exam.faceAndSpeech', 'exam.limbStrength'] },
-      { id: 'diagnosis.primary', category: 'diagnosis', points: 14, description: 'היפוגליקמיה', satisfiedByAny: ['diagnosis.correct'], partial: { satisfiedByAny: ['diagnosis.partial'], points: 7 } },
-      { id: 'diagnosis.differential', category: 'diagnosis', points: 6, description: 'שתי אבחנות מבדלות סבירות', satisfiedByAny: ['differential.two'], partial: { satisfiedByAny: ['differential.one'], points: 3 } },
+      { id: 'diagnosis.primary', category: 'diagnosis', points: 20, description: 'היפוגליקמיה', satisfiedByAny: ['diagnosis.correct'], partial: { satisfiedByAny: ['diagnosis.partial'], points: 10 } },
       { id: 'management.glucose', category: 'management', points: 12, description: 'סוכר דרך הפה', satisfiedByAny: ['treat.oralGlucose'], critical: true },
       { id: 'management.monitoring', category: 'management', points: 6, description: 'ניטור ומדידה חוזרת', satisfiedByAny: ['treat.monitoring'] },
       { id: 'management.referral', category: 'management', points: 7, description: 'הפניה דחופה לרופא', satisfiedByAny: ['refer.urgent', 'refer.immediate'], partial: { satisfiedByAny: ['refer.within24h'], points: 4 } },

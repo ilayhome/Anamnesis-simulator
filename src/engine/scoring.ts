@@ -11,7 +11,6 @@ import {
   type TrainingLevel,
   type TreatmentId,
 } from './managementActions';
-import { mentionsTerm } from './matchTopics';
 import { evaluateReport, type ReportResult } from './report';
 
 /** Points removed from a category; a category never drops below zero. */
@@ -27,6 +26,7 @@ export interface ManagementPlan {
   treatments: TreatmentId[];
   /** Missing only when time ran out before choosing. */
   disposition?: DispositionId;
+  /** For practice only: never scored. */
   alternativeDiagnoses: string[];
   /** What was told to the doctor: the action ids behind each reported fact. Missing if nothing was reported. */
   report?: (readonly string[])[];
@@ -93,11 +93,6 @@ export function evaluate(profile: HiddenProfile, record: PlayerRecord, plan: Man
     const relief = reliefOf(id);
     if (relief && assessTreatment(profile, id).verdict !== 'unsafe') done.add(relief);
   }
-  const matchedDifferentials = profile.differentialDiagnoses.filter((term) =>
-    plan.alternativeDiagnoses.some((text) => mentionsTerm(text, term, [profile.diagnosisTerm, ...profile.differentialDiagnoses])),
-  ).length;
-  if (matchedDifferentials >= 1) done.add('differential.one');
-  if (matchedDifferentials >= 2) done.add('differential.two');
 
   const earned: Record<ScoreCategory, number> = { history: 0, vitals: 0, examination: 0, diagnosis: 0, management: 0 };
   const max: Record<ScoreCategory, number> = { ...earned };

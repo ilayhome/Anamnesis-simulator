@@ -8,9 +8,11 @@ import { dizziness01 } from '@/data/cases/dizziness01';
 import { itching01 } from '@/data/cases/itching01';
 import { shakiness01 } from '@/data/cases/shakiness01';
 import { weakness01 } from '@/data/cases/weakness01';
+import { buildParadeCase } from '@/data/parade/build';
 import { problems } from '@/data/parade/problems';
-import type { ExaminationId } from '@/engine/clinicalActions';
-import { caseDrawings, findingOf } from '@/presentation/findings';
+import { soldiers } from '@/data/parade/soldiers';
+import { examinationIds, type ExaminationId } from '@/engine/clinicalActions';
+import { caseDrawings, findingOf, insideOf } from '@/presentation/findings';
 
 const main = [abdominalPain01, armPain01, breathlessness01, chestPain01, dizziness01, itching01, shakiness01, weakness01];
 const examinationOf = new Map<string, Partial<Record<ExaminationId, string>>>([
@@ -20,6 +22,11 @@ const examinationOf = new Map<string, Partial<Record<ExaminationId, string>>>([
 const changesOf = new Map([
   ...main.map(({ public: { id }, hidden }) => [id, hidden.conditionChanges] as const),
   ...problems.map(({ id, conditionChanges }) => [`parade-${id}`, conditionChanges] as const),
+]);
+
+const scoredExaminationsOf = new Map<string, readonly string[]>([
+  ...main.map(({ public: { id }, hidden }) => [id, hidden.scoring.flatMap(({ satisfiedByAny }) => satisfiedByAny)] as const),
+  ...problems.map((problem) => [`parade-${problem.id}`, buildParadeCase(problem.id, problem, soldiers[0]).hidden.scoring.flatMap(({ satisfiedByAny }) => satisfiedByAny)] as const),
 ]);
 
 test('every case has a drawing for the debriefing, and no drawing belongs to a missing case', () => {
@@ -45,4 +52,12 @@ test('a finding that appears later is not drawn before', () => {
   expect(findingOf('practice-throat-0', 'exam.throat', 'stable')).toBe('throatInfected');
   // Examinations without a finding look the same as in a healthy patient.
   expect(findingOf('practice-throat-0', 'exam.skin', 'stable')).toBeUndefined();
+});
+
+test.each(Object.entries(caseDrawings))('%s: the inside of the body is shown in one examination that the scoring asks for', (caseId, { findings, diagnosis, insideIn }) => {
+  // Without it, the finding itself is already the picture of the problem.
+  if (!insideIn) return expect(Object.values(findings).flatMap((finding) => (typeof finding === 'string' ? finding : Object.values(finding)))).toContain(diagnosis);
+  expect(examinationIds.filter((examination) => insideOf(caseId, examination))).toEqual([insideIn]);
+  expect(insideOf(caseId, insideIn)).toBe(diagnosis);
+  expect(scoredExaminationsOf.get(caseId)).toContain(insideIn);
 });

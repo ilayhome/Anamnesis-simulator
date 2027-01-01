@@ -1,10 +1,11 @@
 import type { Condition, ConditionChange, HiddenProfile, ScoreCategory } from '@/types/medicalCase';
 
-import { EXAMINATION_ANSWERS, measuredBy, vitals, type ExaminationId, type VitalId } from './clinicalActions';
+import { answeredBy, measuredBy, vitals, type ExaminationId, type VitalId } from './clinicalActions';
 import { reliefOf, type TreatmentClass, type TreatmentId } from './managementActions';
-import { containsPhrase, mentionsTerm, tokenize } from './matchTopics';
+import { containsPhrase, mentionsTerm } from './matchTopics';
 import { createLocalResponder, type PatientResponder } from './patientResponder';
 import { assessTreatment, evaluate, type Debriefing, type ManagementPlan } from './scoring';
+import { tokenize } from './tokenize';
 import { detailOf, type BaseTopicId, type TopicId } from './topics';
 
 export type DiagnosisResult = 'correct' | 'partial' | 'incorrect';
@@ -116,6 +117,7 @@ export function createVirtualPatient(profile: HiddenProfile): VirtualPatient {
       const readings: Readings = {};
       for (const id of measuredBy(vital)) {
         performed.add(id);
+        answeredBy(id).forEach((topic) => performed.add(topic));
         readings[id] = vitals[id].format(vitalSigns);
       }
       Object.assign(measured, readings);
@@ -124,7 +126,7 @@ export function createVirtualPatient(profile: HiddenProfile): VirtualPatient {
     async examine(examination) {
       advance(ACTION_MINUTES.examination);
       performed.add(examination);
-      EXAMINATION_ANSWERS[examination]?.forEach((topic) => performed.add(topic));
+      answeredBy(examination).forEach((topic) => performed.add(topic));
       return findings[examination];
     },
     async treat(treatments) {

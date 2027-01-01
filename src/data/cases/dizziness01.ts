@@ -1,4 +1,5 @@
 import { medicalTerms } from '@/data/medicalTerms';
+import { usualAdvice } from '@/data/usualAdvice';
 import type { MedicalCase } from '@/types/medicalCase';
 
 /**
@@ -64,7 +65,7 @@ export const dizziness01: MedicalCase = {
       consciousness: 'לא התעלפתי, אבל קשה לי להיזכר מה עשיתי לפני רבע שעה.',
       injury: 'לא נפלתי ולא קיבלתי מכה בראש.',
       previousEpisodes: 'לא, אף פעם לא הרגשתי ככה.',
-      exposure: 'אף אחד סביבי לא חולה. היינו הרבה רצים בשמש.',
+      exposure: 'אף אחד סביבי לא מרגיש ככה. היינו הרבה רצים בשמש.',
       medicalHistory: 'אני בריא, אין לי מחלות.',
       medications: 'לקחתי כדור נגד נזלת לפני הריצה. לא לוקח שום דבר קבוע.',
       allergies: 'אין לי אלרגיות.',
@@ -132,6 +133,7 @@ export const dizziness01: MedicalCase = {
     ],
     redFlags: ['חום גוף מעל 40 אחרי מאמץ', 'בלבול', 'דופק מהיר ולחץ דם נמוך', 'מעט שתייה ומעט שתן'],
     treatments: {
+      ...usualAdvice,
       'treat.nilByMouth': { verdict: 'acceptable', rationale: 'סביר כל עוד המטופל מבולבל.' },
       'treat.rest': { verdict: 'appropriate', rationale: 'מפסיקים את המאמץ ועוברים לצל.' },
       'treat.monitoring': { verdict: 'appropriate', rationale: 'מודדים חום שוב ושוב, כדי לדעת אם הקירור עובד ומתי להפסיק.' },
@@ -181,15 +183,14 @@ export const dizziness01: MedicalCase = {
     scoring: [
       { id: 'history.triggers', category: 'history', points: 8, description: 'בירור מאמץ או חשיפה לחום', satisfiedByAny: ['triggers', 'aggravating', 'exposure'] },
       { id: 'history.onset', category: 'history', points: 6, description: 'בירור התחלה ומהלך', satisfiedByAny: ['onset'] },
-      { id: 'history.hydration', category: 'history', points: 6, description: 'בירור שתייה או שתן', satisfiedByAny: ['hydration', 'urination'] },
+      { id: 'history.hydration', category: 'history', points: 6, description: 'בירור שתייה או שתן', satisfiedByAny: ['hydration', 'urination', 'exam.throat'] },
       { id: 'history.background', category: 'history', points: 5, description: 'בירור מחלות או תרופות', satisfiedByAny: ['medicalHistory', 'medications'] },
       { id: 'vitals.temperature', category: 'vitals', points: 9, description: 'מדידת חום', satisfiedByAny: ['vital.temperature'], critical: true },
       { id: 'vitals.bloodGlucose', category: 'vitals', points: 3, description: 'מדידת סוכר', satisfiedByAny: ['vital.bloodGlucose'] },
       { id: 'vitals.circulation', category: 'vitals', points: 3, description: 'מדידת דופק או לחץ דם', satisfiedByAny: ['vital.heartRate', 'vital.bloodPressure'] },
       { id: 'examination.consciousness', category: 'examination', points: 9, description: 'הערכת הכרה', satisfiedByAny: ['exam.consciousness'], critical: true },
       { id: 'examination.skin', category: 'examination', points: 6, description: 'התרשמות כללית או בדיקת העור', satisfiedByAny: ['exam.skin', 'exam.general'] },
-      { id: 'diagnosis.primary', category: 'diagnosis', points: 14, description: 'מכת חום', satisfiedByAny: ['diagnosis.correct'], partial: { satisfiedByAny: ['diagnosis.partial'], points: 7 } },
-      { id: 'diagnosis.differential', category: 'diagnosis', points: 6, description: 'שתי אבחנות מבדלות סבירות', satisfiedByAny: ['differential.two'], partial: { satisfiedByAny: ['differential.one'], points: 3 } },
+      { id: 'diagnosis.primary', category: 'diagnosis', points: 20, description: 'מכת חום', satisfiedByAny: ['diagnosis.correct'], partial: { satisfiedByAny: ['diagnosis.partial'], points: 10 } },
       { id: 'management.cooling', category: 'management', points: 11, description: 'קירור הגוף', satisfiedByAny: ['treat.cooling'], critical: true },
       { id: 'management.referral', category: 'management', points: 8, description: 'פינוי מיידי', satisfiedByAny: ['refer.immediate'], partial: { satisfiedByAny: ['refer.urgent'], points: 4 }, critical: true },
       { id: 'management.monitoring', category: 'management', points: 3, description: 'ניטור ומדידת חום חוזרת', satisfiedByAny: ['treat.monitoring'] },

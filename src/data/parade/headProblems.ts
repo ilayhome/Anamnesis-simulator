@@ -41,8 +41,8 @@ const ear: Problem = {
   },
   redFlags: ['כאב בלתי נסבל', 'סחרחורת או איבוד שיווי משקל', 'חום גבוה', 'נפיחות ואודם מאחורי האוזן'],
   treatments: {
+    'treat.earAdvice': ['appropriate', 'שומרים על אוזן יבשה, ולא מכניסים מקלונים או כל דבר אחר.'],
     'treat.analgesia': ['appropriate', 'מקל על הכאב עד הבדיקה. נותנים לפי הסמכות ואחרי בירור אלרגיות.'],
-    'treat.hygieneAdvice': ['appropriate', 'שומרים על אוזן יבשה, ולא מכניסים מקלונים או כל דבר אחר.'],
     'treat.rinsing': ['unnecessary', 'לא שוטפים אוזן כואבת ומפרישה, כי ייתכן שעור התוף פגוע.'],
     'treat.woundCare': ['unnecessary', 'לא מכניסים חומר חיטוי או גזה לתעלה.'],
   },
@@ -56,7 +56,7 @@ const ear: Problem = {
   scoring: {
     history: [
       [7, 'בירור שמיעה ושיווי משקל', ['ears', 'generalSymptoms'], true],
-      [6, 'בירור הפרשה מהאוזן', ['discharge']],
+      [6, 'בירור הפרשה מהאוזן', ['discharge', 'exam.ears']],
       [6, 'בירור מים, מקלונים או חבלה', ['triggers', 'injury']],
       [6, 'בירור אלרגיות', ['allergies']],
     ],
@@ -70,7 +70,7 @@ const ear: Problem = {
     ],
     management: [
       [7, 'הקלה על הכאב', ['treat.analgesia']],
-      [5, 'הדרכה: אוזן יבשה ובלי מקלונים', ['treat.hygieneAdvice']],
+      [5, 'הדרכה: אוזן יבשה ובלי מקלונים', ['treat.earAdvice']],
       [13, 'הפניה לרופא תוך יממה', ['refer.within24h']],
     ],
     partialReferral: { points: 9, actions: ['refer.urgent'] },
@@ -141,8 +141,10 @@ const eye: Problem = {
   },
   redFlags: ['ירידה או טשטוש בראייה', 'כאב חזק או רגישות לאור', 'חבלה, גוף זר או חומר כימי', 'עדשות מגע'],
   treatments: {
+    'treat.scratchAdvice': ['appropriate', 'שפשוף מגרה את העין ומעביר את הדלקת לעין השנייה.'],
+    'treat.lensAdvice': ['appropriate', 'לא מרכיבים עדשות מגע עד שרופא מאשר.'],
     'treat.antiseptic': ['unsafe', 'חומר חיטוי לעור פוגע בקרנית.'],
-    'treat.hygieneAdvice': ['appropriate', 'לא לשפשף, לשטוף ידיים ולא לחלוק מגבות או טיפות. דלקת כזאת מדבקת מאוד.'],
+    'treat.hygieneAdvice': ['appropriate', 'לשטוף ידיים ולא לחלוק מגבות או טיפות. דלקת כזאת מדבקת מאוד.'],
     'treat.rinsing': ['acceptable', 'ניקוי עדין של ההפרשה מקל, אבל לא מחליף רופא.'],
     'treat.woundCare': ['unnecessary', 'לא מחטאים ולא חובשים עין שיש בה הפרשה.'],
     'treat.analgesia': ['unnecessary', 'הכאב קל, ומשכך כאבים לא מטפל בסיבה.'],
@@ -158,7 +160,7 @@ const eye: Problem = {
     history: [
       [8, 'בירור ראייה, כאב ועדשות מגע', ['eyes'], true],
       [6, 'שלילת חבלה, גוף זר או חומר', ['injury', 'triggers']],
-      [5, 'בירור הפרשה', ['discharge']],
+      [5, 'בירור הפרשה', ['discharge', 'exam.eyes']],
       [6, 'בירור חולים נוספים', ['exposure']],
     ],
     vitals: [
@@ -224,6 +226,8 @@ const splash: Problem = {
   },
   redFlags: ['מגע של חומר כימי עם העין', 'ירידה או טשטוש בראייה', 'כאב חזק ורגישות לאור'],
   treatments: {
+    'treat.scratchAdvice': ['appropriate', 'שפשוף מעמיק את הפגיעה.'],
+    'treat.lensAdvice': ['appropriate', 'אם יש עדשות מגע, מוציאים אותן תוך כדי השטיפה.'],
     'treat.antiseptic': ['unsafe', 'חומר נוסף בעין יחמיר את הפגיעה. רק שוטפים במים.'],
     'treat.rinsing': ['appropriate', 'שטיפה מיידית וממושכת היא הטיפול שקובע. שוכבים, העין פתוחה, והנוזל זורם ממנה החוצה.'],
     'treat.analgesia': ['acceptable', 'אפשר לפי הסמכות, אבל אסור שיעכב את השטיפה.'],
@@ -501,8 +505,10 @@ const tooth: Problem = {
   },
   redFlags: ['שן שבורה או שיצאה ממקומה', 'קושי בבליעה או נפיחות', 'שינוי בסגירת הפה', 'סימנים של פגיעת ראש'],
   treatments: {
+    'treat.toothSaving': ['appropriate', 'אם אי אפשר להחזיר את השן למקום, שומרים אותה בחלב או בסליין. השורש לא מתייבש.'],
+    'treat.gauzePressure': ['appropriate', 'נשיכה על פד גזה עוצרת את הדימום ושומרת את השן במקומה.'],
     'treat.rinsing': ['appropriate', 'שוטפים את השן בעדינות בסליין, אוחזים בכותרת ולא בשורש, ומחזירים למקום. אם אי אפשר, שומרים אותה בחלב או בסליין.'],
-    'treat.woundCare': ['appropriate', 'נשיכה על פד גזה עוצרת את הדימום ושומרת את השן במקומה.'],
+    'treat.woundCare': ['acceptable', 'אין פצע לחבוש בפה. נושכים על פד גזה.'],
     'treat.analgesia': ['appropriate', 'מקל עד רופא השיניים. נותנים לפי הסמכות ואחרי בירור אלרגיות.'],
     'treat.localCooling': ['acceptable', 'קירור השפה מבחוץ מפחית נפיחות.'],
     'treat.aspirin': ['unsafe', 'מגבירה את הדימום מהחניכיים.'],
@@ -531,8 +537,8 @@ const tooth: Problem = {
       [5, 'בדיקת הפנים והלסת', ['exam.faceAndSpeech']],
     ],
     management: [
-      [6, 'שטיפת השן ושמירה עליה', ['treat.rinsing']],
-      [4, 'לחץ עם גזה', ['treat.woundCare']],
+      [6, 'שטיפת השן ושמירה עליה', ['treat.toothSaving', 'treat.rinsing']],
+      [4, 'לחץ עם גזה', ['treat.gauzePressure']],
       [2, 'הקלה על הכאב', ['treat.analgesia']],
       [13, 'הפניה דחופה לרופא שיניים', ['refer.urgent'], true],
     ],

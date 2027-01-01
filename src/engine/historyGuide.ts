@@ -1,4 +1,4 @@
-import { EXAMINATION_ANSWERS, type ExaminationId } from './clinicalActions';
+import { answeredBy, type ExaminationId, type VitalId } from './clinicalActions';
 import type { TopicId } from './topics';
 
 interface GuideItem {
@@ -63,8 +63,8 @@ export const historyGuide: readonly { title: string; items: readonly GuideItem[]
   },
 ];
 
-/** Ids of the items already covered by questions, or by an examination that answers them. */
-export function coveredItems(topics: readonly TopicId[], examined: readonly ExaminationId[]): Set<string> {
-  const known = new Set([...topics, ...examined.flatMap((id) => EXAMINATION_ANSWERS[id] ?? [])]);
+/** Ids of the items already covered by questions, or by a measurement or an examination that answers them. */
+export function coveredItems(topics: readonly TopicId[], checked: readonly (VitalId | ExaminationId)[]): Set<string> {
+  const known = new Set([...topics, ...checked.flatMap(answeredBy)]);
   return new Set(historyGuide.flatMap(({ items }) => items.filter((item) => item.topics.some((topic) => known.has(topic))).map(({ id }) => id)));
 }

@@ -41,7 +41,7 @@ React Native, Expo SDK 58, TypeScript, Expo Router. No backend, accounts, paid s
 | `src/components/patient/`, `src/presentation/` | Patient drawings (`PatientScene` is the pane at the top), poses, expressions and the look of each case |
 | `src/components/drawing/comic.ts` | The drawing style (outlines, tones, clinic colors) shared by every drawing; `Shading.tsx` adds soft gradients |
 | `src/components/examination/` | One animation per examination; it shows the technique, never the finding |
-| `src/components/findings/` | Animated close-ups of findings (after the examination) and of the inside of the body (debriefing only); `src/presentation/findings.ts` says which case uses which |
+| `src/components/findings/` | Animated close-ups of findings (after the examination) and of the inside of the body (in one key examination per case, without a name, and in the debriefing); `src/presentation/findings.ts` says which case uses which |
 | `src/components/medicine/`, `src/data/medicines.ts` | The medicine table, our own package drawings, and general information on each item |
 | `src/data/complaintCards.ts` | Study cards; a test checks that every patient can answer every question on them |
 | `src/components/treatment/` | One animation per treatment; the same whether or not it suits the patient |
@@ -98,6 +98,11 @@ React Native, Expo SDK 58, TypeScript, Expo Router. No backend, accounts, paid s
   opened from the list, until the next parade starts. Best scores are kept per problem, whoever the soldier was.
 - **Visit note:** free text. The add button inserts only what the player has already discovered. The
   note is saved with the case, shown in the debriefing and never scored.
+- Questions are understood on the device: fixed phrases (`topics.ts`) and similarity to example questions
+  (`questionExamples.ts`, `similarQuestion.ts`). An unsure patient asks what was meant. To improve it, add
+  the missed question to `__fixtures__/questions.ts` and a similar example to `questionExamples.ts`.
+- What a measurement or an examination answers (`answeredBy`) need not be asked. Differential diagnoses are
+  optional and never scored.
 - Body sounds are synthesized illustrations, not clinical recordings.
 - Every case offers the same examinations and treatments, so the list never hints at the diagnosis.
 - **Limitation:** cases are bundled in the app and visible in this repository. Real secrecy needs

@@ -24,7 +24,7 @@ import { TreatmentPanel } from '@/components/simulation/TreatmentPanel';
 import { VitalsPanel } from '@/components/simulation/VitalsPanel';
 import { useKeyboardVisible } from '@/components/useKeyboardVisible';
 import { getCase } from '@/data/caseRepository';
-import { examinationIds, type VitalId } from '@/engine/clinicalActions';
+import { examinationIds, vitalIds, type VitalId } from '@/engine/clinicalActions';
 import { PENALTIES } from '@/engine/scoring';
 import { isInParade } from '@/engine/parade';
 import { he } from '@/i18n/he';
@@ -165,7 +165,7 @@ function Simulation({ patient }: { patient: PublicCase }) {
               patient={patient}
               messages={session.messages}
               compact={keyboardVisible}
-              guide={session.mode === 'learning' ? examinationIds.filter((examination) => session.examinations[examination]) : undefined}
+              guide={session.mode === 'learning' ? [...vitalIds.filter((vital) => session.vitals[vital]), ...examinationIds.filter((examination) => session.examinations[examination])] : undefined}
               onAsk={(question) => actions.ask(id, question)}
             />
           )}

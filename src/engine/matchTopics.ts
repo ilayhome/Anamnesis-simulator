@@ -1,20 +1,9 @@
 import type { MedicalTerm } from '@/types/medicalCase';
 
+import { questionExamples } from './questionExamples';
+import { hasNewWord, similarTopics } from './similarQuestion';
+import { tokenize } from './tokenize';
 import { keywordsOf, topicIds, type TopicId } from './topics';
-
-const FINAL_LETTERS: Record<string, string> = { ך: 'כ', ם: 'מ', ן: 'נ', ף: 'פ', ץ: 'צ' };
-
-/** Splits Hebrew text into comparable words: no niqqud, quotes, punctuation or final forms. */
-export function tokenize(text: string): string[] {
-  return text
-    .normalize('NFKD')
-    .replace(/[\u0591-\u05C7]/g, '')
-    .replace(/["'״׳]/g, '')
-    .replace(/[ךםןףץ]/g, (letter) => FINAL_LETTERS[letter])
-    .toLowerCase()
-    .split(/[^\u05D0-\u05EAa-z0-9]+/)
-    .filter(Boolean);
-}
 
 /** Matches a word exactly or after up to two attached Hebrew prefixes, e.g. "והתרופות". */
 function wordMatches(word: string, keyword: string): boolean {
@@ -106,12 +95,43 @@ function namesExactly(text: string, { names, variants }: MedicalTerm): boolean {
   return containsPhrase(text, [...names, ...variants], wordMatches);
 }
 
-/** Returns the topics a question asks about, in the order they appear. */
-export function matchTopics(question: string): TopicId[] {
+/** Words that players really use, so they are never treated as a typo of another word. */
+const realWords = new Set(
+  topicIds.flatMap((topic) => [...keywordsOf(topic).strong, ...(keywordsOf(topic).weak ?? []), ...questionExamples[topic].examples]).flatMap(tokenize),
+);
+const typoOf = (word: string, keyword: string) => (realWords.has(word) ? wordMatches(word, keyword) : wordResembles(word, keyword));
+
+/** So similar to a known question that it means the same. */
+const SAME_QUESTION = 0.8;
+/** Similar enough to answer. A word never seen before may change the subject, so then it takes more. */
+const CLEAR = 0.5;
+const CLEAR_WITH_NEW_WORD = 0.6;
+/** Similar enough to ask "did you mean…?", but not to answer. */
+const POSSIBLE = 0.3;
+
+/** Where one message goes on to another question, e.g. "מתי זה התחיל ואיפה כואב?". */
+const NEXT_QUESTION = /[?!.,;\n]+|\s+(?=ו(?:מתי|איפה|כמה|האם|מה|איך|יש|למה|איזה|איזו)(?:\s|$))/;
+
+/** Returns the topics a message asks about, in the order they appear. */
+export function matchTopics(message: string): TopicId[] {
+  const parts = message.split(NEXT_QUESTION).filter((part) => tokenize(part).length > 0);
+  const isGreeting = (topics: TopicId[]) => topics.length === 1 && topics[0] === 'greeting';
+  const all = parts.map(matchQuestion);
+  // "Hello, what happened?" asks only what happened.
+  const matched = all.some((topics) => !isGreeting(topics)) ? all.filter((topics) => !isGreeting(topics)) : all;
+  // A part that means nothing alone may still matter, so then the message is read as one question.
+  return matched.every(({ length }) => length > 0) ? [...new Set(matched.flat())] : matchQuestion(message);
+}
+
+function matchQuestion(question: string): TopicId[] {
   const words = tokenize(question);
+  const similar = similarTopics(question)[0];
+  const atLeast = (score: number) => (similar && similar.score >= score ? [similar.topic] : []);
   const attempts = [
+    () => atLeast(SAME_QUESTION),
     () => findTopics(words, strongPhrases),
-    () => findTopics(words, strongPhrases, wordResembles),
+    () => atLeast(hasNewWord(question) ? CLEAR_WITH_NEW_WORD : CLEAR),
+    () => findTopics(words, strongPhrases, typoOf),
     () => findTopics(words, weakPhrases),
   ];
   for (const attempt of attempts) {
@@ -119,4 +139,10 @@ export function matchTopics(question: string): TopicId[] {
     if (found.length > 0) return found;
   }
   return [];
+}
+
+/** What an unclear question may have been about. */
+export function possibleTopic(question: string): TopicId | undefined {
+  const similar = similarTopics(question)[0];
+  return similar && similar.score >= POSSIBLE ? similar.topic : undefined;
 }

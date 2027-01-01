@@ -40,9 +40,12 @@ const fungus: Problem = {
   },
   redFlags: ['הפרשה, שלפוחיות או פצעים', 'אודם בלי גבולות ברורים או נגע מורם', 'חום מקומי או חום גוף', 'התפשטות או חוסר שיפור אחרי טיפול'],
   treatments: {
+    'treat.footAdvice': ['appropriate', 'מייבשים היטב בין האצבעות ומחליפים גרביים. זה חשוב כמו התכשיר עצמו.'],
+    'treat.scratchAdvice': ['appropriate', 'גירוד פותח את העור ומעביר את הפטרייה הלאה.'],
+    'treat.elevation': ['unnecessary', 'אין נפיחות ברגל.'],
     'treat.footPowder': ['appropriate', 'מטפלת בפטרייה וגם עוזרת למנוע אותה. לא על עור פצוע.'],
     'treat.antifungal': ['appropriate', 'מטפל בגורם. מורחים על עור נקי ויבש, לפי הסמכות ואחרי בירור אלרגיות, ולא על עור פצוע.'],
-    'treat.hygieneAdvice': ['appropriate', 'מייבשים היטב בין האצבעות, מחליפים גרביים ולא חולקים מגבות.'],
+    'treat.hygieneAdvice': ['appropriate', 'לא חולקים מגבות, ומשתמשים בכפכפים במקלחת.'],
     'treat.soothingLotion': ['unnecessary', 'מקל על הגירוד בלבד ולא מטפל בפטרייה.'],
     'treat.woundCare': ['unnecessary', 'חבישה סגורה משאירה את העור לח ומחמירה.'],
     'treat.shoeExemption': ['unnecessary', 'אודם וגירוד לבדם לא מצדיקים פטור. בזמן הפנוי כדאי נעליים פתוחות.'],
@@ -60,7 +63,7 @@ const fungus: Problem = {
     history: [
       [7, 'בירור מתי התחיל ואם זה מתפשט', ['onset', 'radiation']],
       [6, 'בירור לחות, נעליים או מקלחות', ['triggers', 'aggravating']],
-      [6, 'שלילת הפרשה או חום', ['discharge', 'fever']],
+      [6, 'שלילת הפרשה או חום', ['discharge', 'fever', 'exam.skin']],
       [6, 'בירור אלרגיות', ['allergies']],
     ],
     vitals: [
@@ -73,7 +76,7 @@ const fungus: Problem = {
     ],
     management: [
       [10, 'תכשיר נגד פטרייה', ['treat.antifungal', 'treat.footPowder']],
-      [8, 'הדרכה: ייבוש, גרביים והיגיינה', ['treat.hygieneAdvice']],
+      [8, 'הדרכה: ייבוש, גרביים והיגיינה', ['treat.footAdvice', 'treat.hygieneAdvice']],
       [7, 'שחרור עם הסבר מתי לחזור, או תור רגיל', ['refer.none', 'refer.routine']],
     ],
   },
@@ -122,9 +125,10 @@ const nail: Problem = {
   },
   redFlags: ['דלקת שמתפשטת מעבר לציפורן', 'חום', 'התחלה אחרי חבלה', 'מקרים חוזרים או חוסר שיפור אחרי טיפול'],
   treatments: {
+    'treat.nailAdvice': ['appropriate', 'גוזרים בקו ישר ולא קצר מדי, ולובשים נעל שלא לוחצת.'],
     'treat.antiseptic': ['acceptable', 'חלק מהטיפול, יחד עם השריה וחבישה.'],
     'treat.woundCare': ['appropriate', 'השריה בתמיסת חיטוי, חיטוי וחבישה מפחיתים את הדלקת.'],
-    'treat.hygieneAdvice': ['appropriate', 'גוזרים ציפורניים בקו ישר ולא קצר מדי, ולובשים נעל שלא לוחצת.'],
+    'treat.hygieneAdvice': ['acceptable', 'שמירה על ניקיון טובה, אבל העיקר הוא גזירה נכונה ונעל רחבה.'],
     'treat.rinsing': ['acceptable', 'שטיפה לפני החיטוי מתאימה.'],
     'treat.shoeExemption': ['acceptable', 'אפשרי לזמן קצר לפי הסמכות, אם הנעל לוחצת.'],
     'treat.restExemption': ['unnecessary', 'אפשר להמשיך בשגרה עם נעל נוחה.'],
@@ -140,7 +144,7 @@ const nail: Problem = {
     history: [
       [7, 'בירור גזירה, נעל לוחצת או חבלה', ['triggers', 'injury']],
       [6, 'בירור אם זה חוזר', ['previousEpisodes']],
-      [6, 'בירור מוגלה או חום', ['discharge', 'fever']],
+      [6, 'בירור מוגלה או חום', ['discharge', 'fever', 'exam.skin']],
       [6, 'בירור אלרגיות או מחלות רקע', ['allergies', 'medicalHistory']],
     ],
     vitals: [
@@ -153,7 +157,7 @@ const nail: Problem = {
     ],
     management: [
       [10, 'חיטוי וחבישה', ['treat.woundCare']],
-      [7, 'הדרכה לגזירה נכונה', ['treat.hygieneAdvice']],
+      [7, 'הדרכה לגזירה נכונה', ['treat.nailAdvice']],
       [8, 'שחרור עם מעקב, או תור רגיל', ['refer.none', 'refer.routine']],
     ],
   },
@@ -221,8 +225,9 @@ const crusts: Problem = {
   },
   redFlags: ['כמה חולים באותה יחידה', 'חום או הרגשה כללית רעה', 'פצעים בפנים או ליד העיניים', 'אודם ונפיחות מפושטים'],
   treatments: {
+    'treat.scratchAdvice': ['appropriate', 'גירוד מעביר את הזיהום למקומות אחרים בעור.'],
     'treat.antiseptic': ['acceptable', 'אפשר לנקות סביב הפצעים, אבל זה לא מחליף רופא.'],
-    'treat.hygieneAdvice': ['appropriate', 'שטיפת ידיים, לא לגרד, לא לחלוק ציוד ומגבות, וכביסה של מה שנגע בפצעים.'],
+    'treat.hygieneAdvice': ['appropriate', 'שטיפת ידיים, לא לחלוק ציוד ומגבות, וכביסה של מה שנגע בפצעים.'],
     'treat.woundCare': ['acceptable', 'ניקוי וכיסוי הפצעים מפחיתים הדבקה, אבל לא מחליפים רופא.'],
     'treat.rinsing': ['acceptable', 'שטיפה עדינה במים וסבון מתאימה.'],
     'treat.antifungal': ['unnecessary', 'הגורם הוא חיידקי ולא פטרייתי.'],
@@ -240,7 +245,7 @@ const crusts: Problem = {
     history: [
       [8, 'בירור מקרים דומים בסביבה', ['exposure'], true],
       [6, 'בירור מתי התחיל ואם זה מתפשט', ['onset', 'radiation']],
-      [5, 'בירור הפרשה או גירוד', ['discharge', 'character']],
+      [5, 'בירור הפרשה או גירוד', ['discharge', 'character', 'exam.skin']],
       [6, 'בירור אלרגיות', ['allergies']],
     ],
     vitals: [
@@ -303,6 +308,8 @@ const scald: Problem = {
   },
   redFlags: ['שלפוחיות או עור לבן ושחור', 'פגיעה בפנים, בצוואר, בכפות הידיים או באיברי המין', 'חומר כימי או חשמל', 'שטח גדול מכף היד'],
   treatments: {
+    'treat.elevation': ['acceptable', 'הרמת היד מפחיתה נפיחות.'],
+    'treat.warming': ['unsafe', 'חימום כוויה מעמיק את הפגיעה.'],
     'treat.sunscreen': ['unnecessary', 'לא מורחים קרם הגנה על כווייה.'],
     'treat.antiseptic': ['unnecessary', 'חיטוי ביוד מגרה כווייה טרייה. קירור במים וחבישה נקייה מספיקים.'],
     'treat.rinsing': ['appropriate', 'מים קרירים זורמים עוצרים את המשך הפגיעה ומקלים על הכאב. מתחילים בזה מיד.'],
@@ -391,8 +398,9 @@ const rash: Problem = {
   },
   redFlags: ['קוצר נשימה או נפיחות בפנים', 'פריחה עם חום', 'פריחה שלא נעלמת בלחיצה', 'התפשטות מהירה'],
   treatments: {
+    'treat.scratchAdvice': ['appropriate', 'גירוד פותח את העור ומזמין זיהום. ציפורניים קצרות עוזרות.'],
     'treat.soothingLotion': ['appropriate', 'מקל על הגירוד. מורחים על עור שלם, לפי הסמכות ואחרי בירור אלרגיות.'],
-    'treat.hygieneAdvice': ['appropriate', 'לא לגרד, ציפורניים קצרות וחומר דוחה חרקים.'],
+    'treat.hygieneAdvice': ['acceptable', 'היגיינה וחומר דוחה חרקים ימנעו את העקיצות הבאות.'],
     'treat.localCooling': ['acceptable', 'קירור דרך בד מקל על הגירוד.'],
     'treat.antifungal': ['unnecessary', 'המראה לא מתאים לפטרייה.'],
     'treat.analgesia': ['unnecessary', 'הבעיה היא גירוד ולא כאב.'],
@@ -422,7 +430,7 @@ const rash: Problem = {
     ],
     management: [
       [8, 'הקלה על הגירוד', ['treat.soothingLotion']],
-      [5, 'הדרכה לא לגרד', ['treat.hygieneAdvice']],
+      [5, 'הדרכה לא לגרד', ['treat.scratchAdvice']],
       [12, 'הפניה לרופא תוך יממה', ['refer.within24h']],
     ],
     partialReferral: { points: 6, actions: ['refer.routine'] },
@@ -473,6 +481,8 @@ const cut: Problem = {
   },
   redFlags: ['חיסון טטנוס לא בתוקף', 'חולשה או נימול מעבר לפגיעה', 'דימום שלא נעצר', 'סימני זיהום או חום'],
   treatments: {
+    'treat.gauzePressure': ['acceptable', 'לחץ קצר עוצר את הדימום לפני השטיפה.'],
+    'treat.elevation': ['acceptable', 'הרמת היד מפחיתה דימום ונפיחות.'],
     'treat.antiseptic': ['acceptable', 'אחרי שטיפה, ויחד עם חבישה. קודם מבררים רגישות ליוד.'],
     'treat.rinsing': ['appropriate', 'שטיפה במים וסבון מוציאה לכלוך, וזה הצעד החשוב ביותר נגד זיהום.'],
     'treat.woundCare': ['appropriate', 'אחרי השטיפה מחטאים וחובשים.'],

@@ -1,4 +1,5 @@
 import { medicalTerms } from '@/data/medicalTerms';
+import { usualAdvice } from '@/data/usualAdvice';
 import type { MedicalCase } from '@/types/medicalCase';
 
 /**
@@ -66,7 +67,7 @@ export const armPain01: MedicalCase = {
       witness: 'כן, חברה הייתה לידי. היא ראתה שנפלתי על היד.',
       injury: 'נפלתי על יד שמאל מושטת. הייתי עם קסדה ולא קיבלתי מכה בראש, בצוואר או בבטן.',
       previousEpisodes: 'לא, אף פעם לא נפצעתי ביד הזאת.',
-      exposure: 'לא, אף אחד סביבי לא חולה.',
+      exposure: 'לא, אף אחד סביבי לא מרגיש ככה.',
       medicalHistory: 'אני בריאה, אין לי מחלות.',
       medications: 'אני לא לוקחת תרופות.',
       allergies: 'אני אלרגית לפניצילין. לשאר התרופות אין לי בעיה.',
@@ -131,6 +132,9 @@ export const armPain01: MedicalCase = {
     ],
     redFlags: ['עיוות ונפיחות אחרי נפילה', 'צריך לשלול פגיעת ראש וצוואר', 'צריך לוודא דופק ותחושה מעבר לפגיעה'],
     treatments: {
+      ...usualAdvice,
+      'treat.elevation': { verdict: 'acceptable', rationale: 'אחרי הקיבוע, הרמת היד מפחיתה נפיחות.' },
+      'treat.warming': { verdict: 'unnecessary', rationale: 'חום סמוך לפציעה מגביר את הנפיחות.' },
       'treat.nilByMouth': { verdict: 'acceptable', rationale: 'סביר, כי ייתכן שיהיה צורך בהרדמה כדי ליישר את השבר.' },
       'treat.rest': { verdict: 'acceptable', rationale: 'עוזר, אבל לא מחליף קיבוע.' },
       'treat.monitoring': { verdict: 'appropriate', rationale: 'בודקים שוב דופק ותחושה באצבעות, במיוחד אחרי הקיבוע.' },
@@ -187,8 +191,7 @@ export const armPain01: MedicalCase = {
       { id: 'examination.limb', category: 'examination', points: 5, description: 'בדיקת הגפה הפגועה', satisfiedByAny: ['exam.limbInjury'] },
       { id: 'examination.pulses', category: 'examination', points: 6, description: 'דופק ומילוי קפילרי מעבר לפגיעה', satisfiedByAny: ['exam.peripheralPulses'], critical: true },
       { id: 'examination.sensation', category: 'examination', points: 4, description: 'תחושה וכוח באצבעות', satisfiedByAny: ['exam.limbStrength'] },
-      { id: 'diagnosis.primary', category: 'diagnosis', points: 14, description: 'חשד לשבר בשורש כף היד', satisfiedByAny: ['diagnosis.correct'], partial: { satisfiedByAny: ['diagnosis.partial'], points: 7 } },
-      { id: 'diagnosis.differential', category: 'diagnosis', points: 6, description: 'שתי אבחנות מבדלות סבירות', satisfiedByAny: ['differential.two'], partial: { satisfiedByAny: ['differential.one'], points: 3 } },
+      { id: 'diagnosis.primary', category: 'diagnosis', points: 20, description: 'חשד לשבר בשורש כף היד', satisfiedByAny: ['diagnosis.correct'], partial: { satisfiedByAny: ['diagnosis.partial'], points: 10 } },
       { id: 'management.immobilization', category: 'management', points: 9, description: 'קיבוע הגפה', satisfiedByAny: ['treat.immobilization'], critical: true },
       { id: 'management.analgesia', category: 'management', points: 5, description: 'הקלה על הכאב', satisfiedByAny: ['treat.analgesia'] },
       { id: 'management.monitoring', category: 'management', points: 3, description: 'בדיקה חוזרת של דופק ותחושה', satisfiedByAny: ['treat.monitoring'] },

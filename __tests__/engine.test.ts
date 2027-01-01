@@ -1,3 +1,4 @@
+import { freeQuestions, unrelatedQuestions, unseenQuestions } from '../__fixtures__/questions';
 import { treatmentGroups, treatmentIds } from '@/engine/managementActions';
 import { abdominalPain01 } from '@/data/cases/abdominalPain01';
 import { matchTopics } from '@/engine/matchTopics';
@@ -202,4 +203,46 @@ describe('diagnosis', () => {
 
 test('every treatment appears in exactly one group', () => {
   expect(treatmentGroups.flatMap(({ treatments }) => treatments).sort()).toEqual([...treatmentIds].sort());
+});
+
+describe('conversation', () => {
+  const ask = async (...questions: string[]) => {
+    const patient = createVirtualPatient(abdominalPain01.hidden);
+    const replies = [];
+    for (const question of questions) replies.push(await patient.reply(question));
+    return replies;
+  };
+
+  test('understands freely worded questions', () => {
+    const missed = [...freeQuestions, ...unseenQuestions].filter(([question, ...accepted]) => !accepted.includes(matchTopics(question)[0]));
+    expect(missed).toEqual([]);
+  });
+
+  test('does not pretend to understand what is not about the history', () => {
+    for (const question of unrelatedQuestions) expect([question, matchTopics(question)]).toEqual([question, []]);
+  });
+
+  test.each([
+    [['כואב לך?', 'ומתי?'], 'onset'],
+    [['הקאת?', 'כמה?'], 'nauseaVomiting'],
+    [['איפה כואב לך?', 'וכמה?'], 'severity'],
+    [['יש לך חום?', 'ואיפה?'], 'location'],
+    [['איפה כואב לך?', 'ובמנוחה?'], 'relieving'],
+  ])('%j continues the conversation', async (questions, topic) => {
+    expect((await ask(...questions)).at(-1)?.topics).toEqual([topic]);
+  });
+
+  test('two questions in one message get both answers', () => {
+    expect(matchTopics('מתי זה התחיל ואיפה כואב לך?')).toEqual(['onset', 'location']);
+    expect(matchTopics('היי, יש לך חום?')).toEqual(['fever']);
+  });
+
+  test('an unsure patient asks what was meant, reveals nothing, and answers only after yes', async () => {
+    const [unsure, answer] = await ask('איזה סרט ראית?', 'כן');
+    expect(unsure).toEqual({ text: expect.stringContaining('דימום'), topics: [] });
+    expect(answer).toEqual({ text: answers.bleeding, topics: ['bleeding'] });
+    expect((await ask('איזה סרט ראית?', 'לא'))[1].topics).toEqual([]);
+    // Without such a question, "yes" means nothing.
+    expect((await ask('כן'))[0].topics).toEqual([]);
+  });
 });

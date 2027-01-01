@@ -85,16 +85,32 @@ export function examinationsFor(sex: PublicCase['sex']): ExaminationId[] {
 }
 
 /**
- * Questions that an examination already answers, in every case. The player gets
- * credit for them without asking. Needs medical review, like the scoring.
+ * Questions that a measurement or an examination already answers, in every
+ * case. The player gets credit for them without asking. Where only some cases
+ * are answered this way, their scoring lists the examination itself. Needs
+ * medical review, like the scoring.
  */
-export const EXAMINATION_ANSWERS: Partial<Record<ExaminationId, readonly TopicId[]>> = {
-  'exam.abdomenPalpation': ['location', 'touchPain'],
-  'exam.throat': ['throat'],
+const ANSWERED_BY: Partial<Record<VitalId | ExaminationId, readonly TopicId[]>> = {
+  'vital.temperature': ['fever'],
+  'vital.oxygenSaturation': ['chestBreathing'],
+  'vital.respiratoryRate': ['chestBreathing'],
+  'vital.heartRate': ['palpitations'],
+  'exam.skin': ['rashLook', 'swelling', 'jaundice'],
+  'exam.abdomenInspection': ['bloating'],
+  'exam.abdomenPalpation': ['location', 'touchPain', 'bloating'],
+  'exam.testicular': ['testicularSymptoms'],
+  'exam.throat': ['throat', 'teeth'],
   'exam.eyes': ['eyes'],
   'exam.ears': ['ears'],
+  'exam.urineDipstick': ['urination'],
+  'exam.neckLymphNodes': ['neckGlands'],
+  'exam.heartAuscultation': ['palpitations'],
   'exam.lungAuscultation': ['chestBreathing'],
   'exam.faceAndSpeech': ['neurological'],
   'exam.limbStrength': ['neurological'],
   'exam.neckStiffness': ['neckStiffness'],
+  'exam.spine': ['location', 'touchPain'],
+  'exam.limbInjury': ['location', 'touchPain', 'swelling', 'deformity'],
+  'exam.jointRange': ['movement'],
 };
+export const answeredBy = (action: VitalId | ExaminationId): readonly TopicId[] => ANSWERED_BY[action] ?? [];

@@ -1,4 +1,5 @@
 import { medicalTerms } from '@/data/medicalTerms';
+import { usualAdvice } from '@/data/usualAdvice';
 import type { MedicalCase } from '@/types/medicalCase';
 
 /**
@@ -63,7 +64,7 @@ export const chestPain01: MedicalCase = {
       palpitations: 'הלב דופק חזק, כן.',
       injury: 'לא, לא קיבלתי מכה.',
       previousEpisodes: 'בחודש האחרון היה לי לחץ קל כשעליתי במדרגות, אבל הוא עבר אחרי דקה.',
-      exposure: 'לא, אף אחד סביבי לא חולה. הנסיעות שלי קצרות, עם הפסקות.',
+      exposure: 'לא, אף אחד סביבי לא מרגיש ככה. הנסיעות שלי קצרות, עם הפסקות.',
       medicalHistory: 'יש לי לחץ דם גבוה וכולסטרול גבוה. אין סוכרת.',
       medications: 'אני לוקח כדור ללחץ דם וכדור לכולסטרול. לא לוקח מדללי דם, ולא לקחתי תרופות אחרות השבוע.',
       allergies: 'אין לי אלרגיות.',
@@ -132,6 +133,7 @@ export const chestPain01: MedicalCase = {
     ],
     redFlags: ['לחץ בחזה שלא עובר במנוחה', 'הקרנה ליד וללסת', 'זיעה קרה וחיוורון', 'גורמי סיכון: עישון, לחץ דם וכולסטרול'],
     treatments: {
+      ...usualAdvice,
       'treat.nilByMouth': { verdict: 'acceptable', rationale: 'סביר עד להערכה בבית חולים.' },
       'treat.rest': { verdict: 'appropriate', rationale: 'מנוחה מוחלטת מקטינה את העומס על הלב.' },
       'treat.monitoring': { verdict: 'appropriate', rationale: 'המצב עלול להשתנות בבת אחת, ולכן לא משאירים את המטופל לבד.' },
@@ -190,8 +192,7 @@ export const chestPain01: MedicalCase = {
       { id: 'examination.general', category: 'examination', points: 5, description: 'התרשמות כללית', satisfiedByAny: ['exam.general', 'exam.skin'] },
       { id: 'examination.auscultation', category: 'examination', points: 5, description: 'האזנה ללב או לריאות', satisfiedByAny: ['exam.heartAuscultation', 'exam.lungAuscultation'] },
       { id: 'examination.pulses', category: 'examination', points: 5, description: 'דפקים היקפיים', satisfiedByAny: ['exam.peripheralPulses'] },
-      { id: 'diagnosis.primary', category: 'diagnosis', points: 14, description: 'חשד להתקף לב', satisfiedByAny: ['diagnosis.correct'], partial: { satisfiedByAny: ['diagnosis.partial'], points: 7 } },
-      { id: 'diagnosis.differential', category: 'diagnosis', points: 6, description: 'שתי אבחנות מבדלות סבירות', satisfiedByAny: ['differential.two'], partial: { satisfiedByAny: ['differential.one'], points: 3 } },
+      { id: 'diagnosis.primary', category: 'diagnosis', points: 20, description: 'חשד להתקף לב', satisfiedByAny: ['diagnosis.correct'], partial: { satisfiedByAny: ['diagnosis.partial'], points: 10 } },
       { id: 'management.referral', category: 'management', points: 12, description: 'פינוי מיידי', satisfiedByAny: ['refer.immediate'], partial: { satisfiedByAny: ['refer.urgent'], points: 7 }, critical: true },
       { id: 'management.aspirin', category: 'management', points: 5, description: 'אספירין', satisfiedByAny: ['treat.aspirin'] },
       { id: 'management.rest', category: 'management', points: 4, description: 'מנוחה מוחלטת', satisfiedByAny: ['treat.rest'] },

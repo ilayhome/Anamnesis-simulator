@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { PressableScale } from '@/components/motion/PressableScale';
-import type { ExaminationId } from '@/engine/clinicalActions';
+import type { ExaminationId, VitalId } from '@/engine/clinicalActions';
 import { coveredItems, historyGuide } from '@/engine/historyGuide';
 import type { TopicId } from '@/engine/topics';
 import { he } from '@/i18n/he';
@@ -14,15 +14,16 @@ const total = historyGuide.reduce((sum, { items }) => sum + items.length, 0);
 
 interface Props {
   topics: readonly TopicId[];
-  examined: readonly ExaminationId[];
+  /** Measurements and examinations that were done; they answer some of the items. */
+  checked: readonly (VitalId | ExaminationId)[];
   /** Puts an example question in the input; the player still sends it. */
   onPick(question: string): void;
 }
 
 /** The order of taking a history, marked as the player goes. Learning mode only. */
-export function HistoryGuide({ topics, examined, onPick }: Props) {
+export function HistoryGuide({ topics, checked, onPick }: Props) {
   const [open, setOpen] = useState(false);
-  const covered = coveredItems(topics, examined);
+  const covered = coveredItems(topics, checked);
   const progress = t.progress(covered.size, total);
   return (
     <View style={styles.guide}>

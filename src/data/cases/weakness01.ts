@@ -1,4 +1,5 @@
 import { medicalTerms } from '@/data/medicalTerms';
+import { usualAdvice } from '@/data/usualAdvice';
 import type { MedicalCase } from '@/types/medicalCase';
 
 /**
@@ -64,7 +65,7 @@ export const weakness01: MedicalCase = {
       weightBearing: 'אני גוררת קצת את רגל ימין.',
       injury: 'לא נפלתי ולא קיבלתי מכה בראש.',
       previousEpisodes: 'לפני חודש היד נרדמה לי לעשר דקות, וזה עבר. לא סיפרתי לאף אחד.',
-      exposure: 'לא, אף אחד סביבי לא חולה.',
+      exposure: 'לא, אף אחד סביבי לא מרגיש ככה.',
       medicalHistory: 'יש לי לחץ דם גבוה והפרעת קצב בלב. אין סוכרת.',
       medications: 'אני לוקחת כדור ללחץ דם ומדלל דם, אבל שכחתי את המדלל בימים האחרונים.',
       allergies: 'אין לי אלרגיות.',
@@ -132,6 +133,7 @@ export const weakness01: MedicalCase = {
     ],
     redFlags: ['חולשה פתאומית בצד אחד', 'דיבור לא ברור וצניחת זווית הפה', 'הפרעת קצב ומדלל דם שלא נלקח', 'אירוע קצר דומה לפני חודש'],
     treatments: {
+      ...usualAdvice,
       'treat.nilByMouth': { verdict: 'appropriate', rationale: 'הבליעה עלולה להיפגע, ולכן לא נותנים דבר דרך הפה עד להערכה.' },
       'treat.rest': { verdict: 'appropriate', rationale: 'תנוחה בטוחה ונוחה מונעת נפילה.' },
       'treat.monitoring': { verdict: 'appropriate', rationale: 'מצב ההכרה עלול להשתנות במהירות.' },
@@ -187,8 +189,7 @@ export const weakness01: MedicalCase = {
       { id: 'vitals.bloodPressure', category: 'vitals', points: 7, description: 'מדידת לחץ דם', satisfiedByAny: ['vital.bloodPressure'] },
       { id: 'examination.face', category: 'examination', points: 7, description: 'סימטריית פנים ודיבור', satisfiedByAny: ['exam.faceAndSpeech'] },
       { id: 'examination.strength', category: 'examination', points: 8, description: 'כוח ותחושה בגפיים', satisfiedByAny: ['exam.limbStrength'] },
-      { id: 'diagnosis.primary', category: 'diagnosis', points: 14, description: 'חשד לשבץ מוחי', satisfiedByAny: ['diagnosis.correct'], partial: { satisfiedByAny: ['diagnosis.partial'], points: 7 } },
-      { id: 'diagnosis.differential', category: 'diagnosis', points: 6, description: 'שתי אבחנות מבדלות סבירות', satisfiedByAny: ['differential.two'], partial: { satisfiedByAny: ['differential.one'], points: 3 } },
+      { id: 'diagnosis.primary', category: 'diagnosis', points: 20, description: 'חשד לשבץ מוחי', satisfiedByAny: ['diagnosis.correct'], partial: { satisfiedByAny: ['diagnosis.partial'], points: 10 } },
       { id: 'management.referral', category: 'management', points: 14, description: 'פינוי מיידי', satisfiedByAny: ['refer.immediate'], partial: { satisfiedByAny: ['refer.urgent'], points: 8 }, critical: true },
       { id: 'management.nilByMouth', category: 'management', points: 6, description: 'צום בגלל סכנה בבליעה', satisfiedByAny: ['treat.nilByMouth'] },
       { id: 'management.monitoring', category: 'management', points: 5, description: 'ניטור מדדים והכרה', satisfiedByAny: ['treat.monitoring'] },

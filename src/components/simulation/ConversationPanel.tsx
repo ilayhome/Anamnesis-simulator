@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { FadeIn, LayoutAnimationConfig } from 'react-native-reanimated';
 
 import { IconButton } from '@/components/IconButton';
-import type { ExaminationId } from '@/engine/clinicalActions';
+import type { ExaminationId, VitalId } from '@/engine/clinicalActions';
 import { PatientPortrait } from '@/components/patient/PatientAvatar';
 import { he } from '@/i18n/he';
 import { appearanceOf } from '@/presentation/patientAppearance';
@@ -20,8 +20,8 @@ const t = he.simulation;
 interface Props {
   patient: PublicCase;
   messages: Message[];
-  /** Shows the guide to taking a history. Holds the examinations done, which answer some of it. */
-  guide?: readonly ExaminationId[];
+  /** Shows the guide to taking a history. Holds what was measured and examined, which answers some of it. */
+  guide?: readonly (VitalId | ExaminationId)[];
   /** Leaves out what is not needed while typing. */
   compact: boolean;
   onAsk(question: string): void;
@@ -66,7 +66,7 @@ export function ConversationPanel({ patient, messages, guide, compact, onAsk }: 
           </LayoutAnimationConfig>
         </ScrollView>
 
-        {guide && <HistoryGuide topics={messages.flatMap(({ topics }) => topics)} examined={guide} onPick={setQuestion} />}
+        {guide && <HistoryGuide topics={messages.flatMap(({ topics }) => topics)} checked={guide} onPick={setQuestion} />}
         <View style={styles.inputRow}>
           <TextInput
             value={question}

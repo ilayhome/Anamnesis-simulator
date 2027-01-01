@@ -16,7 +16,7 @@ export const offeredLevelIds: readonly TrainingLevel[] = ['basicMedic'];
 
 export const treatments = {
   'treat.nilByMouth': 'צום: בלי אוכל ושתייה',
-  'treat.rest': 'מנוחה בתנוחה נוחה',
+  'treat.rest': 'מנוחה בתנוחה נוחה, במקום שקט',
   'treat.monitoring': 'ניטור ומדידה חוזרת של מדדים',
   'treat.dipyrone': 'דיפירון (אופטלגין)',
   'treat.paracetamol': 'פרצטמול (אקמול)',
@@ -49,6 +49,21 @@ export const treatments = {
   'treat.smokingAdvice': 'הדרכה להפחתת עישון',
   'treat.rehabSheet': 'דף תרגילי שיקום',
   'treat.hygieneAdvice': 'הדרכה להיגיינה ולמניעת הדבקה',
+  'treat.scratchAdvice': 'הדרכה: לא לגרד ולא לשפשף',
+  'treat.footAdvice': 'הדרכה: לייבש את הרגליים ולהחליף גרביים',
+  'treat.nailAdvice': 'הדרכה: גזירת ציפורניים ישרה ונעל רחבה',
+  'treat.earAdvice': 'הדרכה: אוזן יבשה, בלי מקלונים',
+  'treat.noseAdvice': 'הדרכה: לא לחטט ולא לקנח חזק',
+  'treat.lensAdvice': 'הדרכה: בלי עדשות מגע',
+  'treat.noiseAdvice': 'הדרכה: להתרחק מרעש חזק',
+  'treat.bladderAdvice': 'הדרכה: לא להתאפק בשירותים',
+  'treat.fiberAdvice': 'הדרכה: יותר סיבים, פירות וירקות',
+  'treat.refluxAdvice': 'הדרכה: ארוחות קטנות, ולא לשכב אחרי אוכל',
+  'treat.elevation': 'הרמת הגפה',
+  'treat.gauzePressure': 'לחץ עם גזה לעצירת דימום',
+  'treat.toothSaving': 'שמירת שן שנפלה בחלב או בסליין',
+  'treat.borderMarking': 'סימון גבול האודם בעט',
+  'treat.warming': 'חימום מקומי עדין',
   'treat.restExemption': 'פטור קצר ממאמץ',
   'treat.shoeExemption': 'פטור מנעליים סגורות',
   'treat.nosePressure': 'לחיצה על האף, ראש קדימה',
@@ -69,7 +84,7 @@ export const reliefOf = (id: TreatmentId): TreatmentClass | undefined => (isPain
 export const treatmentGroups: readonly { label: string; onTable?: true; treatments: readonly TreatmentId[] }[] = [
   {
     label: 'תמיכה וטיפול מקומי',
-    treatments: ['treat.rest', 'treat.monitoring', 'treat.oralFluids', 'treat.nilByMouth', 'treat.cooling', 'treat.oxygen', 'treat.activity', 'treat.immobilization', 'treat.nosePressure'],
+    treatments: ['treat.rest', 'treat.monitoring', 'treat.oralFluids', 'treat.nilByMouth', 'treat.cooling', 'treat.oxygen', 'treat.activity', 'treat.immobilization', 'treat.elevation', 'treat.warming', 'treat.nosePressure', 'treat.gauzePressure', 'treat.toothSaving', 'treat.borderMarking'],
   },
   {
     label: 'שולחן התרופות',
@@ -81,7 +96,14 @@ export const treatmentGroups: readonly { label: string; onTable?: true; treatmen
       'treat.epinephrine', 'treat.inhaler', 'treat.aspirin', 'treat.oralGlucose', 'treat.intravenousAccess',
     ],
   },
-  { label: 'הדרכה ופטורים', treatments: ['treat.hygieneAdvice', 'treat.dietAdvice', 'treat.smokingAdvice', 'treat.rehabSheet', 'treat.restExemption', 'treat.shoeExemption'] },
+  {
+    label: 'הדרכות',
+    treatments: [
+      'treat.hygieneAdvice', 'treat.scratchAdvice', 'treat.footAdvice', 'treat.nailAdvice', 'treat.earAdvice', 'treat.noseAdvice', 'treat.lensAdvice', 'treat.noiseAdvice',
+      'treat.bladderAdvice', 'treat.dietAdvice', 'treat.fiberAdvice', 'treat.refluxAdvice', 'treat.smokingAdvice', 'treat.rehabSheet',
+    ],
+  },
+  { label: 'פטורים', treatments: ['treat.restExemption', 'treat.shoeExemption'] },
 ];
 
 /**
@@ -108,7 +130,7 @@ export const needsConsultation = (treatment: TreatmentId, level: TrainingLevel) 
   !isWithinScope(treatment, level) && isWithinScope(treatment, level, true);
 
 export const dispositions = {
-  'refer.none': 'שחרור ללא הפניה',
+  'refer.none': 'שחרור עם הסבר מתי לחזור, ללא הפניה',
   'refer.routine': 'תור רגיל לרופא',
   'refer.within24h': 'רופא תוך 24 שעות',
   'refer.urgent': 'הפניה דחופה לרופא או למיון',

@@ -437,7 +437,13 @@ function WoundCare({ progress, appearance }: SceneProps) {
 }
 
 /** A cool pack over a cloth, so it never touches bare skin. */
-function LocalCooling({ progress, appearance }: SceneProps) {
+function ColdPack(props: SceneProps) {
+  return <LocalPack {...props} pack={<CoolPack wide />} />;
+}
+function WarmPack(props: SceneProps) {
+  return <LocalPack {...props} pack={<><Rect x={66} y={88} width={68} height={24} rx={8} fill="#E8743B" {...inked} /><Path d="M84 106q-5-6 0-11M100 106q-5-6 0-11M116 106q-5-6 0-11" {...detail} stroke="#FFFFFF" strokeWidth={3} /></>} />;
+}
+function LocalPack({ progress, appearance, pack }: SceneProps & { pack: ReactElement }) {
   const { limb, x, y } = limbOf(appearance);
   return (
     <Stage>
@@ -446,7 +452,7 @@ function LocalCooling({ progress, appearance }: SceneProps) {
         <Path d="M60 84q40-10 80 0v32q-40 10-80 0z" fill="#FFFFFF" {...inked} />
         <Path d="M68 90v24M132 90v24" {...detail} stroke={clinic.highlight} strokeWidth={3} />
       </Moving>
-      <Moving progress={progress} at={[0, 0.35, 0.6, 1]} x={[x, x, x, x]} y={[-40, -40, y - 4, y - 4]}><CoolPack wide /></Moving>
+      <Moving progress={progress} at={[0, 0.35, 0.6, 1]} x={[x, x, x, x]} y={[-40, -40, y - 4, y - 4]}>{pack}</Moving>
       <Moving progress={progress} at={[0, 0.35, 0.6, 0.8, 1]} x={[x + 20, x + 20, x + 20, x + 20, 230]} y={[-20, -20, y + 8, y + 8, 200]}><GloveHand /></Moving>
     </Stage>
   );
@@ -598,6 +604,73 @@ const cigarette = <Path d="M66 92h50v12H66zM116 92h16v12h-16zM136 84q8-10 0-20" 
 const meal = <Path d="M70 92h60q-4 26-30 26t-30-26zM86 84q-6-8 0-16M100 84q-6-8 0-16M114 84q-6-8 0-16" {...detail} strokeWidth={5} />;
 const exercise = <Path d="M74 74h.1M74 84v22l-10 18M74 106l20-2 6 20M74 92l22-4M112 76v40M112 76l8 8M112 76l-8 8" {...detail} strokeWidth={5} />;
 
+const scratch = <Path d="M78 116V86q0-6 6-6t6 6V72q0-6 6-6t6 6v-2q0-6 6-6t6 6v8q0-5 5-5t5 5v20q0 18-18 18z" {...detail} strokeWidth={5} />;
+const sock = <Path d="M86 58h26v30l18 10q10 6 4 16-4 6-12 4l-30-8q-8-2-8-12zM86 70h26" {...detail} strokeWidth={5} />;
+const nail = <Path d="M76 118V82q0-24 24-24t24 24v36M86 92V74h28v18q-14 6-28 0zM80 66h40" {...detail} strokeWidth={5} />;
+const cottonBud = <Path d="M72 112L128 68M70 114q-6-2-4-8t10-4q4 4 2 8t-8 4zM130 66q6 2 4 8t-10 4q-4-4-2-8t8-4z" {...detail} strokeWidth={5} />;
+const nose = <Path d="M104 58c2 18-20 28-18 42 0 10 12 12 20 8 6 4 16 2 14-8M98 106v12" {...detail} strokeWidth={5} />;
+const lens = <Path d="M66 90q34-34 68 0-34 34-68 0zM88 90a12 12 0 1 0 24 0 12 12 0 1 0-24 0" {...detail} strokeWidth={5} />;
+const loudspeaker = <Path d="M70 82h14l20-16v48L84 98H70zM114 78q8 12 0 24M124 70q14 20 0 40" {...detail} strokeWidth={5} />;
+const clock = <Path d="M74 90a26 26 0 1 0 52 0 26 26 0 1 0-52 0M100 74v16l12 8" {...detail} strokeWidth={5} />;
+const apple = <Path d="M100 74c-22-12-32 8-26 24 6 18 16 22 26 16 10 6 20 2 26-16 6-16-4-36-26-24zM100 74q0-12 10-16" {...detail} strokeWidth={5} />;
+
+/** A pillow goes under the limb. */
+function Elevation({ progress, appearance }: SceneProps) {
+  const { limb } = limbOf(appearance);
+  return (
+    <Stage>
+      <Moving progress={progress} at={[0, 0.2, 0.6, 1]} x={[100, 100, 100, 100]} y={[130, 130, 72, 72]}>{limb}</Moving>
+      <Moving progress={progress} at={[0, 0.25, 0.6, 1]} x={[100, 100, 100, 100]} y={[190, 190, 100, 100]}>
+        <Rect x={4} y={148} width={192} height={60} rx={24} fill="#FFFFFF" {...inked} />
+        <Path d="M26 166q20-8 40 0M134 166q20-8 40 0" {...detail} />
+      </Moving>
+    </Stage>
+  );
+}
+
+/** Steady pressure on a pad. Shown without the body, since the place differs. */
+function GauzePressure({ progress }: SceneProps) {
+  return (
+    <Stage>
+      <Drawing>
+        <Rect x={40} y={104} width={120} height={60} rx={10} fill="#FFFFFF" {...inked} />
+        <Path d="M56 104v60M76 104v60M96 104v60M116 104v60M136 104v60M40 124h120M40 144h120" {...detail} strokeOpacity={0.3} />
+      </Drawing>
+      <Moving progress={progress} at={[0, 0.3, 0.45, 0.6, 0.75, 1]} x={[190, 104, 104, 104, 104, 104]} y={[-20, 116, 122, 118, 122, 120]}><GloveHand /></Moving>
+    </Stage>
+  );
+}
+
+/** Held by its crown and placed in a cup, so that the root does not dry. */
+function ToothSaving({ progress }: SceneProps) {
+  return (
+    <Stage>
+      <Drawing><Path d="M52 84h96l-10 96H62z" fill="#FFFFFF" fillOpacity={0.5} {...inked} /></Drawing>
+      <Moving progress={progress} at={[0, 0.3, 0.6, 1]} x={[150, 100, 100, 100]} y={[10, 30, 128, 128]}>
+        <Path d="M84 84q16-8 32 0c6 10-2 18-4 26l-4 20q-4 4-6-4l-2-12-2 12q-2 8-6 4l-4-20c-2-8-10-16-4-26z" fill="#FFFDF5" {...inked} strokeWidth={3} />
+      </Moving>
+      <Drawing><Path d="M56 112h88l-7 66H63z" fill="#F7FBFF" fillOpacity={0.7} {...inked} strokeWidth={2.5} /></Drawing>
+    </Stage>
+  );
+}
+
+/** A dashed line on the skin. What is inside it is not shown, so it says nothing about the patient. */
+function BorderMarking({ progress, appearance }: SceneProps) {
+  const { limb, x, y } = limbOf(appearance);
+  const shown = useAnimatedProps(() => ({ opacity: interpolate(progress.get(), [0.25, 0.85], [0, 1], 'clamp') }));
+  return (
+    <Stage>
+      <Drawing>
+        {limb}
+        <AnimatedEllipse cx={x} cy={y} rx={26} ry={15} {...detail} stroke="#2F55C8" strokeWidth={4} strokeDasharray="7 6" animatedProps={shown} />
+      </Drawing>
+      <Moving progress={progress} at={[0, 0.2, 0.35, 0.5, 0.65, 0.85, 1]} x={[210, x - 26, x, x + 26, x, x - 26, 220]} y={[-20, y, y - 15, y, y + 15, y, -20]}>
+        <Path d="M100 100l8-18 42-50 14 12-42 50z" fill="#2F55C8" {...inked} strokeWidth={3} />
+      </Moving>
+    </Stage>
+  );
+}
+
 /** A page of advice that is explained line by line. */
 function leaflet(icon: ReactElement, crossed = false): Scene {
   return function Leaflet({ progress }) {
@@ -658,6 +731,16 @@ export const treatmentScenes: Record<TreatmentId, Scene> = {
   'treat.dietAdvice': leaflet(meal),
   'treat.smokingAdvice': leaflet(cigarette, true),
   'treat.rehabSheet': leaflet(exercise),
+  'treat.scratchAdvice': leaflet(scratch, true),
+  'treat.footAdvice': leaflet(sock),
+  'treat.nailAdvice': leaflet(nail),
+  'treat.earAdvice': leaflet(cottonBud, true),
+  'treat.noseAdvice': leaflet(nose, true),
+  'treat.lensAdvice': leaflet(lens, true),
+  'treat.noiseAdvice': leaflet(loudspeaker, true),
+  'treat.bladderAdvice': leaflet(clock),
+  'treat.fiberAdvice': leaflet(apple),
+  'treat.refluxAdvice': leaflet(meal),
   'treat.intravenousAccess': IntravenousAccess,
   'treat.oxygen': Oxygen,
   'treat.inhaler': Inhaler,
@@ -673,7 +756,12 @@ export const treatmentScenes: Record<TreatmentId, Scene> = {
   'treat.activity': Activity,
   'treat.rinsing': Rinsing,
   'treat.woundCare': WoundCare,
-  'treat.localCooling': LocalCooling,
+  'treat.localCooling': ColdPack,
+  'treat.warming': WarmPack,
+  'treat.elevation': Elevation,
+  'treat.gauzePressure': GauzePressure,
+  'treat.toothSaving': ToothSaving,
+  'treat.borderMarking': BorderMarking,
   'treat.painGel': cream('#4A90D9', '#D8F1FB'),
   'treat.antifungal': cream('#3C9D5D', '#FFFFFF'),
   'treat.soothingLotion': cream('#F4A6B7', '#F9CBD5'),

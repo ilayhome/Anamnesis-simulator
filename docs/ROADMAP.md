@@ -32,6 +32,8 @@ Each phase ends with a stop for the owner's approval.
   study cards for 14 complaints, and an animated table with only the medicines that a medic may give, an emergency drawer and supplies.
 - [x] **Seeing the case:** animated close-ups of what an examination found, an illustration of every diagnosis
   in the debriefing, and two presses to skip an animation.
+- [x] **Better conversations:** freely worded and follow-up questions, "did you mean…?", credit for what was
+  measured or examined, specific advice in every case, and the inside of the body during the key examination.
 - [ ] **5. Backend:** Supabase, sign-in, hidden case data moved to the server
 - [ ] **6. AI patient:** server-side Claude API (paid; needs explicit approval)
 - [ ] **7. More game modes and store release** (needs explicit approval)

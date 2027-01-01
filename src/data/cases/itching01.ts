@@ -1,4 +1,5 @@
 import { medicalTerms } from '@/data/medicalTerms';
+import { usualAdvice } from '@/data/usualAdvice';
 import type { MedicalCase } from '@/types/medicalCase';
 
 /**
@@ -66,7 +67,7 @@ export const itching01: MedicalCase = {
       palpitations: 'כן, הלב דופק מהר.',
       injury: 'לא, לא קיבלתי מכה.',
       previousEpisodes: 'פעם הייתה לי פריחה קלה אחרי גלידת אגוזים, אבל אף פעם לא ככה.',
-      exposure: 'לא, אף אחד סביבי לא חולה.',
+      exposure: 'לא, אף אחד סביבי לא מרגיש ככה.',
       medicalHistory: 'אני בריאה, אין לי מחלות.',
       medications: 'אני לא לוקחת תרופות.',
       allergies: 'לא אובחנתי אף פעם. היה לי פעם גירוד אחרי גלידת אגוזים, ולא בדקתי את זה.',
@@ -134,6 +135,7 @@ export const itching01: MedicalCase = {
     ],
     redFlags: ['נפיחות בשפתיים ובלשון', 'צרידות וצפצופים', 'לחץ דם נמוך ודופק מהיר', 'החמרה תוך דקות אחרי חשיפה'],
     treatments: {
+      ...usualAdvice,
       'treat.nilByMouth': { verdict: 'acceptable', rationale: 'סביר כשהבליעה קשה והגרון נפוח.' },
       'treat.rest': { verdict: 'appropriate', rationale: 'תנוחה נוחה לנשימה, בלי לקום ובלי ללכת. קימה פתאומית מסוכנת כשלחץ הדם נמוך.' },
       'treat.monitoring': { verdict: 'appropriate', rationale: 'התסמינים עלולים לחזור גם אחרי שיפור.' },
@@ -191,8 +193,7 @@ export const itching01: MedicalCase = {
       { id: 'examination.airway', category: 'examination', points: 6, description: 'בדיקת פה ולוע', satisfiedByAny: ['exam.throat'] },
       { id: 'examination.skin', category: 'examination', points: 4, description: 'בדיקת העור', satisfiedByAny: ['exam.skin'] },
       { id: 'examination.lungs', category: 'examination', points: 5, description: 'האזנה לריאות', satisfiedByAny: ['exam.lungAuscultation'] },
-      { id: 'diagnosis.primary', category: 'diagnosis', points: 14, description: 'אנפילקסיס', satisfiedByAny: ['diagnosis.correct'], partial: { satisfiedByAny: ['diagnosis.partial'], points: 7 } },
-      { id: 'diagnosis.differential', category: 'diagnosis', points: 6, description: 'שתי אבחנות מבדלות סבירות', satisfiedByAny: ['differential.two'], partial: { satisfiedByAny: ['differential.one'], points: 3 } },
+      { id: 'diagnosis.primary', category: 'diagnosis', points: 20, description: 'אנפילקסיס', satisfiedByAny: ['diagnosis.correct'], partial: { satisfiedByAny: ['diagnosis.partial'], points: 10 } },
       { id: 'management.epinephrine', category: 'management', points: 11, description: 'אפינפרין', satisfiedByAny: ['treat.epinephrine'], critical: true },
       { id: 'management.referral', category: 'management', points: 8, description: 'פינוי מיידי', satisfiedByAny: ['refer.immediate'], partial: { satisfiedByAny: ['refer.urgent'], points: 4 }, critical: true },
       { id: 'management.oxygen', category: 'management', points: 3, description: 'מתן חמצן', satisfiedByAny: ['treat.oxygen'] },

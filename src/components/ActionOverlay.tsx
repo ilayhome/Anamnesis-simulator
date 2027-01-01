@@ -30,8 +30,8 @@ interface Props {
   /** A short beep and vibration at this part of the animation. */
   beepAt?: number;
   note?: string;
-  /** What was found, shown once the drawing reaches it. */
-  reveal?: { at: number; text: string };
+  /** Texts that appear once the drawing reaches them, in order. Each replaces the one before. */
+  reveal?: readonly { at: number; text: string }[];
   /** Draws the action; `progress` runs from 0 to 1. */
   render(progress: SharedValue<number>): ReactNode;
   onSkip(): void;
@@ -41,7 +41,7 @@ interface Props {
 const SKIP_WINDOW_MS = 2000;
 
 /** Covers the panel while a measurement or an examination is performed. Two presses skip it, so it is not missed by accident. */
-export function ActionOverlay({ label, time, sound, beepAt, note, reveal, render, onSkip }: Props) {
+export function ActionOverlay({ label, time, sound, beepAt, note, reveal = [], render, onSkip }: Props) {
   const progress = useSharedValue(0);
   useEffect(() => {
     progress.set(withTiming(1, { duration: time, easing: Easing.linear }));
@@ -70,13 +70,15 @@ export function ActionOverlay({ label, time, sound, beepAt, note, reveal, render
   }, [pressed]);
   const skipLabel = pressed ? he.simulation.skipAgain : he.simulation.skipAnimation;
 
-  const revealTime = reveal && time * reveal.at;
-  const [revealed, setRevealed] = useState(false);
+  const [revealedCount, setRevealedCount] = useState(0);
+  const nextAt = reveal[revealedCount]?.at;
+  const waited = revealedCount > 0 ? reveal[revealedCount - 1].at : 0;
   useEffect(() => {
-    if (revealTime === undefined) return;
-    const timer = setTimeout(() => setRevealed(true), revealTime);
+    if (nextAt === undefined) return;
+    const timer = setTimeout(() => setRevealedCount((count) => count + 1), time * (nextAt - waited));
     return () => clearTimeout(timer);
-  }, [revealTime]);
+  }, [nextAt, waited, time]);
+  const revealed = revealedCount > 0 ? reveal[revealedCount - 1].text : undefined;
 
   // Short screens get a smaller drawing instead of a cut one.
   const [scale, setScale] = useState(1);
@@ -89,7 +91,7 @@ export function ActionOverlay({ label, time, sound, beepAt, note, reveal, render
     >
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${label}. ${revealed && reveal ? `${reveal.text} ` : ''}${skipLabel}`}
+        accessibilityLabel={`${label}. ${revealed ? `${revealed} ` : ''}${skipLabel}`}
         accessibilityLiveRegion="polite"
         onPress={pressed ? onSkip : () => setPressed(true)}
         onLayout={({ nativeEvent }) =>
@@ -104,8 +106,8 @@ export function ActionOverlay({ label, time, sound, beepAt, note, reveal, render
         <View style={styles.track}>
           <Animated.View style={[styles.bar, barStyle]} />
         </View>
-        {revealed && reveal ? (
-          <Text style={[typography.body, styles.centered, styles.found]}>{reveal.text}</Text>
+        {revealed ? (
+          <Text style={[typography.body, styles.centered, styles.found]}>{revealed}</Text>
         ) : (
           note && <Text style={[typography.caption, styles.centered]}>{note}</Text>
         )}

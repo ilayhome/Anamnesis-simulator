@@ -44,6 +44,8 @@ const knee: Problem = {
   },
   redFlags: ['חוסר יכולת לדרוך', 'נפיחות גדולה', 'כאב חזק מאוד', 'חוסר דופק או תחושה בכף הרגל'],
   treatments: {
+    'treat.elevation': ['appropriate', 'הרמת הרגל מפחיתה נפיחות.'],
+    'treat.warming': ['unnecessary', 'חום סמוך לפציעה מגביר את הנפיחות.'],
     'treat.rehabSheet': ['unnecessary', 'קודם בודקים אם יש קרע. תרגילים יתאימו אחרי הבדיקה.'],
     'treat.immobilization': ['appropriate', 'מגביל תנועה עד הבדיקה ומקל על הכאב. לא מנסים ליישר בכוח.'],
     'treat.localCooling': ['appropriate', 'קירור דרך בד סמוך לפציעה מפחית נפיחות.'],
@@ -63,7 +65,7 @@ const knee: Problem = {
   scoring: {
     history: [
       [9, 'בירור מנגנון הפגיעה', ['injury', 'triggers'], true],
-      [6, 'בירור יכולת לדרוך', ['aggravating', 'character']],
+      [6, 'בירור יכולת לדרוך', ['aggravating', 'character', 'exam.general']],
       [5, 'בירור תחושה בכף הרגל', ['neurological']],
       [5, 'בירור אלרגיות או פגיעות קודמות', ['allergies', 'previousEpisodes']],
     ],
@@ -78,7 +80,7 @@ const knee: Problem = {
     management: [
       [6, 'קיבוע', ['treat.immobilization']],
       [3, 'קירור מקומי', ['treat.localCooling']],
-      [3, 'מנוחה בלי דריכה', ['treat.rest']],
+      [3, 'מנוחה בלי דריכה', ['treat.rest', 'treat.elevation']],
       [13, 'הפניה דחופה', ['refer.urgent']],
     ],
     partialReferral: { points: 8, actions: ['refer.immediate', 'refer.within24h'] },
@@ -135,6 +137,7 @@ const legs: Problem = {
   },
   redFlags: ['שתן כהה', 'חולשת שרירים משמעותית', 'נפיחות, שינוי צורה או שטף דם', 'כאב בחזה'],
   treatments: {
+    'treat.warming': ['appropriate', 'חימום עדין ומתיחות קלות מקלים על הכאב.'],
     'treat.painGel': ['appropriate', 'מתאים לכאב מקומי על עור שלם. נותנים לפי הסמכות, אחרי בירור רגישות לתרופות דומות.'],
     'treat.restExemption': ['appropriate', 'פטור של כמה שעות מאפשר לשרירים להתאושש.'],
     'treat.rest': ['appropriate', 'מנוחה, חימום עדין ומתיחות מקלים.'],
@@ -226,6 +229,7 @@ const darkUrine: Problem = {
   },
   redFlags: ['שתן כהה אחרי מאמץ', 'חולשת שרירים משמעותית', 'מיעוט שתן', 'נפיחות קשה של השרירים'],
   treatments: {
+    'treat.elevation': ['acceptable', 'לא מזיק, אבל לא מטפל בבעיה.'],
     'treat.oralFluids': ['appropriate', 'נוזלים מגינים על הכליות. מתחילים מיד, בלי לעכב את הפינוי.'],
     'treat.rest': ['appropriate', 'מפסיקים כל מאמץ.'],
     'treat.monitoring': ['appropriate', 'הדופק ולחץ הדם עלולים להשתנות.'],
@@ -313,10 +317,11 @@ const burning: Problem = {
   },
   redFlags: ['דם בשתן', 'חום גבוה או צמרמורות', 'כאב במותן', 'בחילה או הקאה'],
   treatments: {
+    'treat.bladderAdvice': ['appropriate', 'לא להתאפק, ולשתות הרבה. זה שוטף את דרכי השתן.'],
     'treat.oralFluids': ['appropriate', 'שתייה מרובה שוטפת את דרכי השתן.'],
     'treat.restExemption': ['appropriate', 'פטור קצר מאפשר שתייה וגישה לשירותים עד הבדיקה של הרופא.'],
     'treat.rest': ['acceptable', 'לא מזיק, אבל שתייה חשובה יותר.'],
-    'treat.hygieneAdvice': ['appropriate', 'לא להתאפק, בגדי כותנה והיגיינה מפחיתים את הסיכוי שזה יחזור.'],
+    'treat.hygieneAdvice': ['appropriate', 'בגדי כותנה והיגיינה מפחיתים את הסיכוי שזה יחזור.'],
     'treat.antifungal': ['unnecessary', 'צריבה בלי גירוד לא מתאימה לפטרייה, והטיפול הוא החלטה של רופא.'],
     'treat.analgesia': ['acceptable', 'אפשר לפי הסמכות. הטיפול בגורם הוא של הרופא.'],
   },
@@ -346,7 +351,7 @@ const burning: Problem = {
     management: [
       [6, 'שתייה מרובה', ['treat.oralFluids']],
       [3, 'פטור קצר ממאמץ', ['treat.restExemption']],
-      [3, 'הדרכה למניעה', ['treat.hygieneAdvice']],
+      [3, 'הדרכה למניעה', ['treat.bladderAdvice', 'treat.hygieneAdvice']],
       [13, 'הפניה לרופא תוך יממה', ['refer.within24h']],
     ],
     partialReferral: { points: 9, actions: ['refer.urgent'] },
@@ -401,6 +406,7 @@ const stinging: Problem = {
   },
   redFlags: ['כל צריבה בשתן אצל גבר', 'דם בשתן', 'כאב באשכים', 'חום גבוה, צמרמורות או כאב במותן'],
   treatments: {
+    'treat.bladderAdvice': ['acceptable', 'עצה טובה, אבל לא מחליפה את ההפניה הדחופה.'],
     'treat.oralFluids': ['appropriate', 'שתייה מקלה ושוטפת, בלי לעכב את ההפניה.'],
     'treat.hygieneAdvice': ['acceptable', 'היגיינה והימנעות מיחסי מין עד הבירור הן עצה טובה.'],
     'treat.rest': ['acceptable', 'לא מזיק עד הבדיקה.'],

@@ -72,7 +72,6 @@ const CONDITIONS = { stable: 'יציב', worse: 'החמרה', better: 'שיפו�
 const DIFFICULTIES = { beginner: 'מתחילים', intermediate: 'בינוני', advanced: 'מתקדם' };
 const DIAGNOSIS_CRITERIA = {
   'diagnosis.correct': 'אבחנה נכונה', 'diagnosis.partial': 'אבחנה כללית מדי',
-  'differential.one': 'אבחנה מבדלת אחת', 'differential.two': 'שתי אבחנות מבדלות',
 };
 const missing = topicIds.filter((id) => !TOPICS[id]);
 if (missing.length) throw new Error(`Missing topic labels: ${missing}`);

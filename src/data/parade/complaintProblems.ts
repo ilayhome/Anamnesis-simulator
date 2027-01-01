@@ -137,6 +137,7 @@ const bloody: Problem = {
   },
   redFlags: ['דם בצואה', 'שלשול יותר משלושה ימים', 'ירידה במשקל', 'שלשול שמעיר משינה', 'מחלת מעי במשפחה'],
   treatments: {
+    'treat.fiberAdvice': ['unnecessary', 'בשלשול דווקא צריך פחות סיבים.'],
     'treat.oralFluids': ['appropriate', 'מחליפה את הנוזלים שאובדים.'],
     'treat.monitoring': ['appropriate', 'דופק ולחץ דם מראים אם אובדים הרבה נוזלים או דם.'],
     'treat.dietAdvice': ['acceptable', 'אפשר להקל, אבל זה לא מסביר את הדם.'],
@@ -222,6 +223,7 @@ const hives: Problem = {
   },
   redFlags: ['קוצר נשימה או צפצופים', 'נפיחות בפנים, בשפתיים או בלשון', 'שינוי בקול או מחנק', 'הקאות או שלשול', 'סחרחורת או ירידה בלחץ הדם'],
   treatments: {
+    'treat.scratchAdvice': ['appropriate', 'גירוד מגרה את העור ומחמיר את הפריחה.'],
     'treat.monitoring': ['appropriate', 'בשעות הראשונות התגובה עלולה להחמיר, ולכן עוקבים מקרוב.'],
     'treat.soothingLotion': ['appropriate', 'מרגיע את הגירוד, על עור שלם.'],
     'treat.localCooling': ['acceptable', 'קירור דרך בד מקל על הגירוד.'],
@@ -488,6 +490,8 @@ const shoulder: Problem = {
   },
   redFlags: ['שינוי בצורת הכתף', 'נימול או חולשה ביד', 'חוסר דופק בשורש כף היד'],
   treatments: {
+    'treat.elevation': ['unnecessary', 'מקבעים במנח הקיים ולא מזיזים את היד.'],
+    'treat.warming': ['unnecessary', 'חום סמוך לפציעה מגביר את הנפיחות.'],
     'treat.immobilization': ['appropriate', 'מקבעים במנח שבו היד נמצאת. לא מנסים להחזיר את הכתף למקום.'],
     'treat.analgesia': ['appropriate', 'הכאב חזק. נותנים לפי הסמכות ואחרי בירור אלרגיות, בלי לעכב את הפינוי.'],
     'treat.monitoring': ['acceptable', 'בודקים שוב דופק ותחושה אחרי הקיבוע.'],
@@ -592,7 +596,7 @@ const stairs: Problem = {
     history: [
       [8, 'שלילת חבלה', ['injury'], true],
       [6, 'בירור נפיחות או שינוי צורה', ['swelling', 'deformity']],
-      [6, 'בירור הליכה ויכולת לדרוך', ['weightBearing']],
+      [6, 'בירור הליכה ויכולת לדרוך', ['weightBearing', 'exam.general']],
       [5, 'בירור שינוי בעומס', ['triggers', 'onset']],
     ],
     vitals: [
@@ -660,10 +664,11 @@ const lens: Problem = {
   },
   redFlags: ['עדשות מגע', 'ירידה בראייה', 'רגישות לאור', 'כאב חזק', 'כתם על הקרנית'],
   treatments: {
+    'treat.lensAdvice': ['appropriate', 'לא מרכיבים עדשות, ושומרים את העדשה והקופסה להראות לרופא.'],
+    'treat.scratchAdvice': ['appropriate', 'שפשוף עלול להעמיק את הפגיעה בקרנית.'],
     'treat.antiseptic': ['unsafe', 'חומר חיטוי לעור פוגע בקרנית.'],
     'treat.rinsing': ['acceptable', 'שטיפה עדינה לא מזיקה, אבל היא לא הטיפול ולא מעכבים בגללה.'],
     'treat.rest': ['acceptable', 'חדר חשוך מקל. לא מחזירים את העדשות.'],
-    'treat.hygieneAdvice': ['appropriate', 'לא מרכיבים עדשות, לא משפשפים, ושומרים את העדשה והקופסה להראות לרופא.'],
     'treat.analgesia': ['acceptable', 'אפשר להקל לפי הסמכות, בלי לעכב את ההפניה.'],
     'treat.woundCare': ['unnecessary', 'לא חובשים עין עם חשד לזיהום.'],
   },
@@ -690,7 +695,7 @@ const lens: Problem = {
       [4, 'בדיקת אישונים', ['exam.pupils']],
     ],
     management: [
-      [9, 'הדרכה: בלי עדשות ובלי שפשוף', ['treat.hygieneAdvice']],
+      [9, 'הדרכה: בלי עדשות מגע', ['treat.lensAdvice']],
       [16, 'הפניה דחופה לרופא', ['refer.urgent'], true],
     ],
     partialReferral: { points: 8, actions: ['refer.immediate', 'refer.within24h'] },
@@ -743,6 +748,7 @@ const ribs: Problem = {
   },
   redFlags: ['כאב במאמץ', 'הקרנה ליד, ללסת או לגב', 'קוצר נשימה, הזעה או דפיקות לב', 'איבוד הכרה', 'מחלת חום בשבועות האחרונים'],
   treatments: {
+    'treat.warming': ['acceptable', 'חימום עדין מרפה את השריר ומקל.'],
     'treat.analgesia': ['appropriate', 'מקל על הכאב. בוחרים תרופה שאין אליה אלרגיה.'],
     'treat.dipyrone': ['unsafe', 'יש אלרגיה ידועה לתרופה הזאת, עם נפיחות בשפתיים.'],
     'treat.rest': ['appropriate', 'הפסקה קצרה מאימוני כוח.'],
@@ -762,7 +768,7 @@ const ribs: Problem = {
       [6, 'בירור קוצר נשימה', ['chestBreathing'], true],
       [5, 'בירור הקרנה', ['radiation']],
       [4, 'בירור כאב במאמץ', ['aggravating']],
-      [4, 'בירור רגישות בלחיצה', ['touchPain']],
+      [4, 'בירור רגישות בלחיצה', ['touchPain', 'exam.general']],
       [6, 'בירור אלרגיות לפני מתן תרופה', ['allergies'], true],
     ],
     vitals: [
@@ -831,6 +837,8 @@ const ringing: Problem = {
   },
   redFlags: ['ירידה בשמיעה אחרי רעש', 'צפצוף שלא עובר', 'סחרחורת', 'הפרשה או דם מהאוזן'],
   treatments: {
+    'treat.noiseAdvice': ['appropriate', 'בלי מטווח, מוזיקה חזקה או מכונות עד הבדיקה. רעש נוסף עלול להחמיר את הנזק.'],
+    'treat.earAdvice': ['appropriate', 'לא מכניסים כלום לאוזן לפני שיודעים שעור התוף שלם.'],
     'treat.rest': ['appropriate', 'מנוחה משמיעתית: מתרחקים מכל רעש.'],
     'treat.restExemption': ['appropriate', 'לא חוזרים למטווח או לרעש עד בדיקה של רופא.'],
     'treat.rinsing': ['unsafe', 'ייתכן קרע בעור התוף. לא שוטפים את האוזן.'],
@@ -847,7 +855,7 @@ const ringing: Problem = {
     history: [
       [10, 'בירור חשיפה לרעש', ['loudNoise', 'triggers'], true],
       [7, 'בירור שמיעה וצפצופים', ['ears']],
-      [4, 'בירור הפרשה או דם', ['discharge']],
+      [4, 'בירור הפרשה או דם', ['discharge', 'exam.ears']],
       [4, 'בירור סחרחורת', ['generalSymptoms']],
     ],
     vitals: [
@@ -859,7 +867,7 @@ const ringing: Problem = {
       [5, 'התרשמות כללית', ['exam.general']],
     ],
     management: [
-      [9, 'הרחקה מרעש', ['treat.rest', 'treat.restExemption']],
+      [9, 'הרחקה מרעש', ['treat.noiseAdvice', 'treat.restExemption']],
       [16, 'הפניה דחופה לרופא', ['refer.urgent'], true],
     ],
     partialReferral: { points: 9, actions: ['refer.within24h'] },
@@ -1003,6 +1011,8 @@ const twisted: Problem = {
   },
   redFlags: ['רגישות על העצם', 'חוסר יכולת לדרוך', 'שינוי צורה', 'חוסר דופק או תחושה בכף הרגל'],
   treatments: {
+    'treat.elevation': ['appropriate', 'הרמת הרגל מפחיתה נפיחות.'],
+    'treat.warming': ['unnecessary', 'חום סמוך לפציעה מגביר את הנפיחות.'],
     'treat.immobilization': ['appropriate', 'מקבעים בלי ליישר, ובודקים דופק ותחושה לפני ואחרי.'],
     'treat.localCooling': ['appropriate', 'קירור דרך בד והרמה מפחיתים נפיחות.'],
     'treat.analgesia': ['appropriate', 'הכאב חזק. נותנים לפי הסמכות ואחרי בירור אלרגיות.'],
@@ -1020,7 +1030,7 @@ const twisted: Problem = {
   },
   scoring: {
     history: [
-      [8, 'בירור יכולת לדרוך', ['weightBearing'], true],
+      [8, 'בירור יכולת לדרוך', ['weightBearing', 'exam.general'], true],
       [7, 'בירור מנגנון הפגיעה', ['injury']],
       [5, 'בירור מיקום מדויק', ['location', 'touchPain']],
       [5, 'בירור נימול', ['neurological']],

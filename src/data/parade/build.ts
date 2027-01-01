@@ -1,3 +1,4 @@
+import { usualAdvice } from '@/data/usualAdvice';
 import type { ExaminationId } from '@/engine/clinicalActions';
 import type { DispositionId, PainReliefId, TreatmentClass, TreatmentId } from '@/engine/managementActions';
 import type { BaseTopicId, TopicId } from '@/engine/topics';
@@ -84,7 +85,7 @@ const healthyAnswers: Omit<Record<BaseTopicId, string>, 'chiefComplaint' | 'onse
   progress: 'אותו דבר כמו קודם.',
   injury: 'לא, לא נפלתי ולא קיבלתי מכה.',
   previousEpisodes: 'לא, אף פעם לא היה לי כזה דבר.',
-  exposure: 'לא, אף אחד סביבי לא חולה.',
+  exposure: 'לא, אף אחד סביבי לא מרגיש ככה.',
   medicalHistory: 'אני {בריא|בריאה}, אין לי מחלות.',
   medications: 'אני לא {לוקח|לוקחת} תרופות קבועות.',
   allergies: 'לא, אין לי אלרגיות שאני {יודע|יודעת} עליהן.',
@@ -130,7 +131,7 @@ const healthyExamination: Record<ExaminationId, string> = {
   'exam.jointRange': 'טווחי תנועה מלאים.',
 };
 
-const usualTreatments: Record<Exclude<TreatmentId, PainReliefId> | TreatmentClass, Assessment> = {
+const usualTreatments: Record<Exclude<TreatmentId, PainReliefId | keyof typeof usualAdvice> | TreatmentClass, Assessment> = {
   'treat.nilByMouth': ['unnecessary', 'אין חשד למצב שדורש ניתוח או הרדמה.'],
   'treat.rest': ['acceptable', 'לא מזיק, אבל לא מחליף את הטיפול העיקרי.'],
   'treat.monitoring': ['acceptable', 'סביר. המדדים יציבים, ומספיקה מדידה חוזרת אם משהו משתנה.'],
@@ -194,8 +195,7 @@ function scoringOf({ scoring, diagnosis }: Problem): ScoringCriterion[] {
   );
   return [
     ...criteria,
-    { id: 'diagnosis.primary', category: 'diagnosis', points: 14, description: diagnosis.expectedDiagnosis, satisfiedByAny: ['diagnosis.correct'], partial: { satisfiedByAny: ['diagnosis.partial'], points: 7 } },
-    { id: 'diagnosis.differential', category: 'diagnosis', points: 6, description: 'שתי אבחנות מבדלות סבירות', satisfiedByAny: ['differential.two'], partial: { satisfiedByAny: ['differential.one'], points: 3 } },
+    { id: 'diagnosis.primary', category: 'diagnosis', points: 20, description: diagnosis.expectedDiagnosis, satisfiedByAny: ['diagnosis.correct'], partial: { satisfiedByAny: ['diagnosis.partial'], points: 10 } },
   ];
 }
 
@@ -244,7 +244,10 @@ export function buildParadeCase(id: string, problem: Problem, soldier: Soldier, 
         examination: { ...healthyExamination, ...problem.examination },
         ...problem.diagnosis,
         redFlags: problem.redFlags,
-        treatments: assessed<keyof typeof usualTreatments | PainReliefId>({ ...usualTreatments, ...problem.treatments } as Record<TreatmentId | TreatmentClass, Assessment>),
+        treatments: {
+          ...usualAdvice,
+          ...assessed({ ...usualTreatments, ...problem.treatments } as Record<Exclude<TreatmentId, PainReliefId> | TreatmentClass, Assessment>),
+        },
         dispositions: assessed(problem.dispositions),
         scoring: scoringOf(problem),
         conditionChanges: problem.conditionChanges,

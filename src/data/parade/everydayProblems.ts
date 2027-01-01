@@ -42,6 +42,8 @@ const nose: Problem = {
   },
   redFlags: ['דימום שלא נעצר למרות לחיצה', 'מכה באף או בראש', 'תרופה שמדללת דם', 'סחרחורת, חיוורון או דופק מהיר'],
   treatments: {
+    'treat.noseAdvice': ['appropriate', 'לא לחטט ולא לקנח חזק בשעות הקרובות, כדי שהדימום לא יחזור.'],
+    'treat.gauzePressure': ['acceptable', 'גזה סופגת את הדם, אבל מה שעוצר אותו הוא לחיצה על החלק הרך של האף.'],
     'treat.nosePressure': ['appropriate', 'יושבים, הראש נוטה קדימה, לוחצים בלי להפסיק ולבדוק כל רגע, וסופגים בגזה.'],
     'treat.monitoring': ['appropriate', 'מוודאים שהדימום נעצר ושהדופק נשאר תקין.'],
     'treat.localCooling': ['acceptable', 'אפשר להוסיף, אבל הלחיצה היא העיקר.'],
@@ -49,7 +51,6 @@ const nose: Problem = {
     'treat.nasalDrops': ['unnecessary', 'לא טיפול ראשון של חובש בדימום.'],
     'treat.aspirin': ['unsafe', 'מגבירה את הדימום.'],
     'treat.activity': ['unnecessary', 'מאמץ מיד אחרי הדימום עלול לחדש אותו.'],
-    'treat.hygieneAdvice': ['appropriate', 'לא לחטט ולא לקנח חזק בשעות הקרובות.'],
   },
   dispositions: {
     'refer.none': ['appropriate', 'אם הדימום נעצר בלחיצה, אין צורך ברופא. מסבירים מתי לחזור.'],
@@ -131,6 +132,7 @@ const lips: Problem = {
   },
   redFlags: ['כאב, טשטוש או פצע ליד העין', 'שלפוחיות במקום אחר', 'הפרשה, אודם מתפשט או חום', 'התפרצויות שחוזרות'],
   treatments: {
+    'treat.scratchAdvice': ['appropriate', 'לא נוגעים ולא מפוצצים, כדי לא להעביר את הנגיף לעין.'],
     'treat.vaseline': ['unnecessary', 'השפתיים לא רק יבשות: יש שלפוחיות. וזלין לא מטפל בנגיף.'],
     'treat.antiviral': ['appropriate', 'עוזרת יותר כשמתחילים מוקדם. מורחים על השפה בלבד, לפי הסמכות ואחרי בירור אלרגיות והיריון.'],
     'treat.hygieneAdvice': ['appropriate', 'שוטפים ידיים אחרי מגע, לא נוגעים בעיניים, לא מפוצצים ולא חולקים כוסות.'],
@@ -217,6 +219,7 @@ const loose: Problem = {
   },
   redFlags: ['סימני התייבשות', 'דם ביציאה', 'הקאות או חום', 'משך של יותר מיממה'],
   treatments: {
+    'treat.fiberAdvice': ['unnecessary', 'בשלשול דווקא צריך פחות סיבים.'],
     'treat.dietAdvice': ['appropriate', 'אוכל קל, ופחות פירות, ירקות ודגנים מלאים עד שזה עובר.'],
     'treat.oralFluids': ['appropriate', 'החזר נוזלים הוא הטיפול העיקרי, גם כשאין התייבשות.'],
     'treat.antidiarrheal': ['appropriate', 'מתאימה כשאין דם, חום או הקאות, אחרי התייעצות עם רופא ובירור אלרגיות.'],
@@ -237,7 +240,7 @@ const loose: Problem = {
   scoring: {
     history: [
       [7, 'שלילת דם ביציאה', ['bleeding'], true],
-      [7, 'שלילת התייבשות: שתייה ושתן', ['hydration', 'urination']],
+      [7, 'שלילת התייבשות: שתייה ושתן', ['hydration', 'urination', 'exam.throat']],
       [6, 'שלילת הקאות או חום', ['nauseaVomiting', 'fever']],
       [5, 'בירור משך ותדירות', ['onset', 'bowel']],
     ],

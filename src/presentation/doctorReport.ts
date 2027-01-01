@@ -1,4 +1,4 @@
-import { examinationIds, examinations, EXAMINATION_ANSWERS, vitalIds, vitals } from '@/engine/clinicalActions';
+import { answeredBy, examinationIds, examinations, vitalIds, vitals } from '@/engine/clinicalActions';
 import { dispositions, treatments } from '@/engine/managementActions';
 import { reportIds } from '@/engine/report';
 import { he } from '@/i18n/he';
@@ -37,12 +37,12 @@ export function reportFacts(patient: PublicCase, session: Session): ReportFact[]
       covers: topics as string[],
     })),
     ...vitalIds.flatMap((id) =>
-      readings[id] === undefined ? [] : [own(id, 'findings', `${vitals[id].label}: ${readings[id]} ${vitals[id].unit}`)],
+      readings[id] === undefined ? [] : [{ id, section: 'findings' as const, text: `${vitals[id].label}: ${readings[id]} ${vitals[id].unit}`, covers: [id, ...answeredBy(id)] }],
     ),
     ...examinationIds.flatMap((id) => {
       const finding = findings[id];
       if (!finding) return [];
-      return [{ id, section: 'findings' as const, text: `${examinations[id].label}: ${finding}`, covers: [id, ...(EXAMINATION_ANSWERS[id] ?? [])] }];
+      return [{ id, section: 'findings' as const, text: `${examinations[id].label}: ${finding}`, covers: [id, ...answeredBy(id)] }];
     }),
     ...(latest ? [own(reportIds.diagnosis, 'assessment', t.suspected(latest.text))] : []),
     ...(givenTreatments.length > 0 || consultedAt !== undefined

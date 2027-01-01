@@ -53,6 +53,8 @@ const ankle: Problem = {
   },
   redFlags: ['חוסר יכולת לדרוך', 'רגישות על העצם או עיוות', 'חוסר דופק או תחושה בכף הרגל'],
   treatments: {
+    'treat.elevation': ['appropriate', 'הרמת הרגל מפחיתה נפיחות.'],
+    'treat.warming': ['unnecessary', 'חום סמוך לפציעה מגביר את הנפיחות.'],
     'treat.rehabSheet': ['appropriate', 'תרגילים הדרגתיים אחרי שהכאב נרגע מורידים את הסיכון לנקע חוזר.'],
     'treat.rest': ['appropriate', 'מנוחה והרמת הרגל מפחיתות נפיחות.'],
     'treat.immobilization': ['appropriate', 'חבישה תומכת או קיבוע מקלים על הכאב ומגנים על הרצועה.'],
@@ -89,7 +91,7 @@ const ankle: Problem = {
     management: [
       [6, 'חבישה תומכת או קיבוע לקרסול', ['treat.immobilization']],
       [4, 'קירור מקומי בהתחלה', ['treat.localCooling']],
-      [3, 'מנוחה והרמת הרגל', ['treat.rest', 'treat.restExemption']],
+      [3, 'מנוחה והרמת הרגל', ['treat.rest', 'treat.elevation', 'treat.restExemption']],
       [4, 'הקלה על הכאב', ['treat.analgesia']],
       [8, 'הפניה לרופא תוך יממה', ['refer.within24h']],
     ],
@@ -277,6 +279,7 @@ const stomach: Problem = {
   },
   redFlags: ['דם בצואה או בהקאה', 'סימני התייבשות', 'כאב שמתמקם ברבע הימני התחתון'],
   treatments: {
+    'treat.fiberAdvice': ['unnecessary', 'בשלשול דווקא צריך פחות סיבים.'],
     'treat.dietAdvice': ['appropriate', 'לוגמים מעט ולעיתים קרובות, וחוזרים לאט לאוכל קל.'],
     'treat.oralFluids': ['appropriate', 'החזר נוזלים בלגימות קטנות הוא הטיפול העיקרי.'],
     'treat.rest': ['appropriate', 'מנוחה עד שיש שיפור.'],
@@ -299,7 +302,7 @@ const stomach: Problem = {
     history: [
       [6, 'בירור שלשול ותדירות', ['bowel']],
       [7, 'שלילת דם בצואה או בהקאה', ['bleeding'], true],
-      [6, 'בירור שתייה ושתן', ['hydration', 'urination']],
+      [6, 'בירור שתייה ושתן', ['hydration', 'urination', 'exam.throat']],
       [6, 'בירור אוכל חשוד או חולים נוספים', ['triggers', 'exposure']],
     ],
     vitals: [
@@ -465,6 +468,7 @@ const back: Problem = {
   },
   redFlags: ['חולשה או נימול ברגליים', 'חוסר שליטה בשתן או בצואה', 'נימול במפשעה', 'חום או חבלה קשה'],
   treatments: {
+    'treat.warming': ['acceptable', 'חימום עדין מרפה את השריר ומקל.'],
     'treat.rehabSheet': ['acceptable', 'תנועה ותרגול קל עוזרים, אחרי שהכאב החד נרגע.'],
     'treat.analgesia': ['appropriate', 'מאפשר להמשיך לזוז. נותנים לפי הסמכות ואחרי בירור אלרגיות.'],
     'treat.painGel': ['appropriate', 'מתאים לכאב שרירי על עור שלם. נותנים לפי הסמכות ואחרי בירור אלרגיות.'],
@@ -549,6 +553,8 @@ const heartburn: Problem = {
   },
   redFlags: ['לחץ בחזה במאמץ או הקרנה ליד', 'קוצר נשימה או הזעה', 'הקאה דמית או צואה שחורה', 'קושי בבליעה'],
   treatments: {
+    'treat.refluxAdvice': ['appropriate', 'ארוחות קטנות, ולא לשכב אחרי אוכל. לא מחליף את הבדיקה של כאב בחזה.'],
+    'treat.fiberAdvice': ['acceptable', 'לא מזיק, אבל לא עוזר לצרבת.'],
     'treat.dietAdvice': ['acceptable', 'ארוחות קטנות ולא סמוך לשינה עוזרות.'],
     'treat.antacid': ['unnecessary', 'כשהצרבת מלווה בכאב בחזה חובש לא מסתפק בתרופה אלא מפנה. הקלה לא שוללת סיבה לבבית.'],
     'treat.rest': ['appropriate', 'מנוחה בישיבה עד ההערכה. שכיבה אחרי אוכל מחמירה.'],
@@ -635,6 +641,8 @@ const bowel: Problem = {
   },
   redFlags: ['הקאות עם בטן תפוחה', 'התחלה אחרי תרופה חדשה', 'חוסר יציאת גזים', 'דם בצואה', 'חום או התנגדות בבטן'],
   treatments: {
+    'treat.fiberAdvice': ['appropriate', 'סיבים ושתייה יחד מרככים את הצואה.'],
+    'treat.bladderAdvice': ['appropriate', 'לא מתאפקים: הולכים לשירותים כשמרגישים צורך.'],
     'treat.dietAdvice': ['unnecessary', 'בעצירות דווקא צריך יותר סיבים, לא פחות.'],
     'treat.oralFluids': ['appropriate', 'שתייה מרככת את הצואה.'],
     'treat.laxative': ['unnecessary', 'אחרי כמה ימים ועם כאב בטן, ההחלטה על תרופה היא של הרופא. החובש מסתפק בטיפול תומך.'],
@@ -667,7 +675,7 @@ const bowel: Problem = {
     ],
     management: [
       [9, 'עידוד שתייה', ['treat.oralFluids']],
-      [6, 'עידוד תנועה', ['treat.activity']],
+      [6, 'עידוד תנועה, סיבים או לא להתאפק', ['treat.activity', 'treat.fiberAdvice', 'treat.bladderAdvice']],
       [10, 'הפניה לרופא תוך יממה', ['refer.within24h']],
     ],
     partialReferral: { points: 6, actions: ['refer.routine'] },
@@ -819,6 +827,10 @@ const foot: Problem = {
   },
   redFlags: ['אודם שמתפשט במהירות או פס אדום', 'חום גבוה או הרגשה כללית רעה', 'כאב חזק מאוד ביחס למראה'],
   treatments: {
+    'treat.elevation': ['appropriate', 'הרמת הרגל מפחיתה נפיחות.'],
+    'treat.borderMarking': ['appropriate', 'סימון הגבול בעט מראה אם האודם מתפשט עד הבדיקה.'],
+    'treat.footAdvice': ['acceptable', 'גרביים יבשים ונעל מתאימה ימנעו את השלפוחית הבאה.'],
+    'treat.warming': ['unnecessary', 'חימום לא מטפל בזיהום.'],
     'treat.antiseptic': ['acceptable', 'חיטוי מתאים, אבל כאן צריך גם חבישה והפניה.'],
     'treat.rest': ['appropriate', 'מורידים עומס מהרגל ומרימים אותה.'],
     'treat.woundCare': ['appropriate', 'חיטוי וחבישה מגינים על הפצע עד הרופא. לא מנקזים שלפוחית מזוהמת.'],
@@ -854,7 +866,7 @@ const foot: Problem = {
     ],
     management: [
       [6, 'חיטוי וחבישה', ['treat.woundCare']],
-      [4, 'הורדת עומס או פטור מנעליים סגורות', ['treat.rest', 'treat.shoeExemption', 'treat.restExemption']],
+      [4, 'הורדת עומס או פטור מנעליים סגורות', ['treat.rest', 'treat.shoeExemption', 'treat.restExemption', 'treat.elevation']],
       [15, 'הפניה דחופה לרופא', ['refer.urgent']],
     ],
     partialReferral: { points: 7, actions: ['refer.within24h'] },
