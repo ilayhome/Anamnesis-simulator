@@ -1,5 +1,5 @@
-import { examinationIds, examinations, vitalIds, vitals } from '@/engine/clinicalActions';
-import { dispositions, treatments } from '@/engine/managementActions';
+import { examinationIds, examinations, vitalIds, vitals, type ExaminationId, type VitalId } from '@/engine/clinicalActions';
+import { dispositions, treatments, type TreatmentId } from '@/engine/managementActions';
 import type { TopicId } from '@/engine/topics';
 import { he } from '@/i18n/he';
 import { noteSections, type NoteSection, type Session, type VisitNote } from '@/state/session';
@@ -16,6 +16,19 @@ export function understoodAnswers({ messages }: Session) {
     else if (topics.length > 0 && !repeated) byAnswer.set(text, { id, question, answer: text, topics });
   }
   return [...byAnswer.values()];
+}
+
+/** The latest thing the player did, for the computer on the desk. Names the action only; results appear in their own sections. */
+export function lastWritten({ log }: Session): string | undefined {
+  const w = he.simulation.written;
+  for (const { method, argument } of [...log].reverse()) {
+    if (method === 'reply') return w.reply((argument as string).trim());
+    if (method === 'measure') return w.measure(vitals[argument as VitalId].label);
+    if (method === 'examine') return w.examine(examinations[argument as ExaminationId].label);
+    if (method === 'diagnose') return w.diagnose(argument as string);
+    if (method === 'treat') return w.treat((argument as TreatmentId[]).map((id) => treatments[id]).join(', '));
+  }
+  return undefined;
 }
 
 /** What the player already knows or chose, as lines for the note. Never anything undiscovered. */

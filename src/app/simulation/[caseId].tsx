@@ -143,7 +143,7 @@ function Simulation({ patient }: { patient: PublicCase }) {
             )
           )}
         </View>
-        <PatientPane patient={patient} session={session} measuring={measuring} compact={keyboardVisible} />
+        <PatientPane patient={patient} session={session} measuring={measuring} compact={keyboardVisible} onOpenNote={() => router.push({ pathname: '/note/[caseId]', params: { caseId: id } })} />
         <SectionTabs active={section} onChange={setSection} />
 
         {confirmingRestart && (

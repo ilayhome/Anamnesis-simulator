@@ -212,3 +212,9 @@ test('a measurement written in the chat is done there, and nothing else is revea
   expect(screen.getByText('122/76')).toBeTruthy();
   expect(screen.queryByText('37.9')).toBeNull();
 });
+
+test("the medic's computer opens the visit note", async () => {
+  await renderRouter('./src/app', { initialUrl: '/simulation/abdominal-pain-01' });
+  await fireEvent.press(await screen.findByLabelText(he.simulation.openNote));
+  expect(screen).toHavePathname('/note/abdominal-pain-01');
+});

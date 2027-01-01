@@ -9,7 +9,7 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
-import Svg, { Circle, Defs, Ellipse, G, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, Defs, Ellipse, G, Line, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import { clinic, detail, INK, INK_EDGE, inked, tone } from '@/components/drawing/comic';
 import { shaded, Shading } from '@/components/drawing/Shading';
@@ -41,6 +41,7 @@ const ARMS_AREA = [126, 0, 236, HEIGHT] as const;
 const HEAD_POSITION = 'translate(182 -2) scale(0.58)';
 /** The dim wall, also shown beside the scene on wide screens. */
 export const WALL = '#3A5A6C';
+const ASIDE = 30;
 const CHAIR = '#3B4754';
 const DESK = '#A9764A';
 
@@ -50,13 +51,11 @@ interface Props {
   talking: boolean;
   /** Treatments that are visible on the patient, such as an oxygen mask. */
   given: readonly TreatmentId[];
-  /** The latest pulse the player measured, for the monitor on the wall. */
-  heartRate?: string;
   height: number;
 }
 
-/** The patient on a chair in the medic's office. Shows posture and given treatments, never a finding, and only a pulse that was already measured. */
-export function PatientScene({ appearance, condition, talking, given, heartRate, height }: Props) {
+/** The patient on a chair, as the medic sees them from the other side of the desk. Shows posture and given treatments, never a finding. */
+export function PatientScene({ appearance, condition, talking, given, height }: Props) {
   const expression: Expression = expressions[appearance.expression[condition]];
   const pose: Pose = poses[appearance.pose[condition]];
   const skin = skinOf(appearance, expression);
@@ -92,11 +91,17 @@ export function PatientScene({ appearance, condition, talking, given, heartRate,
     viewBox: `${x} ${y} ${width} ${height}`,
     style: { position: 'absolute', left: x * scale, top: y * scale } as const,
   });
+  /** A little to the side, so the computer does not hide an arm. */
+  const beside = [StyleSheet.absoluteFill, { transform: [{ translateX: ASIDE * scale }] }];
   const arm = { sway, skin, shirt: appearance.shirt, rash: appearance.rash };
   return (
     <View style={{ width: layer.width, height }}>
       <Svg {...layer}>
-        <Room heartRate={heartRate} />
+        <Room />
+      </Svg>
+
+      <View style={beside}>
+      <Svg {...layer}>
         {/* Back of the office chair, up to the shoulders. */}
         <Shading color={CHAIR} depth={0.5} />
         <Path d="M166 84c2-16 10-22 26-23q48-4 96 0c16 1 24 7 26 23l6 88H160z" fill={shaded(CHAIR)} {...inked} strokeWidth={2.5} />
@@ -135,16 +140,15 @@ export function PatientScene({ appearance, condition, talking, given, heartRate,
         </Svg>
       </Animated.View>
 
-      <View style={StyleSheet.absoluteFill}>
+      </View>
+
+      <Svg {...layer} style={StyleSheet.absoluteFill}>
+        <Desk />
+      </Svg>
+
+      {/* The arms rest on the desk. */}
+      <View style={beside}>
         <Svg {...area(ARMS_AREA)}>
-          {/* Armrests, and the front edge of the seat under the knees. */}
-          <Path d="M146 160v34M334 160v34" {...inked} stroke={tone(CHAIR, -0.3)} strokeWidth={9} />
-          <Rect x={130} y={150} width={34} height={12} rx={6} fill={CHAIR} {...inked} strokeWidth={2.5} />
-          <Rect x={316} y={150} width={34} height={12} rx={6} fill={CHAIR} {...inked} strokeWidth={2.5} />
-          <Rect x={160} y={180} width={160} height={20} rx={8} fill={tone(CHAIR, -0.2)} {...inked} strokeWidth={2} />
-          <Shading color={appearance.trousers} />
-          <Path d="M182 200v-14c0-26 54-26 56 0v14zM242 200v-14c2-26 56-26 56 0v14z" fill={shaded(appearance.trousers)} {...inked} stroke={tone(appearance.trousers, -0.7)} />
-          <Path d="M196 184q14-10 28 0M256 184q14-10 28 0" {...detail} strokeOpacity={0.5} />
           <Arm {...arm} shoulder={[196, 106]} pose={pose.left} by={swayOf('left')} />
           <Arm {...arm} shoulder={[284, 106]} pose={pose.right} by={swayOf('right')} splint={has('treat.immobilization') && appearance.injuredLimb !== 'leg'} />
           {has('treat.intravenousAccess') && <Drip />}
@@ -224,8 +228,8 @@ function Arm({ shoulder: [sx, sy], pose, by: [dx, dy], sway, skin, shirt, rash, 
   );
 }
 
-/** The medic's office. The wave on the screen is always the same, and the number appears only once it was measured. */
-function Room({ heartRate }: { heartRate?: string }) {
+/** The medic's office, behind the patient. */
+function Room() {
   return (
     <>
       <Defs>
@@ -241,11 +245,6 @@ function Room({ heartRate }: { heartRate?: string }) {
       <Rect x={14} y={10} width={110} height={82} rx={3} fill="#BFE3F2" {...inked} strokeWidth={2.5} />
       <Path d="M18 24h102M18 36h102M18 48h102M18 60h102" stroke="#EAF4F8" strokeWidth={6} />
       <Path d="M69 12v78" stroke="#8FA9BA" strokeWidth={3} />
-      {/* Filing cabinet with a plant. */}
-      <Path d="M20 118h92v72H20z" fill="#8FA3AF" {...inked} strokeWidth={2.5} />
-      <Path d="M20 152h92M56 130h20M56 164h20" {...detail} strokeWidth={3} />
-      <Path d="M88 102c-16-2-18-16-16-22 10 2 16 10 16 22zM90 102c0-16 8-24 18-24 2 12-6 24-18 24zM89 102c-6-12-4-24 2-32 8 8 6 22-2 32z" fill="#4E9A5B" {...inked} strokeWidth={2} />
-      <Path d="M78 100h24l-4 18H82z" fill="#C4714B" {...inked} strokeWidth={2} />
       {/* Shelf with folders. A narrow screen cuts off about 30 on each side. */}
       <G transform="translate(-18 0)">
       <Path d="M334 46h132v6H334z" fill={DESK} {...inked} strokeWidth={2} />
@@ -255,16 +254,30 @@ function Room({ heartRate }: { heartRate?: string }) {
       {/* First aid box. */}
       <Rect x={408} y={16} width={44} height={30} rx={4} fill="#E9F0F4" {...inked} strokeWidth={2} />
       <Path d="M426 21h8v6h6v8h-6v6h-8v-6h-6v-8h6z" fill="#2F9E5B" />
-      {/* Desk with a computer. */}
-      <Path d="M404 128h18v18h-18z" fill="#77899A" {...inked} strokeWidth={2} />
-      <Rect x={366} y={62} width={94} height={68} rx={6} fill="#2C3944" {...inked} strokeWidth={2} />
-      <Rect x={372} y={68} width={82} height={54} rx={2} fill="#04141C" />
-      <Path d="M376 102h16l4-5 4 5h6l4-20 6 30 4-10h7l4-5 4 5h13" fill="none" stroke="#3BE8A0" strokeWidth={2} strokeLinejoin="round" />
-      <SvgText x={449} y={81} fontSize={12} fontWeight="700" textAnchor="end" fill="#3BE8A0">{heartRate ?? '--'}</SvgText>
       </G>
-      <Path d="M366 190v-34h114v34z" fill={tone(DESK, -0.25)} {...inked} strokeWidth={2} />
-      <Path d="M354 146h130v11H354z" fill={DESK} {...inked} strokeWidth={2.5} />
-      <Path d="M362 146l4-5h28l-3 5z" fill="#FFFFFF" {...inked} strokeWidth={1.5} />
+      {/* Filing cabinet with a plant. */}
+      <G transform="translate(336 0)">
+      <Path d="M20 118h92v72H20z" fill="#8FA3AF" {...inked} strokeWidth={2.5} />
+      <Path d="M20 152h92M56 130h20M56 164h20" {...detail} strokeWidth={3} />
+      <Path d="M88 102c-16-2-18-16-16-22 10 2 16 10 16 22zM90 102c0-16 8-24 18-24 2 12-6 24-18 24zM89 102c-6-12-4-24 2-32 8 8 6 22-2 32z" fill="#4E9A5B" {...inked} strokeWidth={2} />
+      <Path d="M78 100h24l-4 18H82z" fill="#C4714B" {...inked} strokeWidth={2} />
+      </G>
+    </>
+  );
+}
+
+/** The near side of the desk. The medic's computer stands on its left, drawn by `DeskMonitor`. */
+function Desk() {
+  return (
+    <>
+      <Shading color={DESK} depth={0.35} />
+      <Path d="M-4 160h488v34H-4z" fill={shaded(DESK)} {...inked} strokeWidth={2.5} />
+      <Path d="M0 164h480" stroke={tone(DESK, 0.35)} strokeWidth={2.5} />
+      <Path d="M214 178q60-6 150 0M60 186q90-5 190 1" {...detail} stroke={tone(DESK, -0.35)} strokeOpacity={0.5} strokeWidth={1.5} />
+      {/* Papers and a pen. */}
+      <Path d="M358 184l8-17h46l-4 17z" fill="#FFFFFF" {...inked} strokeWidth={2} />
+      <Path d="M370 172h32M368 177h32" stroke="#9FB2BF" strokeWidth={1.5} />
+      <Path d="M206 184l20-7" {...inked} stroke="#2F6FA8" strokeWidth={4} />
     </>
   );
 }
@@ -272,10 +285,11 @@ function Room({ heartRate }: { heartRate?: string }) {
 function SpeechBubble({ speech }: { speech: SharedValue<number> }) {
   const dots = useAnimatedProps(() => ({ strokeWidth: 5 + speech.get() * 4 }));
   return (
-    <>
+    // On the patient's other side, away from the computer.
+    <G transform="translate(480 0) scale(-1 1)">
       <Path d="M146 10h44a10 10 0 0 1 10 10v14a10 10 0 0 1-10 10h-2l14 12-28-12h-28a10 10 0 0 1-10-10V20a10 10 0 0 1 10-10z" fill="#FFFFFF" {...inked} strokeWidth={3} />
       <AnimatedPath d="M153 27h.1M168 27h.1M183 27h.1" stroke={INK} strokeLinecap="round" animatedProps={dots} />
-    </>
+    </G>
   );
 }
 
@@ -300,8 +314,8 @@ function Drip() {
   const drop = useAnimatedProps(() => ({ cy: 62 + fall.get() * 12, opacity: 1 - fall.get() * 0.5 }));
   return (
     <>
-      <Path d="M350 186V12M330 12h26" {...inked} strokeWidth={8} />
-      <Path d="M350 186V12M330 12h26" {...inked} stroke={clinic.metal} strokeWidth={3} />
+      <Path d="M350 168V12M330 12h26" {...inked} strokeWidth={8} />
+      <Path d="M350 168V12M330 12h26" {...inked} stroke={clinic.metal} strokeWidth={3} />
       <Rect x={322} y={18} width={26} height={38} rx={6} fill="#D8F1FB" {...inked} strokeWidth={3} />
       <Path d="M324 36h22v14q0 4-4 4h-14q-4 0-4-4z" fill="#8ED6F8" />
       <Rect x={330} y={56} width={10} height={20} rx={3} fill="#FFFFFF" {...inked} strokeWidth={2.5} />
