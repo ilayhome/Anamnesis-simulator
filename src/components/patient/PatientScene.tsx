@@ -9,7 +9,7 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
-import Svg, { Circle, Defs, Ellipse, G, Line, LinearGradient, Path, RadialGradient, Rect, Stop, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, Defs, Ellipse, G, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
 import { clinic, detail, INK, INK_EDGE, inked, tone } from '@/components/drawing/comic';
 import { shaded, Shading } from '@/components/drawing/Shading';
@@ -40,8 +40,9 @@ const HEAD_AREA = [178, -6, 124, 124] as const;
 const ARMS_AREA = [126, 0, 236, HEIGHT] as const;
 const HEAD_POSITION = 'translate(182 -2) scale(0.58)';
 /** The dim wall, also shown beside the scene on wide screens. */
-export const WALL = '#1D3A4E';
-const BED = '#5C9CCB';
+export const WALL = '#3A5A6C';
+const CHAIR = '#3B4754';
+const DESK = '#A9764A';
 
 interface Props {
   appearance: PatientAppearance;
@@ -54,7 +55,7 @@ interface Props {
   height: number;
 }
 
-/** The patient on an examination bed in the clinic. Shows posture and given treatments, never a finding, and only a pulse that was already measured. */
+/** The patient on a chair in the medic's office. Shows posture and given treatments, never a finding, and only a pulse that was already measured. */
 export function PatientScene({ appearance, condition, talking, given, heartRate, height }: Props) {
   const expression: Expression = expressions[appearance.expression[condition]];
   const pose: Pose = poses[appearance.pose[condition]];
@@ -96,14 +97,10 @@ export function PatientScene({ appearance, condition, talking, given, heartRate,
     <View style={{ width: layer.width, height }}>
       <Svg {...layer}>
         <Room heartRate={heartRate} />
-        {/* Raised back of the bed, and a pillow. */}
-        <Shading color={BED} depth={0.55} />
-        <Shading color="#C9DCEA" depth={0.3} />
-        <Path d="M146 78c4-26 10-32 26-34h136c16 2 22 8 26 34l22 122H124z" fill={shaded(BED)} {...inked} strokeWidth={2} />
-        <Path d="M158 82c4-20 8-24 18-26M322 82c-4-20-8-24-18-26" {...detail} stroke={tone(BED, 0.4)} strokeOpacity={0.6} />
-        <Path d="M170 34c10-10 130-10 140 0 10 12 16 62 10 80-18 14-142 14-160 0-6-18 0-68 10-80z" fill={shaded('#C9DCEA')} {...inked} strokeWidth={2} />
-        <Path d="M176 104q14-10 18-26M304 104q-14-10-18-26M180 44q8 8 8 18M300 44q-8 8-8 18" {...detail} stroke="#5F7F98" strokeOpacity={0.55} />
-        <Ellipse cx={240} cy={66} rx={52} ry={38} fill="#33556E" opacity={0.28} />
+        {/* Back of the office chair, up to the shoulders. */}
+        <Shading color={CHAIR} depth={0.5} />
+        <Path d="M166 84c2-16 10-22 26-23q48-4 96 0c16 1 24 7 26 23l6 88H160z" fill={shaded(CHAIR)} {...inked} strokeWidth={2.5} />
+        <Path d="M176 86c2-10 6-14 16-15q48-4 96 0c10 1 14 5 16 15" {...detail} stroke={tone(CHAIR, 0.5)} strokeOpacity={0.7} />
       </Svg>
 
       <Animated.View style={[StyleSheet.absoluteFill, headStyle]}>
@@ -140,8 +137,11 @@ export function PatientScene({ appearance, condition, talking, given, heartRate,
 
       <View style={StyleSheet.absoluteFill}>
         <Svg {...area(ARMS_AREA)}>
-          {/* Knees, over the front edge of the bed. */}
-          <Rect x={136} y={180} width={208} height={20} rx={6} fill={tone(BED, -0.4)} {...inked} strokeWidth={2} />
+          {/* Armrests, and the front edge of the seat under the knees. */}
+          <Path d="M146 160v34M334 160v34" {...inked} stroke={tone(CHAIR, -0.3)} strokeWidth={9} />
+          <Rect x={130} y={150} width={34} height={12} rx={6} fill={CHAIR} {...inked} strokeWidth={2.5} />
+          <Rect x={316} y={150} width={34} height={12} rx={6} fill={CHAIR} {...inked} strokeWidth={2.5} />
+          <Rect x={160} y={180} width={160} height={20} rx={8} fill={tone(CHAIR, -0.2)} {...inked} strokeWidth={2} />
           <Shading color={appearance.trousers} />
           <Path d="M182 200v-14c0-26 54-26 56 0v14zM242 200v-14c2-26 56-26 56 0v14z" fill={shaded(appearance.trousers)} {...inked} stroke={tone(appearance.trousers, -0.7)} />
           <Path d="M196 184q14-10 28 0M256 184q14-10 28 0" {...detail} strokeOpacity={0.5} />
@@ -224,49 +224,47 @@ function Arm({ shoulder: [sx, sy], pose, by: [dx, dy], sway, skin, shirt, rash, 
   );
 }
 
-/** A dim treatment room. The wave on the monitor is always the same, and the number appears only once it was measured. */
+/** The medic's office. The wave on the screen is always the same, and the number appears only once it was measured. */
 function Room({ heartRate }: { heartRate?: string }) {
   return (
     <>
       <Defs>
         <LinearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor="#3C6A85" />
-          <Stop offset="0.7" stopColor={WALL} />
-          <Stop offset="1" stopColor="#10212F" />
+          <Stop offset="0" stopColor="#6C93A6" />
+          <Stop offset="1" stopColor={WALL} />
         </LinearGradient>
-        <RadialGradient id="lamp" cx="0.5" cy="0.1" r="0.7">
-          <Stop offset="0" stopColor="#8FE3FF" stopOpacity={0.6} />
-          <Stop offset="1" stopColor="#8FE3FF" stopOpacity={0} />
-        </RadialGradient>
       </Defs>
       <Rect width={WIDTH} height={HEIGHT} fill="url(#wall)" />
-      <Path d="M14 0v150M118 0v150M356 0v150M462 0v150" stroke="#0F2432" strokeOpacity={0.45} strokeWidth={2} />
-      {/* Lamp above the bed. */}
-      <Ellipse cx={128} cy={18} rx={110} ry={70} fill="url(#lamp)" />
-      <Rect x={92} y={0} width={72} height={6} rx={2} fill="#C9F3FF" />
-      {/* Rail with instruments. */}
-      <Path d="M22 34h122v8H22z" fill="#8FA9BA" {...inked} strokeWidth={2} />
-      {[40, 72, 104].map((x) => (
-        <Path key={x} d={`M${x} 42v10h12v34h-12zM${x + 6} 86c0 34 22 30 18 4`} fill="#22333F" {...inked} strokeWidth={2} fillOpacity={0.95} />
+      <Path d="M0 164h480v26H0z" fill="#2B4352" />
+      <Path d="M0 164h480" stroke="#1B2E3A" strokeWidth={3} />
+      {/* Window with blinds. */}
+      <Rect x={14} y={10} width={110} height={82} rx={3} fill="#BFE3F2" {...inked} strokeWidth={2.5} />
+      <Path d="M18 24h102M18 36h102M18 48h102M18 60h102" stroke="#EAF4F8" strokeWidth={6} />
+      <Path d="M69 12v78" stroke="#8FA9BA" strokeWidth={3} />
+      {/* Filing cabinet with a plant. */}
+      <Path d="M20 118h92v72H20z" fill="#8FA3AF" {...inked} strokeWidth={2.5} />
+      <Path d="M20 152h92M56 130h20M56 164h20" {...detail} strokeWidth={3} />
+      <Path d="M88 102c-16-2-18-16-16-22 10 2 16 10 16 22zM90 102c0-16 8-24 18-24 2 12-6 24-18 24zM89 102c-6-12-4-24 2-32 8 8 6 22-2 32z" fill="#4E9A5B" {...inked} strokeWidth={2} />
+      <Path d="M78 100h24l-4 18H82z" fill="#C4714B" {...inked} strokeWidth={2} />
+      {/* Shelf with folders. A narrow screen cuts off about 30 on each side. */}
+      <G transform="translate(-18 0)">
+      <Path d="M334 46h132v6H334z" fill={DESK} {...inked} strokeWidth={2} />
+      {[['#C0573F', 340, 32], ['#4A8FBF', 352, 36], ['#E0B04A', 364, 30], ['#5B8F5E', 376, 35]].map(([color, x, height]) => (
+        <Rect key={x} x={x} y={46 - Number(height)} width={11} height={height} rx={1.5} fill={String(color)} {...inked} strokeWidth={2} />
       ))}
-      {/* Side table with bottles. */}
-      <Path d="M30 126h16v20H30zM52 118h12v28H52z" fill="#4AA3CF" {...inked} strokeWidth={2} />
-      <Path d="M14 146h104v8H14zM22 154h88v40H22z" fill="#5F7C8E" {...inked} strokeWidth={2} />
-      {/* Monitor on an arm. */}
-      <Path d="M408 74v14M396 88h24" {...inked} stroke="#8FA9BA" strokeWidth={5} />
-      <Rect x={362} y={12} width={94} height={64} rx={7} fill="#B9CBD8" {...inked} strokeWidth={2} />
-      <Rect x={369} y={19} width={80} height={50} rx={3} fill="#04141C" />
-      <Path d="M373 32h72M373 45h72M373 58h72M389 21v46M407 21v46M425 21v46" stroke="#1F6B60" strokeOpacity={0.45} strokeWidth={0.7} />
-      <Path d="M373 50h16l4-5 4 5h6l4-20 6 30 4-10h7l4-5 4 5h13" fill="none" stroke="#3BE8A0" strokeWidth={2} strokeLinejoin="round" />
-      <SvgText x={444} y={31} fontSize={12} fontWeight="700" textAnchor="end" fill="#3BE8A0">{heartRate ?? '--'}</SvgText>
-      {/* Kit bag on a shelf. */}
-      <Path d="M356 158h118v8H356zM364 166h102v28H364z" fill="#5F7C8E" {...inked} strokeWidth={2} />
-      <Shading color="#59663A" depth={0.5} />
-      <Path d="M394 112c0-18 40-18 40 0" {...detail} strokeWidth={5} />
-      <Path d="M372 122c0-10 6-12 14-12h56c8 0 14 2 14 12v30c0 6-4 8-10 8h-64c-6 0-10-2-10-8z" fill={shaded('#59663A')} {...inked} strokeWidth={2} />
-      <Path d="M372 126h84" {...detail} />
-      <Rect x={401} y={128} width={26} height={26} rx={3} fill="#E9F0F4" />
-      <Path d="M410 132h8v5h5v8h-5v5h-8v-5h-5v-8h5z" fill="#2F9E5B" />
+      {/* First aid box. */}
+      <Rect x={408} y={16} width={44} height={30} rx={4} fill="#E9F0F4" {...inked} strokeWidth={2} />
+      <Path d="M426 21h8v6h6v8h-6v6h-8v-6h-6v-8h6z" fill="#2F9E5B" />
+      {/* Desk with a computer. */}
+      <Path d="M404 128h18v18h-18z" fill="#77899A" {...inked} strokeWidth={2} />
+      <Rect x={366} y={62} width={94} height={68} rx={6} fill="#2C3944" {...inked} strokeWidth={2} />
+      <Rect x={372} y={68} width={82} height={54} rx={2} fill="#04141C" />
+      <Path d="M376 102h16l4-5 4 5h6l4-20 6 30 4-10h7l4-5 4 5h13" fill="none" stroke="#3BE8A0" strokeWidth={2} strokeLinejoin="round" />
+      <SvgText x={449} y={81} fontSize={12} fontWeight="700" textAnchor="end" fill="#3BE8A0">{heartRate ?? '--'}</SvgText>
+      </G>
+      <Path d="M366 190v-34h114v34z" fill={tone(DESK, -0.25)} {...inked} strokeWidth={2} />
+      <Path d="M354 146h130v11H354z" fill={DESK} {...inked} strokeWidth={2.5} />
+      <Path d="M362 146l4-5h28l-3 5z" fill="#FFFFFF" {...inked} strokeWidth={1.5} />
     </>
   );
 }
