@@ -62,21 +62,24 @@ function assign(chosen: readonly Pool['problems'][number][], waiting: number[], 
 const ordinary = (soldiers: Pool['soldiers'], last: readonly SoldierKey[], random: () => number) =>
   mixed([...soldiers.keys()].filter((index) => !soldiers[index].returns), (index) => last.some(({ soldier }) => soldier === index), random);
 
-/** What the returning soldier has when there is nothing, and what it may be when something did happen. */
-const NOTHING = 'ankleAgain';
+/** What the returning soldier comes with first, and what it may be when something did happen. */
+const FIRST = 'ankleAgain';
 const REAL = ['ankle', 'twisted'];
-const CHANCE = { comes: 0.6, returns: 0.6, comesThirdTime: 0.4, isReal: 0.4 } as const;
+const CHANCE = { comes: 0.6, returns: 0.6, comesThirdTime: 0.4, isReal: 0.4, isSame: 0.5 } as const;
 
 /** The first visit is always for nothing. Later ones may not be, so each needs a new examination. */
-function drawVisits(count: number, soldiers: Pool['soldiers'], random: () => number): string[] {
+function drawVisits(count: number, nothing: readonly string[], soldiers: Pool['soldiers'], random: () => number): string[] {
   const soldier = soldiers.findIndex(({ returns }) => returns);
   if (soldier < 0 || random() >= CHANCE.comes) return [];
   const visits = count < 3 || random() >= CHANCE.returns ? 1 : count < 5 || random() >= CHANCE.comesThirdTime ? 2 : 3;
   // Something real happens only at the last visit: nobody comes back for nothing right after that.
   const isReal = visits > 1 && random() < CHANCE.isReal;
-  return Array.from({ length: visits }, (_, i) =>
-    paradeId({ problem: isReal && i === visits - 1 ? REAL[Math.floor(random() * REAL.length)] : NOTHING, soldier, visit: i + 1 }),
-  );
+  const others = mixed(nothing.filter((id) => id !== FIRST), () => false, random);
+  return Array.from({ length: visits }, (_, i) => {
+    const isLast = i === visits - 1;
+    const problem = isReal && isLast ? REAL[Math.floor(random() * REAL.length)] : i === 0 || random() < CHANCE.isSame ? FIRST : (others.pop() ?? FIRST);
+    return paradeId({ problem, soldier, visit: i + 1 });
+  });
 }
 
 /**
@@ -85,8 +88,11 @@ function drawVisits(count: number, soldiers: Pool['soldiers'], random: () => num
  */
 export function drawParade(count: number, { problems, soldiers }: Pool, previous: readonly string[], random = Math.random): string[] {
   const last = keysOf(previous);
-  const visits = drawVisits(count, soldiers, random);
-  const taken = new Set(visits.length > 0 ? [NOTHING, ...REAL] : []);
+  const nothing = problems.filter(({ types }) => types).map(({ id }) => id);
+  const visits = drawVisits(count, nothing, soldiers, random);
+  // At most one other soldier has nothing, and only if nobody returns.
+  const allowed = visits.length > 0 ? undefined : nothing[Math.floor(random() * nothing.length)];
+  const taken = new Set([...nothing.filter((id) => id !== allowed), ...(visits.length > 0 ? REAL : [])]);
   const chosen = mixed(problems.filter(({ id }) => !taken.has(id)), ({ id }) => last.some(({ problem }) => problem === id), random).slice(0, count - visits.length);
   const line = assign(chosen, ordinary(soldiers, last, random), soldiers);
   const first = Math.floor(random() * (count - 2 * visits.length + 2));
@@ -116,7 +122,7 @@ export function drawOutbreak(count: number, { problems, soldiers }: Pool, previo
     sick.push(paradeId({ problem: spreading.id, soldier }));
   }
   // Another contagious problem would make the right answer unclear.
-  const others = mixed(problems.filter(({ variants }) => !variants), wasSeen, random).slice(0, count - sick.length);
+  const others = mixed(problems.filter(({ variants, types }) => !variants && !types), wasSeen, random).slice(0, count - sick.length);
   return mixed([...sick, ...assign(others, waiting, soldiers)], () => false, random);
 }
 

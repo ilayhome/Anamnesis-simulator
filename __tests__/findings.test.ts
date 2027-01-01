@@ -55,7 +55,14 @@ test('a finding that appears later is not drawn before', () => {
   expect(findingOf('practice-throat-0', 'exam.skin', 'stable')).toBeUndefined();
 });
 
+/** One normal examination must not tell the player that nothing is wrong. */
+const ONLY_IN_DEBRIEFING = ['parade-backAgain', 'parade-headWorry', 'parade-bellyAgain'];
+
 test.each(Object.entries(caseDrawings))('%s: the inside of the body is shown in one examination that the scoring asks for', (caseId, { findings, diagnosis, insideIn }) => {
+  if (ONLY_IN_DEBRIEFING.includes(caseId)) {
+    expect(examinationIds.filter((examination) => insideOf(caseId, examination))).toEqual([]);
+    return expect(findings).toEqual({});
+  }
   // Without it, the finding itself is already the picture of the problem.
   if (!insideIn) return expect(Object.values(findings).flatMap((finding) => (typeof finding === 'string' ? finding : Object.values(finding)))).toContain(diagnosis);
   expect(examinationIds.filter((examination) => insideOf(caseId, examination))).toEqual([insideIn]);

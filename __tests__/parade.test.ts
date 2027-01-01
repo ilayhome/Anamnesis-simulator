@@ -172,7 +172,7 @@ describe('a soldier who comes back', () => {
       expect(visitsIn(newParade(5, [], true))).toEqual([]);
     }
     expect([...seen].sort()).toEqual([0, 1, 2, 3]);
-    expect([...last].sort()).toEqual(['ankle', 'ankleAgain', 'twisted']);
+    expect([...last].sort()).toEqual(['ankle', 'ankleAgain', 'backAgain', 'bellyAgain', 'headWorry', 'twisted']);
   });
 
   test('nothing is found only after examining, and naming it is accepted', async () => {
@@ -191,15 +191,21 @@ describe('a soldier who comes back', () => {
 });
 
 test('the type belongs to the soldier, is shown only in the parade, and proves nothing', () => {
-  const nothing = problems.find(({ id }) => id === 'ankleAgain')!;
+  const nothing = problems.filter(({ types }) => types);
+  expect(nothing).toHaveLength(4);
+  const drawn = Array.from({ length: 600 }, () => newParade(5, [])).flat().map((id) => parseSoldierId(id)!);
   for (const [index, { type }] of soldiers.entries()) {
     expect(getCase(`parade-throat-${index}`)?.patientType).toBe(type);
     expect(getCase(`practice-throat-${index}`)?.patientType).toBeUndefined();
   }
   expect(listPractice().filter(({ patientType }) => patientType)).toEqual([]);
-  for (const type of nothing.types!) {
-    const real = Array.from({ length: 200 }, () => newParade(5, [])).flat().map((id) => parseSoldierId(id)!);
-    expect(real.some(({ problem, soldier }) => soldiers[soldier].type === type && problem !== nothing.id)).toBe(true);
-    expect(real.some(({ problem, soldier }) => soldiers[soldier].type === type && problem === nothing.id)).toBe(true);
+  for (const { id, types } of nothing) {
+    // Nothing comes only with a fitting soldier, and every such soldier may also have something real.
+    const others = drawn.filter(({ problem, soldier }) => problem === id && !soldiers[soldier].returns);
+    expect(others.length).toBeGreaterThan(0);
+    for (const { soldier } of others) expect(types).toContain(soldiers[soldier].type);
+    for (const type of types!) {
+      expect(drawn.some(({ problem, soldier }) => soldiers[soldier].type === type && !nothing.some((other) => other.id === problem))).toBe(true);
+    }
   }
 });

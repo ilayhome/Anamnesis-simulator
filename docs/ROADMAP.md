@@ -44,7 +44,7 @@ Each phase ends with a stop for the owner's approval.
   the debriefing and explained in the study cards. DRAFT: the link between conditions and values is an example
 - [x] **Conversation:** several questions in one message (four answered at once, the rest on request), follow-ups that
   depend on the question before, repeated questions, and measuring or examining from the chat
-- [x] **Nothing found:** a complaint without a finding, a soldier who may come back in the same parade, and types of
+- [x] **Nothing found:** four complaints without a finding (ankle, back, head, abdomen), a soldier who may come back in the same parade, and types of
   patients that describe behaviour and never prove anything. DRAFT
 - [ ] **5. Backend:** Supabase, sign-in, hidden case data moved to the server
 - [ ] **6. AI patient:** server-side Claude API (paid; needs explicit approval)

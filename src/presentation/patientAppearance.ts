@@ -136,6 +136,9 @@ const look = (stable: ExpressionId, pose: PoseId, better: ExpressionId = 'calm')
 
 /** Matches the opening complaint only, so it never hints at how serious the problem is. */
 export const problemLooks: Record<string, Look> = {
+  backAgain: look('mildPain', 'leaningOnKnees'),
+  headWorry: look('unwell', 'rest'),
+  bellyAgain: look('mildPain', 'holdingBelly'),
   ankleAgain: { ...look('mildPain', 'rest'), injuredLimb: 'leg' },
   ankle: { ...look('mildPain', 'rest'), injuredLimb: 'leg' },
   throat: look('mildPain', 'rest'),

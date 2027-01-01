@@ -98,6 +98,7 @@ React Native, Expo SDK 58, TypeScript, Expo Router. No backend, accounts, paid s
   completes each problem with a healthy soldier's answers and findings, and `{male|female}` texts
   follow the soldier. The debriefing of every soldier already seen is saved with the parade and can be
   opened from the list, until the next parade starts. Best scores are kept per problem, whoever the soldier was.
+  At most one other soldier has nothing when nobody returns (`nothingProblems.ts`), and never in an outbreak.
 - **Visit note:** free text. The add button inserts only what the player has already discovered. The
   note is saved with the case, shown in the debriefing and never scored.
 - Questions are understood on the device: fixed phrases (`topics.ts`) and similarity to example questions

@@ -32,6 +32,14 @@ function Inside({ children, still }: { children?: ReactNode; still: ReactNode })
   );
 }
 
+/** Nothing is wrong here. */
+const AllWell = ({ progress, at: [x, y] = [160, 50] }: { progress: FindingProps['progress']; at?: readonly [number, number] }) => (
+  <Layer progress={progress} show={[0.35, 0.55]} grow={0.5} origin={[x, y]}>
+    <Circle cx={x} cy={y} r={22} fill="#3C9D5D" {...inked} />
+    <Path d={`M${x - 11} ${y + 1}l8 8 14-17`} {...detail} stroke="#FFFFFF" strokeWidth={5} />
+  </Layer>
+);
+
 const Torso = () => <Path d="M34 210c-2-50-10-90-4-124 4-24 30-32 50-38V-10h40v58c20 6 46 14 50 38 6 34-2 74-4 124z" fill={BODY} stroke="#3C7397" strokeWidth={3} />;
 
 /* Bones. */
@@ -177,10 +185,7 @@ function HealthyAnkle({ progress }: FindingProps) {
         </>
       }
     >
-      <Layer progress={progress} show={[0.35, 0.55]} grow={0.5} origin={[160, 50]}>
-        <Circle cx={160} cy={50} r={22} fill="#3C9D5D" {...inked} />
-        <Path d="M149 51l8 8 14-17" {...detail} stroke="#FFFFFF" strokeWidth={5} />
-      </Layer>
+      <AllWell progress={progress} />
     </Inside>
   );
 }
@@ -211,7 +216,7 @@ function PressedNerves({ progress }: FindingProps) {
 
 /* Muscles. */
 
-type MuscleState = 'sore' | 'strained' | 'broken';
+type MuscleState = 'healthy' | 'sore' | 'strained' | 'broken';
 function muscle(state: MuscleState): FindingScene {
   const rows = [30, 56, 82, 108, 134, 160];
   const hurt = state === 'broken' ? rows : state === 'strained' ? [82, 108] : [];
@@ -226,10 +231,10 @@ function muscle(state: MuscleState): FindingScene {
             </Layer>
           ));
         })}
-        <Layer progress={progress} show={[0.3, 0.6]} pulse={0.04}>
+        {state === 'healthy' ? <AllWell progress={progress} /> : <Layer progress={progress} show={[0.3, 0.6]} pulse={0.04}>
           <Glow x={100} y={100} rx={state === 'strained' ? 48 : 92} ry={state === 'strained' ? 40 : 84} strength={state === 'sore' ? 0.6 : 0.5} />
           {state === 'sore' && <Path d="M52 64l8 6-6 6 8 6M126 118l8 6-6 6 8 6M92 92l8 6-6 6 8 6" {...detail} stroke="#FFFFFF" strokeWidth={3.5} />}
-        </Layer>
+        </Layer>}
         {state === 'broken' && (
           // What leaks out of the muscle reaches the blood, and makes the urine dark.
           <Layer progress={progress} show={[0.4, 0.6]} move={{ at: [0.4, 1], y: [-30, 0] }}>
@@ -335,7 +340,7 @@ const HEAD = 'M56 210v-38C26 152 18 118 26 84 38 36 92 10 138 30c34 16 44 48 40 
 const BRAIN = 'M46 92c-4-32 24-56 60-52 32 2 52 26 46 52-4 18-24 20-42 20-10 14-32 14-42 4-14 0-20-12-22-24z';
 const FOLDS = 'M62 78q12-16 24-4t22-8M96 50q6 12 20 8t18 12M60 98q14-8 24 2t20-6 22 2 18-10';
 
-type HeadState = 'stroke' | 'meninges' | 'concussion' | 'migraine' | 'tension';
+type HeadState = 'healthy' | 'stroke' | 'meninges' | 'concussion' | 'migraine' | 'tension';
 function head(state: HeadState): FindingScene {
   return function Head({ progress }) {
     const drawing = (
@@ -349,6 +354,7 @@ function head(state: HeadState): FindingScene {
           <Path d={BRAIN} fill="#EBA9AC" {...inked} strokeWidth={2.5} />
           <Path d={FOLDS} {...detail} strokeWidth={3} />
         </Layer>
+        {state === 'healthy' && <AllWell progress={progress} at={[166, 34]} />}
         {state === 'stroke' && (
           <>
             <Layer progress={progress} show={[0.35, 0.8]} grow={0.3} origin={[104, 84]}><Path d="M96 88c0-24 20-42 44-32 14 10 16 30 6 42-16 14-46 10-50-10z" fill="#54304F" opacity={0.88} /></Layer>
@@ -420,6 +426,14 @@ function Appendix({ progress }: FindingProps) {
         <Path d="M56 168q-2 10 4 18" {...detail} stroke="#FFFFFF" strokeOpacity={0.6} strokeWidth={3} />
       </Layer>
       <Layer progress={progress} show={[0.35, 0.65]} pulse={0.1} origin={[62, 180]}><Glow x={62} y={178} rx={38} ry={32} strength={0.65} /></Layer>
+    </Inside>
+  );
+}
+
+function HealthyBowel({ progress }: FindingProps) {
+  return (
+    <Inside still={<><Torso /><Colon /></>}>
+      <AllWell progress={progress} at={[100, 116]} />
     </Inside>
   );
 }
@@ -564,6 +578,9 @@ export const internalFindings = {
   patellaPain: PatellaPain,
   ankleLigament: AnkleLigament,
   healthyAnkle: HealthyAnkle,
+  healthyMuscle: muscle('healthy'),
+  healthyHead: head('healthy'),
+  healthyBowel: HealthyBowel,
   pressedNerves: PressedNerves,
   muscleSore: muscle('sore'),
   muscleStrained: muscle('strained'),

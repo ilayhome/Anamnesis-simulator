@@ -2,6 +2,10 @@ import { medicalTerms } from '@/data/medicalTerms';
 
 import type { Problem } from './build';
 
+/** What every one of them teaches. */
+const LESSON = 'אומרים ״ללא ממצא״ רק אחרי תשאול, מדדים ובדיקה מלאה, ורושמים מה נבדק ומה נמצא.';
+const INSULTS = ['מתחזה', 'התחזות', 'מתרץ', 'תירוץ', 'משתמט', 'השתמטות', 'משקר', 'שקרן'];
+
 /** A complaint with nothing behind it. DRAFT like all the others; see `problems.ts`. */
 const ankleAgain: Problem = {
   id: 'ankleAgain',
@@ -67,7 +71,7 @@ const ankleAgain: Problem = {
   diagnosis: {
     expectedDiagnosis: 'ללא ממצא: הבדיקה והמדדים תקינים',
     diagnosisTerm: medicalTerms.noFinding,
-    partialDiagnoses: ['מתחזה', 'התחזות', 'מתרץ', 'תירוץ', 'משתמט', 'השתמטות', 'משקר', 'שקרן', 'כאב בקרסול', 'כאבים בקרסול'],
+    partialDiagnoses: [...INSULTS, 'כאב בקרסול', 'כאבים בקרסול'],
     differentialDiagnoses: [medicalTerms.sprain, medicalTerms.ankleFracture, medicalTerms.contusion],
   },
   redFlags: ['נפיחות, שטף דם או עיוות', 'רגישות על העצם', 'חוסר יכולת לדרוך', 'נימול או רגל קרה', 'סימני מצוקה נפשית'],
@@ -117,4 +121,270 @@ const ankleAgain: Problem = {
   ],
 };
 
-export const nothingProblems: readonly Problem[] = [ankleAgain];
+const backAgain: Problem = {
+  id: 'backAgain',
+  types: ['excuser', 'regular'],
+  subject: 'limbs',
+  difficulty: 'intermediate',
+  openingComplaint: 'הגב שלי הרוס. אני לא {יכול|יכולה} לשבת ולא לעמוד.',
+  answers: {
+    chiefComplaint: 'הגב. כולו.',
+    onset: 'כבר הרבה זמן. אולי מהבוקר, כשראיתי את רשימת השמירות.',
+    location: 'בגב התחתון. בעצם יותר בין השכמות. קשה לי להצביע על מקום.',
+    character: 'כואב כזה. לא דוקר ולא לוחץ, לא {יודע|יודעת}.',
+    constancy: 'כל הזמן. חוץ מבהפסקות.',
+    severity: '9 מתוך 10.',
+    radiation: 'לא, זה לא יורד לרגליים.',
+    aggravating: 'לעמוד בשמירה. במשחק כדורסל אתמול זה דווקא לא הפריע.',
+    touchPain: 'כן, כאן. או שלא, עכשיו פחות.',
+    relieving: 'לשכב עם הטלפון זה בסדר.',
+    triggers: 'לא קרה משהו. זה פשוט כואב.',
+    injury: 'לא נפלתי ולא הרמתי משהו כבד.',
+    heavyLifting: 'לא, לא הרמתי שום דבר.',
+    movement: 'כן, אני {מתכופף|מתכופפת}. שרכתי נעליים הבוקר.',
+    weightBearing: 'כן, אני {הולך|הולכת} רגיל.',
+    neurological: 'לא, אין נימול ואין חולשה ברגליים או במפשעה.',
+    urination: 'הכול רגיל, אני {שולט|שולטת} בשתן.',
+    bowel: 'הכול רגיל, אני {שולט|שולטת} גם ביציאות.',
+    previousEpisodes: 'כן, זה בא והולך. בעיקר כשיש שמירות.',
+    physicalActivity: 'רק כדורסל אתמול בערב.',
+    exemptions: 'קיוויתי לפטור משמירות. יש לי אחת הלילה.',
+    stress: 'קצת. השמירות האחרונות היו קשות לי.',
+  },
+  progress: { worse: 'עדיין כואב, אותו דבר.', better: 'טוב, זה קצת השתחרר.' },
+  vitalSigns: { heartRateBpm: 70 },
+  examination: {
+    'exam.general': 'במצב כללי טוב. {התכופף|התכופפה} להרים תיק מהרצפה בלי קושי.',
+    'exam.spine': 'הגב ישר, ללא נפיחות, סימן חבלה או עיוות. {name} {מצביע|מצביעה} בכל פעם על מקום אחר.',
+    'exam.limbStrength': 'כוח ותחושה תקינים ושווים בשתי הרגליים. {הולך|הולכת} על קצות האצבעות ועל העקבים.',
+    'exam.jointRange': 'כיפוף ויישור מלאים של הגב, ללא הגבלה.',
+  },
+  doctorFindings: { 'doctor.spinePalpation': 'ללא רגישות על החוליות או בשרירים.' },
+  diagnosis: {
+    expectedDiagnosis: 'ללא ממצא: הבדיקה והמדדים תקינים',
+    diagnosisTerm: medicalTerms.noFinding,
+    partialDiagnoses: [...INSULTS, 'כאב גב', 'כאבי גב', 'מתיחת שריר', 'שריר תפוס', 'גב תפוס'],
+    differentialDiagnoses: [medicalTerms.discHerniation, medicalTerms.urinaryStone, medicalTerms.vertebralFracture],
+  },
+  redFlags: ['חולשה או נימול ברגליים', 'חוסר שליטה בשתן או בצואה', 'נימול במפשעה', 'חום או חבלה קשה'],
+  treatments: {
+    'treat.activity': ['appropriate', 'אין ממצא שמגביל, ותנועה רגילה טובה לגב.'],
+    'treat.rehabSheet': ['appropriate', 'תרגילי חיזוק הם מענה ענייני לתלונה שחוזרת.'],
+    'treat.restExemption': ['unnecessary', 'אין ממצא שמצדיק פטור. הרופא יחליט אם צריך מגבלה.'],
+    'treat.painGel': ['acceptable', 'לא מזיק על עור שלם, אבל אין רגישות בשריר.'],
+  },
+  dispositions: {
+    'refer.none': ['unnecessary', 'גם כשהבדיקה תקינה, כל כאב גב נבדק על ידי רופא תוך יממה.'],
+    'refer.routine': ['acceptable', 'הכיוון נכון, אבל כאב גב נבדק תוך יממה.'],
+    'refer.within24h': ['appropriate', 'החובש לא מצא דבר, והרופא משלים את הבדיקה ומחליט על פטור.'],
+    'refer.urgent': ['unnecessary', 'הכוח, התחושה והשליטה תקינים.'],
+    'refer.immediate': ['unnecessary', 'אין סכנה.'],
+  },
+  scoring: {
+    history: [
+      [6, 'בירור איך זה התחיל, והאם הייתה חבלה או הרמה', ['injury', 'triggers', 'onset', 'heavyLifting']],
+      [7, 'שלילת חולשה או נימול', ['neurological'], true],
+      [6, 'שלילת איבוד שליטה בשתן או ביציאות', ['urination', 'bowel']],
+      [6, 'בירור מה מחמיר ומה קורה סביב התלונה', ['aggravating', 'previousEpisodes', 'exemptions', 'stress', 'physicalActivity']],
+    ],
+    vitals: [
+      [8, 'מדידת חום', ['vital.temperature']],
+      [7, 'מדידת דופק', ['vital.heartRate']],
+    ],
+    examination: [
+      [8, 'הסתכלות על הגב', ['exam.spine'], true],
+      [7, 'כוח ותחושה ברגליים, או טווח תנועה', ['exam.limbStrength', 'exam.jointRange']],
+    ],
+    management: [
+      [10, 'חזרה לתנועה רגילה, או תרגילי חיזוק', ['treat.activity', 'treat.rehabSheet']],
+      [15, 'הפניה לרופא תוך יממה', ['refer.within24h']],
+    ],
+    partialReferral: { points: 8, actions: ['refer.routine'] },
+  },
+  conditionChanges: [],
+  learningPoints: [
+    LESSON,
+    'מקום שמשתנה, תנועה מלאה ומשחק כדורסל אתמול לא מתאימים לכאב של 9 מתוך 10. זה רמז, ולא הוכחה.',
+    'גם בלי ממצא שואלים על נימול, חולשה ושליטה בשתן, כי אלה הסימנים שאסור לפספס.',
+    '״ללא ממצא״ של חובש לא מבטל את הבדיקה של הרופא.',
+  ],
+};
+
+const headWorry: Problem = {
+  id: 'headWorry',
+  types: ['worrier', 'regular'],
+  subject: 'head',
+  difficulty: 'intermediate',
+  openingComplaint: 'היה לי אתמול כאב ראש, ואני {מפחד|מפחדת} שזה משהו רציני.',
+  answers: {
+    chiefComplaint: 'אתמול כאב לי הראש. עכשיו לא כואב, אבל אני לא {מפסיק|מפסיקה} לחשוב על זה.',
+    onset: 'אתמול בערב, לאט. זה נמשך אולי חצי שעה ועבר לבד.',
+    location: 'במצח. עכשיו זה לא כואב.',
+    character: 'לחץ קל. עכשיו לא כואב.',
+    constancy: 'לא, זה היה פעם אחת ועבר.',
+    severity: 'עכשיו 0. אתמול אולי 2 מתוך 10.',
+    aggravating: 'לא שמתי לב. בעיקר כשקראתי על זה באינטרנט.',
+    relieving: 'זה עבר לבד, לפני השינה.',
+    triggers: 'היה ערב רועש בחדר. אחר כך חיפשתי באינטרנט, וזה הפחיד אותי.',
+    generalSymptoms: 'לא, אין סחרחורת, אין חולשה ולא איבדתי הכרה.',
+    neurological: 'לא, אין נימול, אין חולשה ואני {מדבר|מדברת} רגיל.',
+    eyes: 'אני רואה רגיל, והאור לא מפריע לי.',
+    lightNoise: 'לא, אור ורעש לא מפריעים לי.',
+    neckStiffness: 'לא, אני {מוריד|מורידה} את הראש עד הסוף בלי בעיה.',
+    injury: 'לא, לא קיבלתי מכה בראש.',
+    previousEpisodes: 'לא, כמעט אף פעם לא כואב לי הראש.',
+    sleepHours: 'ישנתי טוב, שבע שעות.',
+    stress: 'כן. קרוב משפחה חלה לא מזמן, ומאז כל דבר מלחיץ אותי.',
+    familyHistory: 'קרוב משפחה חלה לא מזמן. זה לא קשור לראש, אבל זה הפחיד אותי.',
+    otherComplaints: 'לא. אני רק רוצה לדעת שהכול בסדר.',
+  },
+  progress: { worse: 'לא כואב לי, אבל אני עדיין בלחץ.', better: 'תודה, נרגעתי.' },
+  vitalSigns: { heartRateBpm: 82 },
+  examination: {
+    'exam.general': 'במצב כללי טוב, {מדבר|מדברת} מהר ו{נראה מודאג|נראית מודאגת}.',
+    'exam.neckStiffness': 'הצוואר מתכופף עד הסוף ללא כאב. ללא קשיון עורף.',
+  },
+  diagnosis: {
+    expectedDiagnosis: 'ללא ממצא: הבדיקה והמדדים תקינים',
+    diagnosisTerm: medicalTerms.noFinding,
+    partialDiagnoses: [...INSULTS, 'כאב ראש', 'כאבי ראש', 'כאב ראש מתחי', 'לחץ', 'חרדה', 'דאגה'],
+    differentialDiagnoses: [medicalTerms.migraine, medicalTerms.meningitis, medicalTerms.heatExhaustion],
+  },
+  redFlags: ['כאב ראש פתאומי וחזק מאוד', 'חום עם קשיון עורף', 'חולשה, בלבול או שינוי בראייה', 'כאב אחרי מכה בראש'],
+  treatments: {
+    'treat.rest': ['appropriate', 'כמה דקות של שקט והסבר רגוע עוזרים למי שמודאג.'],
+    'treat.oralFluids': ['appropriate', 'לא מזיק, ונותן רגע להירגע ולדבר.'],
+    'treat.analgesia': ['unnecessary', 'עכשיו אין כאב, ולכן אין מה להקל.'],
+    'treat.restExemption': ['unnecessary', 'אין ממצא שמצדיק פטור.'],
+  },
+  dispositions: {
+    'refer.none': ['appropriate', 'הכאב עבר, אין סימני אזהרה והבדיקה תקינה. מסבירים בדיוק מתי לחזור.'],
+    'refer.routine': ['appropriate', 'תור רגיל מתאים, גם כדי לדבר על הדאגה עצמה.'],
+    'refer.within24h': ['acceptable', 'זהיר, אבל אין סימן שמחייב רופא תוך יממה.'],
+    'refer.urgent': ['unnecessary', 'אין סימני אזהרה, ופינוי דחוף רק יגביר את הבהלה.'],
+    'refer.immediate': ['unnecessary', 'אין סכנה.'],
+  },
+  scoring: {
+    history: [
+      [7, 'בירור אם הכאב התחיל בפתאומיות', ['onset'], true],
+      [5, 'שלילת חולשה או שינוי בראייה', ['neurological', 'eyes']],
+      [4, 'שלילת מכה בראש', ['injury']],
+      [4, 'בירור עוצמת הכאב עכשיו', ['severity', 'constancy']],
+      [5, 'בירור מה מלחיץ', ['stress', 'triggers', 'familyHistory']],
+    ],
+    vitals: [
+      [6, 'מדידת חום', ['vital.temperature']],
+      [5, 'מדידת לחץ דם', ['vital.bloodPressure']],
+      [4, 'מדידת דופק', ['vital.heartRate']],
+    ],
+    examination: [
+      [9, 'שלילת קשיון עורף', ['exam.neckStiffness'], true],
+      [6, 'בדיקת אישונים או סימטריה', ['exam.pupils', 'exam.faceAndSpeech']],
+    ],
+    management: [
+      [10, 'רגע של שקט, שתייה והסבר', ['treat.rest', 'treat.oralFluids']],
+      [15, 'שחרור עם הסבר מתי לחזור, או תור רגיל לרופא', ['refer.none', 'refer.routine']],
+    ],
+    partialReferral: { points: 8, actions: ['refer.within24h'] },
+  },
+  conditionChanges: [
+    { afterMinutes: 2, after: 'treat.rest', condition: 'better', description: '{name} {נושם|נושמת} לאט יותר ו{נראה רגוע|נראית רגועה}.', vitalSigns: { heartRateBpm: 70 } },
+  ],
+  learningPoints: [
+    LESSON,
+    'מי שלחוץ צריך תשובה ברורה: מה נבדק, מה תקין, ועם אילו סימנים חוזרים מיד.',
+    'הדאגה עצמה אמיתית. שואלים מה קרה לאחרונה, ומציעים לדבר עם רופא או קב״ן לפי הצורך.',
+    'לא מבטלים כאב ראש לפני ששוללים התחלה פתאומית, חום עם קשיון עורף, חולשה ומכה בראש.',
+  ],
+};
+
+const bellyAgain: Problem = {
+  id: 'bellyAgain',
+  types: ['excuser', 'worrier'],
+  subject: 'abdomen',
+  difficulty: 'intermediate',
+  openingComplaint: 'כואבת לי הבטן נורא. אני לא {יכול|יכולה} לעלות לתורנות.',
+  answers: {
+    chiefComplaint: 'הבטן. היא כואבת לי מאוד.',
+    onset: 'בערך מהרגע שאמרו לי שיש תורנות מטבח.',
+    location: 'למעלה. או בצד. פעם פה ופעם שם.',
+    character: 'כאב כללי כזה. קשה לי להסביר.',
+    constancy: 'זה בא והולך. עכשיו, כשאנחנו מדברים, פחות.',
+    severity: '8 מתוך 10.',
+    radiation: 'לא, זה לא עובר לגב ולא למטה.',
+    aggravating: 'לחשוב על התורנות. סתם, לא {יודע|יודעת}.',
+    touchPain: 'לא, כשאני {לוחץ|לוחצת} על הבטן זה לא כואב.',
+    relieving: 'לשכב קצת, ואז זה עובר.',
+    triggers: 'לא אכלתי משהו חריג.',
+    suspiciousFood: 'לא, אכלתי מה שכולם אכלו.',
+    appetite: 'אכלתי שניצל ותוספת, ואז עוד אחד.',
+    nauseaVomiting: 'לא, אין בחילה ולא הקאתי.',
+    bowel: 'רגיל לגמרי, גם היום.',
+    bloating: 'לא, הבטן לא נפוחה.',
+    fever: 'לא, לא היה לי חום.',
+    movement: 'אני {הולך|הולכת} ו{קופץ|קופצת} רגיל, זה לא מחמיר.',
+    previousEpisodes: 'כן, זה קורה לי לפעמים. זה עובר עד הערב.',
+    exemptions: 'קיוויתי לפטור מהתורנות.',
+    stress: 'קצת. היה לי ריב עם מישהו במטבח, ואני לא רוצה לפגוש אותו.',
+  },
+  progress: { worse: 'עדיין כואב לי, בערך אותו דבר.', better: 'יותר טוב. כמעט עבר.' },
+  vitalSigns: { heartRateBpm: 72 },
+  examination: {
+    'exam.general': 'במצב כללי טוב. {הולך זקוף|הולכת זקופה}, {מדבר|מדברת} בחופשיות ועולה על המשקל בקלות.',
+    'exam.abdomenInspection': 'בטן לא תפוחה, ללא צלקות, וזזה בחופשיות עם הנשימה.',
+  },
+  doctorFindings: { 'doctor.abdomenPalpation': 'בטן רכה, ללא רגישות בשום מקום.' },
+  diagnosis: {
+    expectedDiagnosis: 'ללא ממצא: הבדיקה והמדדים תקינים',
+    diagnosisTerm: medicalTerms.noFinding,
+    partialDiagnoses: [...INSULTS, 'כאב בטן', 'כאבי בטן', 'גזים', 'לחץ', 'חרדה'],
+    differentialDiagnoses: [medicalTerms.appendicitis, medicalTerms.gastroenteritis, medicalTerms.constipation],
+  },
+  redFlags: ['כאב שמתרכז בצד ימין למטה', 'חום, הקאות או חוסר תיאבון', 'דם בצואה', 'כאב שמחמיר בהליכה או בקפיצה'],
+  treatments: {
+    'treat.oralFluids': ['appropriate', 'אין הקאות ואין חשד לניתוח, ולכן שותים ואוכלים כרגיל.'],
+    'treat.dietAdvice': ['appropriate', 'ארוחות רגילות, ולעקוב אם הכאב חוזר או משתנה.'],
+    'treat.rest': ['acceptable', 'כמה דקות של מנוחה הן סבירות, אבל אין ממצא שמצדיק יותר.'],
+    'treat.restExemption': ['unnecessary', 'אין ממצא שמצדיק פטור. הרופא יחליט.'],
+    'treat.analgesia': ['unnecessary', 'אין ממצא, ומשכך כאבים עלול להסתיר שינוי לפני שרופא בודק את הבטן.'],
+  },
+  dispositions: {
+    'refer.none': ['acceptable', 'אין סימני אזהרה, אבל חובש לא ממשש את הבטן, ולכן עדיף שרופא ישלים את הבדיקה.'],
+    'refer.routine': ['appropriate', 'המדדים תקינים ואין סימני אזהרה. הרופא משלים בדיקת בטן, ומסבירים מתי לחזור קודם.'],
+    'refer.within24h': ['appropriate', 'גם זה נכון: רק הרופא ממשש את הבטן.'],
+    'refer.urgent': ['unnecessary', 'אין חום, הקאות, כאב ממוקד או בטן תפוחה.'],
+    'refer.immediate': ['unnecessary', 'אין סכנה.'],
+  },
+  scoring: {
+    history: [
+      [6, 'בירור מיקום הכאב והאם הוא נודד', ['location', 'radiation']],
+      [6, 'שלילת הקאות או חוסר תיאבון', ['nauseaVomiting', 'appetite'], true],
+      [5, 'בירור יציאות', ['bowel']],
+      [4, 'בירור מתי התחיל', ['onset', 'triggers']],
+      [4, 'בירור מה קורה סביב התלונה', ['stress', 'exemptions', 'previousEpisodes', 'aggravating']],
+    ],
+    vitals: [
+      [9, 'מדידת חום', ['vital.temperature'], true],
+      [6, 'מדידת דופק', ['vital.heartRate']],
+    ],
+    examination: [
+      [9, 'הסתכלות על הבטן', ['exam.abdomenInspection']],
+      [6, 'התרשמות כללית או בדיקת שתן', ['exam.general', 'exam.urineDipstick']],
+    ],
+    management: [
+      [10, 'שתייה ואוכל כרגיל, עם הסבר', ['treat.oralFluids', 'treat.dietAdvice']],
+      [15, 'תור לרופא, רגיל או תוך יממה', ['refer.routine', 'refer.within24h']],
+    ],
+    partialReferral: { points: 8, actions: ['refer.none'] },
+  },
+  conditionChanges: [],
+  learningPoints: [
+    LESSON,
+    'תיאבון טוב, חום תקין, הליכה וקפיצה בלי כאב ומקום שמשתנה מקטינים את החשד לבעיה דחופה.',
+    'חובש לא ממשש בטן, ולכן ״ללא ממצא״ כאן הוא חלקי עד שרופא בודק.',
+    'כאב בטן יכול להשתנות תוך שעות. מסבירים לחזור מיד אם מופיעים חום, הקאות או כאב בצד ימין למטה.',
+    'לפעמים מאחורי התלונה יש סכסוך או פחד. שאלה אחת בפרטיות יכולה לפתור יותר מפטור.',
+  ],
+};
+
+export const nothingProblems: readonly Problem[] = [ankleAgain, backAgain, headWorry, bellyAgain];

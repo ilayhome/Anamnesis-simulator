@@ -38,6 +38,10 @@ export const caseDrawings: Record<string, CaseDrawings> = {
 
   'parade-ankle': { findings: { 'exam.limbInjury': 'ankleSwollen' }, diagnosis: 'ankleLigament', insideIn: 'exam.limbInjury' },
   'parade-ankleAgain': { findings: {}, diagnosis: 'healthyAnkle', insideIn: 'exam.limbInjury' },
+  // Shown only in the debriefing: one normal examination does not prove that nothing is wrong.
+  'parade-backAgain': { findings: {}, diagnosis: 'healthyMuscle' },
+  'parade-headWorry': { findings: {}, diagnosis: 'healthyHead' },
+  'parade-bellyAgain': { findings: {}, diagnosis: 'healthyBowel' },
   'parade-throat': { findings: { 'exam.throat': 'throatInfected' }, doctor: { 'doctor.neckLymphNodes': 'nodesBoth' }, diagnosis: 'throatInfected' },
   'parade-stomach': { findings: { 'exam.throat': 'throatDry' }, doctor: { 'doctor.abdomenPalpation': 'bellyAllOver' }, diagnosis: 'gastroenteritis', insideIn: 'exam.abdomenInspection' },
   'parade-headache': { findings: {}, diagnosis: 'tensionHeadache', insideIn: 'exam.neckStiffness' },
