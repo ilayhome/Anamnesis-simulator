@@ -1,4 +1,5 @@
 import { matchTopics, possibleTopic } from './matchTopics';
+import { normalizeQuestion } from './normalizeQuestion';
 import { questionExamples } from './questionExamples';
 import { tokenize } from './tokenize';
 import type { TopicId } from './topics';
@@ -67,7 +68,8 @@ const no = keys(NO);
 /** The topic of a short question that depends on the one before. */
 function followUpOf(question: string, previous: TopicId | undefined): TopicId | undefined {
   const asked = key(question);
-  for (const words of [asked, asked.replace(/^ו/, '')]) {
+  const plain = key(normalizeQuestion(question));
+  for (const words of [asked, asked.replace(/^ו/, ''), plain, plain.replace(/^ו/, '')]) {
     const topic = followUps.get(words);
     if (topic) return topic;
     if (previous && aboutTheSame.has(words)) return words === howMuch && !COUNTED.includes(previous) ? 'severity' : previous;

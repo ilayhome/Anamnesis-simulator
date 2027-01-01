@@ -9,11 +9,9 @@ import { topicIds, type TopicId } from './topics';
  */
 
 /** Words that appear in any question and say nothing about its subject. */
-const FILLERS = new Set(
-  tokenize(
-    'אתה את אני הוא היא אנחנו אתם לך לי שלך שלי אותך אותי זה זאת זו הזה הזאת יש האם אם של על עם או גם כבר בכלל בעצם אז נו תגיד תגידי אחי בבקשה היה הייתה היו היית להיות יכול יכולה תוכל תוכלי אפשר רוצה צריך לדעת איזה איזו כלשהו כלשהי משהו כן לא כאילו ממש קצת טוב בסדר',
-  ),
-);
+export const FILLER_WORDS =
+  'אתה את אני הוא היא אנחנו אתם לך לי שלך שלי אותך אותי זה זאת זו הזה הזאת יש האם אם של על עם או גם כבר בכלל בעצם אז נו תגיד תגידי אחי בבקשה היה הייתה היו היית להיות יכול יכולה תוכל תוכלי אפשר רוצה צריך לדעת איזה איזו כלשהו כלשהי משהו כן לא כאילו ממש קצת טוב בסדר';
+const FILLERS = new Set(tokenize(FILLER_WORDS));
 /** Kept when nothing else is left, or where they carry the meaning. */
 const FILLER_WEIGHT = 0.25;
 

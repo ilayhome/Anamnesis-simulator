@@ -1,4 +1,4 @@
-import { beforeVisitQuestions } from '../__fixtures__/questions';
+import { beforeVisitQuestions, formQuestions } from '../__fixtures__/questions';
 
 import { createPatient, listCases, listPractice } from '@/data/caseRepository';
 import { complaintCards, painQuestions } from '@/data/complaintCards';
@@ -50,6 +50,22 @@ test('what happened before the visit fits the rest of the story', async () => {
   expect(await ask('dizziness-01', 'לקחת טיפול תרופתי לפני?')).toMatch(/נזלת/);
   expect(await ask('weakness-01', 'לקחת טיפול תרופתי לפני?')).toMatch(/ששכחתי/);
   expect(await ask('practice-shin-0', 'נבדקת כבר לפני?')).toMatch(/חיכיתי/);
+});
+
+test('every patient answers every question of the history form', async () => {
+  for (const { id } of [...listCases(), ...listPractice()]) {
+    const patient = createPatient(id)!;
+    const answers = new Map<TopicId, string>();
+    for (const [question, topic] of formQuestions) {
+      const { text, topics } = await patient.reply(question);
+      expect([id, question, topics.includes(topic) && text.length > 3 && !/undefined|[{}]/.test(text)]).toEqual([id, question, true]);
+      answers.set(topic, text);
+    }
+    // A first name alone is no answer to "full name", and smoking and alcohol are both on the form.
+    expect([id, answers.get('fullName')!.split(' ').length > 1 && answers.get('fullName') !== answers.get('name')]).toEqual([id, true]);
+    expect([id, answers.get('substances')]).toEqual([id, expect.stringMatching(/עש[ןנ]/)]);
+    expect([id, answers.get('substances')]).toEqual([id, expect.stringMatching(/שותה|אלכוהול|שתיתי/)]);
+  }
 });
 
 test('every patient has a finished answer to every question about what happened before', async () => {

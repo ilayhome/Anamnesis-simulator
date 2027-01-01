@@ -1,5 +1,6 @@
 import type { MedicalTerm } from '@/types/medicalCase';
 
+import { cleanMessage, normalizeQuestion } from './normalizeQuestion';
 import { questionExamples } from './questionExamples';
 import { hasNewWord, similarTopics } from './similarQuestion';
 import { tokenize } from './tokenize';
@@ -118,7 +119,7 @@ const NEXT_QUESTION = /[?!.,;\n]+|\s+(?=ו(?:מתי|איפה|כמה|האם|מה|
 
 /** Returns the topics a message asks about, in the order they appear. */
 export function matchTopics(message: string): TopicId[] {
-  const parts = message.split(NEXT_QUESTION).filter((part) => tokenize(part).length > 0);
+  const parts = cleanMessage(message).split(NEXT_QUESTION).filter((part) => tokenize(part).length > 0);
   const isGreeting = (topics: TopicId[]) => topics.length === 1 && topics[0] === 'greeting';
   const all = parts.map(matchQuestion);
   // "Hello, what happened?" asks only what happened.
@@ -127,7 +128,8 @@ export function matchTopics(message: string): TopicId[] {
   return matched.every(({ length }) => length > 0) ? [...new Set(matched.flat())] : matchQuestion(message);
 }
 
-function matchQuestion(question: string): TopicId[] {
+function matchQuestion(asked: string): TopicId[] {
+  const question = normalizeQuestion(asked);
   const words = tokenize(question);
   const similar = similarTopics(question)[0];
   const atLeast = (score: number) => (similar && similar.score >= score ? [similar.topic] : []);
@@ -147,6 +149,6 @@ function matchQuestion(question: string): TopicId[] {
 
 /** What an unclear question may have been about. */
 export function possibleTopic(question: string): TopicId | undefined {
-  const similar = similarTopics(question)[0];
+  const similar = similarTopics(normalizeQuestion(question))[0];
   return similar && similar.score >= POSSIBLE ? similar.topic : undefined;
 }

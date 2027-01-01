@@ -103,6 +103,10 @@ React Native, Expo SDK 58, TypeScript, Expo Router. No backend, accounts, paid s
 - Questions are understood on the device: fixed phrases (`topics.ts`) and similarity to example questions
   (`questionExamples.ts`, `similarQuestion.ts`). An unsure patient asks what was meant. To improve it, add
   the missed question to `__fixtures__/questions.ts` and a similar example to `questionExamples.ts`.
+- Before matching, `normalizeQuestion.ts` spells out slang and abbreviations (`slang.ts`) and fixes typing
+  mistakes (`spelling.ts`): similar sounds, neighbouring keys, missing, doubled or swapped letters, words stuck
+  together, and the keyboard left in English. Diagnoses the player submits are not changed by it. A real word
+  that gets "corrected" belongs in `ordinaryWords`.
 - What a measurement or an examination answers (`answeredBy`) need not be asked. Differential diagnoses are
   optional and never scored.
 - Body sounds are synthesized illustrations, not clinical recordings.

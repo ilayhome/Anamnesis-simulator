@@ -31,7 +31,7 @@ const q = (topic: TopicId, text: string): CardQuestion => ({ text, topic });
 
 export const painQuestions: readonly CardQuestion[] = [
   q('location', 'איפה בדיוק זה כואב?'),
-  q('character', 'הכאב קבוע או מגיע בגלים?'),
+  q('constancy', 'הכאב קבוע או מגיע בגלים?'),
   q('onset', 'כמה זמן זה כבר כואב?'),
   q('character', 'איך הכאב מרגיש: חד, לוחץ או שורף?'),
   q('radiation', 'הכאב מקרין למקום אחר?'),

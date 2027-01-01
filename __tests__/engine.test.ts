@@ -1,7 +1,8 @@
-import { beforeVisitQuestions, freeQuestions, unrelatedQuestions, unseenQuestions } from '../__fixtures__/questions';
+import { beforeVisitQuestions, formQuestions, freeQuestions, slangAndTypos, unrelatedQuestions, unseenQuestions } from '../__fixtures__/questions';
 import { treatmentGroups, treatmentIds } from '@/engine/managementActions';
 import { abdominalPain01 } from '@/data/cases/abdominalPain01';
 import { matchTopics } from '@/engine/matchTopics';
+import { normalizeQuestion } from '@/engine/normalizeQuestion';
 import { vitalIds } from '@/engine/clinicalActions';
 import { createLocalResponder } from '@/engine/patientResponder';
 import type { TopicId } from '@/engine/topics';
@@ -72,7 +73,7 @@ describe('matchTopics', () => {
     ['מה גרם לזה?', ['triggers']],
     ['מה משפר את הכאב?', ['relieving']],
     ['מה החמיר את הכאב?', ['aggravating']],
-    ['הכאב התקפי או קבוע?', ['character']],
+    ['הכאב התקפי או קבוע?', ['constancy']],
     ['כמה הכאב חמור?', ['severity']],
     ['האם זה האירוע הראשון?', ['previousEpisodes']],
     ['זה קורה אחרי האוכל?', ['triggers']],
@@ -216,6 +217,18 @@ describe('conversation', () => {
   test('understands freely worded questions', () => {
     const missed = [...freeQuestions, ...unseenQuestions, ...beforeVisitQuestions].filter(([question, ...accepted]) => !accepted.includes(matchTopics(question)[0]));
     expect(missed).toEqual([]);
+  });
+
+  test('understands slang, abbreviations and typing mistakes', () => {
+    const missed = [...formQuestions, ...slangAndTypos].filter(([question, ...accepted]) => !matchTopics(question).slice(0, 2).some((topic) => accepted.includes(topic)));
+    expect(missed).toEqual([]);
+  });
+
+  test('a real word is never taken for a misspelling', () => {
+    expect(normalizeQuestion('מה עושים מחר?')).toContain('מחר');
+    expect(normalizeQuestion('מח״ר?')).toBe('מחלות רקע');
+    expect(normalizeQuestion('appendicitis?')).toBe('appendicitis');
+    expect(normalizeQuestion('thpv futc kl?')).toBe('איפה כואב לכ');
   });
 
   test('does not pretend to understand what is not about the history', () => {

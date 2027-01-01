@@ -23,7 +23,7 @@ export interface Problem {
   subject: PublicCase['subject'];
   difficulty: PublicCase['difficulty'];
   openingComplaint: string;
-  answers: Partial<Record<TopicId, string>> & Record<'chiefComplaint' | 'onset' | 'location' | 'character', string>;
+  answers: Partial<Record<TopicId, string>> & Record<'chiefComplaint' | 'onset' | 'location' | 'character' | 'constancy', string>;
   /**
    * Marks a problem that spreads. Other wordings of the same problem, so several
    * soldiers of one outbreak do not sound the same.
@@ -46,9 +46,10 @@ export interface Problem {
   learningPoints: string[];
 }
 
-const healthyAnswers: Omit<Record<BaseTopicId, string>, 'chiefComplaint' | 'onset' | 'location' | 'character'> = {
+const healthyAnswers: Omit<Record<BaseTopicId | 'fullName', string>, 'chiefComplaint' | 'onset' | 'location' | 'character'> = {
   greeting: 'שלום.',
   name: 'קוראים לי {name}.',
+  fullName: 'קוראים לי {name} {surname}.',
   age: 'אני {בן|בת} {age}.',
   occupation: 'אני {role} בצבא.',
   radiation: 'לא, זה לא עובר למקום אחר.',
@@ -83,7 +84,7 @@ const healthyAnswers: Omit<Record<BaseTopicId, string>, 'chiefComplaint' | 'onse
   discharge: 'לא, אין שום הפרשה.',
   vaccinations: 'כן, קיבלתי את כל החיסונים בגיוס.',
   otherComplaints: 'לא, זה מה שמפריע לי.',
-  medicalProfile: 'אין לי מגבלות רפואיות.',
+  medicalProfile: 'הפרופיל שלי 97, ואין לי סעיפי ליקוי או מגבלות.',
   progress: 'אותו דבר כמו קודם.',
   injury: 'לא, לא נפלתי ולא קיבלתי מכה.',
   previousEpisodes: 'לא, אף פעם לא היה לי כזה דבר.',
@@ -198,7 +199,7 @@ function scoringOf({ scoring, diagnosis }: Problem): ScoringCriterion[] {
 function personalize<Value>(value: Value, soldier: Soldier): Value {
   if (typeof value === 'string') {
     return value
-      .replace(/\{(name|age|role)\}/g, (_, key: 'name' | 'age' | 'role') => String(soldier[key]))
+      .replace(/\{(name|surname|age|role)\}/g, (_, key: 'name' | 'surname' | 'age' | 'role') => String(soldier[key]))
       .replace(/\{([^{}|]*)\|([^{}|]*)\}/g, soldier.sex === 'male' ? '$1' : '$2') as Value;
   }
   if (Array.isArray(value)) return value.map((item) => personalize(item, soldier)) as Value;
