@@ -133,9 +133,9 @@ export function Penlight() {
   );
 }
 
-/** Head and shoulders, always with a calm expression so the drawing adds no finding. */
+/** Head and shoulders, with the expression of the arrival. Without its sweat, which can be a finding. */
 export function Portrait({ appearance, talking = false, shoulders = true }: { appearance: PatientAppearance; talking?: boolean; shoulders?: boolean }) {
-  const expression: Expression = expressions.calm;
+  const expression: Expression = { ...expressions[appearance.expression.stable], sweating: false };
   const motion = usePatientMotion(expression, { talking });
   return (
     <>
@@ -223,7 +223,7 @@ export function Forearm({ appearance }: { appearance: PatientAppearance }) {
       <Path d="M84 104q12 14 4 30" {...detail} strokeOpacity={0.6} />
       <Path d="M168 86l42-3v72l-42-2z" fill={appearance.shirt} {...inked} />
       <Path d="M178 86v67" {...detail} />
-      {appearance.rash && <Path d="M112 110h.1M126 126h.1M142 112h.1M154 130h.1" {...detail} stroke="#D9534A" strokeWidth={8} />}
+      {appearance.rash && appearance.rash !== 'hands' && <Path d="M112 110h.1M126 126h.1M142 112h.1M154 130h.1" {...detail} stroke="#D9534A" strokeWidth={8} />}
     </>
   );
 }

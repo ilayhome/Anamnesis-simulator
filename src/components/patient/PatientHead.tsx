@@ -15,6 +15,7 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 /** Zero-length strokes with round ends draw as dots. */
 const RASH = 'M68 106h.1M77 115h.1M65 94h.1M132 106h.1M123 116h.1M135 94h.1M88 135h.1M112 135h.1';
+const RED_EYE = '#F0938A';
 const PALE_SKIN = '#EBD3C2';
 const FACE = 'M57 80C57 46 143 46 143 80v22c0 26-20 42-43 42S57 128 57 102z';
 
@@ -85,6 +86,7 @@ export function Face({ appearance, expression, motion, talking = false, oxygenMa
   const skin = skinOf(appearance, expression);
   const { hair } = appearance;
   const { front, strands } = hairShapes[appearance.hairstyle];
+  const redEye = appearance.faceSign === 'redRightEye' ? 81 : appearance.faceSign === 'redLeftEye' ? 119 : undefined;
   const skinLine = { ...inked, stroke: tone(skin, -0.62) };
   return (
     <>
@@ -109,15 +111,16 @@ export function Face({ appearance, expression, motion, talking = false, oxygenMa
           <Ellipse cx={129} cy={112} rx={13} ry={9} fill="url(#blush)" />
         </>
       )}
-      {appearance.rash && <Path d={RASH} {...detail} stroke="#D9534A" strokeWidth={7} />}
+      {appearance.rash === 'all' && <Path d={RASH} {...detail} stroke="#D9534A" strokeWidth={7} />}
+      {redEye !== undefined && <Ellipse cx={redEye} cy={91} rx={17} ry={14} fill="#D8352C" opacity={0.35} />}
       {appearance.feature && features[appearance.feature]}
       <Path d={front} fill={shaded(hair)} {...inked} stroke={tone(hair, -0.6)} />
       <Path d={strands} {...detail} stroke={tone(hair, 0.4)} strokeOpacity={0.7} />
       {[81, 119].map((cx) =>
         motion ? (
-          <Eye key={cx} cx={cx} opening={expression.eyeOpening} motion={motion} />
+          <Eye key={cx} cx={cx} red={cx === redEye} opening={expression.eyeOpening} motion={motion} />
         ) : (
-          <StillEye key={cx} cx={cx} opening={expression.eyeOpening} />
+          <StillEye key={cx} cx={cx} red={cx === redEye} opening={expression.eyeOpening} />
         ),
       )}
       <Eyebrows lift={expression.browLift} color={tone(hair, -0.35)} />
@@ -130,6 +133,14 @@ export function Face({ appearance, expression, motion, talking = false, oxygenMa
           <Path d="M92 134q8 3 16 0" {...detail} stroke={tone(skin, -0.4)} strokeOpacity={0.6} />
         </>
       )}
+      {appearance.faceSign === 'blisters' && (
+        <>
+          <Ellipse cx={111} cy={126} rx={9} ry={6} fill="#D8352C" opacity={0.4} />
+          <Path d="M107 125h.1M112 123h.1M115 127h.1M110 129h.1" {...detail} stroke="#8E3A34" strokeWidth={6} />
+          <Path d="M107 125h.1M112 123h.1M115 127h.1M110 129h.1" {...detail} stroke="#FFF3E6" strokeWidth={4} />
+        </>
+      )}
+      {appearance.faceSign === 'bloodyLip' && <Path d="M95 123h10M106 124q3 5 2 11" {...detail} stroke="#B3202A" strokeWidth={4} />}
       {appearance.feature === 'glasses' && (
         <Path d="M64 90a17 17 0 1 0 34 0 17 17 0 1 0-34 0M102 90a17 17 0 1 0 34 0 17 17 0 1 0-34 0M98 88h4M64 88h-6M136 88h6" {...detail} strokeWidth={3} />
       )}
@@ -156,7 +167,7 @@ function Eyebrows({ lift, color }: { lift: number; color: string }) {
   );
 }
 
-function Eye({ cx, opening, motion: { blink, gaze } }: { cx: number; opening: number; motion: PatientMotion }) {
+function Eye({ cx, red, opening, motion: { blink, gaze } }: { cx: number; red: boolean; opening: number; motion: PatientMotion }) {
   const white = useAnimatedProps(() => ({ ry: 0.4 + 7.6 * opening * (1 - blink.get()) }));
   const iris = useAnimatedProps(() => ({ cx: cx + gaze.get() * 3, ry: Math.min(5.4, 7.6 * opening * (1 - blink.get())) }));
   const pupil = useAnimatedProps(() => ({ cx: cx + gaze.get() * 3, ry: Math.min(2.6, 7 * opening * (1 - blink.get())) }));
@@ -164,7 +175,7 @@ function Eye({ cx, opening, motion: { blink, gaze } }: { cx: number; opening: nu
   const lid = useAnimatedProps(() => ({ d: `M${cx - 11} 91Q${cx} ${90 - 14.5 * opening * (1 - blink.get())} ${cx + 11} 91` }));
   return (
     <>
-      <AnimatedEllipse cx={cx} cy={90} rx={9.5} fill="#F6F8FA" stroke={INK} strokeOpacity={0.55} strokeWidth={1.2} animatedProps={white} />
+      <AnimatedEllipse cx={cx} cy={90} rx={9.5} fill={red ? RED_EYE : '#F6F8FA'} stroke={INK} strokeOpacity={0.55} strokeWidth={1.2} animatedProps={white} />
       <AnimatedEllipse cy={90} rx={5.2} fill="#5B3A22" animatedProps={iris} />
       <AnimatedEllipse cy={90} rx={2.6} fill="#0E0B10" animatedProps={pupil} />
       <AnimatedCircle cy={87.8} r={1.5} fill="#FFFFFF" animatedProps={gleam} />
@@ -174,10 +185,10 @@ function Eye({ cx, opening, motion: { blink, gaze } }: { cx: number; opening: nu
 }
 
 /** Open eyes that look ahead. */
-function StillEye({ cx, opening }: { cx: number; opening: number }) {
+function StillEye({ cx, red, opening }: { cx: number; red: boolean; opening: number }) {
   return (
     <>
-      <Ellipse cx={cx} cy={90} rx={9.5} ry={0.4 + 7.6 * opening} fill="#F6F8FA" stroke={INK} strokeOpacity={0.55} strokeWidth={1.2} />
+      <Ellipse cx={cx} cy={90} rx={9.5} ry={0.4 + 7.6 * opening} fill={red ? RED_EYE : '#F6F8FA'} stroke={INK} strokeOpacity={0.55} strokeWidth={1.2} />
       <Ellipse cx={cx} cy={90} rx={5.2} ry={Math.min(5.4, 7.6 * opening)} fill="#5B3A22" />
       <Ellipse cx={cx} cy={90} rx={2.6} ry={Math.min(2.6, 7 * opening)} fill="#0E0B10" />
       <Circle cx={cx + 1.8} cy={87.8} r={1.5} fill="#FFFFFF" />

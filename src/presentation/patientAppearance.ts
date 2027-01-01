@@ -16,10 +16,18 @@ export interface PatientAppearance {
   shirt: string;
   trousers: string;
   feature?: 'glasses' | 'stubble' | 'mustache';
-  /** Red spots; only when the patient already complains about the skin. */
-  rash?: boolean;
-  /** Where a splint goes. The arm, unless the patient complains about a leg. */
-  injuredLimb?: 'leg';
+  /** Red spots, only where the patient already complains about them. */
+  rash?: 'all' | 'arms' | 'hands';
+  /** Where a splint goes. The patient's left arm, unless the complaint is about another limb. */
+  injuredLimb?: 'leg' | 'rightArm';
+  /** The sore leg rests on a stool beside the desk. Without a shoe when the complaint is about the foot. */
+  legUp?: 'shoe' | 'sock';
+  /** In the patient's right hand, or the left one for the tooth. */
+  holds?: 'tissue' | 'bloodyTissue' | 'tooth';
+  /** On the patient's right arm. */
+  wound?: 'cut' | 'scald';
+  /** What anyone would see on the face, and only what the patient complains about. "Right" and "left" are the patient's. */
+  faceSign?: 'blisters' | 'bloodyLip' | 'redRightEye' | 'redLeftEye';
   /** Chosen per case; must match the opening complaint and not reveal more than it. */
   expression: Record<Condition, ExpressionId>;
   /** Same rule as `expression`. */
@@ -65,7 +73,7 @@ const appearances: Record<string, PatientAppearance> = {
     hair: '#2A2230',
     hairstyle: 'ponytail',
     ...UNIFORM,
-    rash: true,
+    rash: 'all',
     expression: { stable: 'respiratoryDistress', worse: 'weak', better: 'calm' },
     pose: { stable: 'scratching', worse: 'slumped', better: 'rest' },
   },
@@ -78,7 +86,7 @@ const appearances: Record<string, PatientAppearance> = {
     trousers: '#574A6B',
     feature: 'glasses',
     expression: { stable: 'mildPain', worse: 'weak', better: 'calm' },
-    pose: { stable: 'rubbingHands', worse: 'slumped', better: 'rest' },
+    pose: { stable: 'holdingWrist', worse: 'slumped', better: 'rest' },
   },
   'dizziness-01': {
     skin: '#D88F6C',
@@ -128,7 +136,7 @@ export const soldierLooks: readonly Pick<PatientAppearance, 'skin' | 'hair' | 'h
   { skin: '#D9A179', hair: '#2A1D17', hairstyle: 'curly', feature: 'stubble' },
 ];
 
-type Look = Pick<PatientAppearance, 'expression' | 'pose' | 'injuredLimb' | 'rash'>;
+type Look = Omit<PatientAppearance, keyof (typeof soldierLooks)[number] | 'outfit' | 'shirt' | 'trousers'>;
 const look = (stable: ExpressionId, pose: PoseId, better: ExpressionId = 'calm'): Look => ({
   expression: { stable, worse: 'weak', better },
   pose: { stable: pose, worse: 'slumped', better: 'rest' },
@@ -136,56 +144,57 @@ const look = (stable: ExpressionId, pose: PoseId, better: ExpressionId = 'calm')
 
 /** Matches the opening complaint only, so it never hints at how serious the problem is. */
 export const problemLooks: Record<string, Look> = {
-  backAgain: look('mildPain', 'leaningOnKnees'),
-  headWorry: look('unwell', 'rest'),
+  backAgain: look('mildPain', 'handOnBack'),
+  headWorry: look('unwell', 'rubbingHands'),
   bellyAgain: look('mildPain', 'holdingBelly'),
-  ankleAgain: { ...look('mildPain', 'rest'), injuredLimb: 'leg' },
-  ankle: { ...look('mildPain', 'rest'), injuredLimb: 'leg' },
-  throat: look('mildPain', 'rest'),
+  ankleAgain: { ...look('mildPain', 'handOnShin'), injuredLimb: 'leg', legUp: 'sock' },
+  ankle: { ...look('mildPain', 'handOnShin'), injuredLimb: 'leg', legUp: 'sock' },
+  throat: look('mildPain', 'handOnThroat'),
   stomach: look('unwell', 'holdingBelly'),
-  headache: look('mildPain', 'rest'),
-  back: look('mildPain', 'leaningOnKnees'),
+  headache: look('mildPain', 'handOnForehead'),
+  back: look('mildPain', 'handOnBack'),
   heartburn: look('mildPain', 'handOnChest'),
   bowel: look('mildPain', 'holdingBelly'),
-  chest: look('unwell', 'handOnChest', 'mildPain'),
-  foot: { ...look('mildPain', 'rest'), injuredLimb: 'leg' },
-  fever: look('unwell', 'slumped', 'mildPain'),
+  chest: look('unwell', 'coughing', 'mildPain'),
+  foot: { ...look('mildPain', 'handOnShin'), injuredLimb: 'leg', legUp: 'sock' },
+  fever: look('unwell', 'handOnForehead', 'mildPain'),
   groin: look('strongPain', 'holdingBelly', 'mildPain'),
-  ear: look('mildPain', 'rest'),
-  eye: look('mildPain', 'rest'),
-  splash: look('strongPain', 'rest', 'mildPain'),
-  headInjury: look('unwell', 'slumped', 'mildPain'),
-  cold: look('unwell', 'rest'),
-  tooth: look('mildPain', 'rest'),
-  fungus: { ...look('mildPain', 'rest'), injuredLimb: 'leg' },
-  nail: { ...look('mildPain', 'rest'), injuredLimb: 'leg' },
-  crusts: { ...look('mildPain', 'scratching'), rash: true },
-  scald: look('strongPain', 'holdingWrist', 'mildPain'),
-  rash: { ...look('mildPain', 'scratching'), rash: true },
-  cut: look('calm', 'rubbingHands'),
-  knee: { ...look('strongPain', 'rest', 'mildPain'), injuredLimb: 'leg' },
-  legs: { ...look('mildPain', 'rest'), injuredLimb: 'leg' },
+  ear: look('strongPain', 'handOnEar'),
+  eye: { ...look('mildPain', 'rest'), faceSign: 'redLeftEye' },
+  splash: look('strongPain', 'coveringRightEye', 'mildPain'),
+  headInjury: look('unwell', 'dazed', 'mildPain'),
+  cold: { ...look('mildPain', 'tissueAtNose'), holds: 'tissue' },
+  tooth: { ...look('mildPain', 'rest'), faceSign: 'bloodyLip', holds: 'tooth' },
+  fungus: { ...look('mildPain', 'scratchingFoot'), injuredLimb: 'leg', legUp: 'sock' },
+  nail: { ...look('mildPain', 'handOnShin'), injuredLimb: 'leg', legUp: 'sock' },
+  crusts: { ...look('mildPain', 'rubbingHands'), rash: 'hands', injuredLimb: 'rightArm' },
+  scald: { ...look('strongPain', 'shakingHand', 'mildPain'), wound: 'scald', injuredLimb: 'rightArm' },
+  rash: { ...look('mildPain', 'scratching'), rash: 'arms' },
+  cut: { ...look('calm', 'showingForearm'), wound: 'cut', injuredLimb: 'rightArm' },
+  knee: { ...look('strongPain', 'handOnKnee', 'mildPain'), injuredLimb: 'leg', legUp: 'shoe' },
+  legs: { ...look('mildPain', 'rubbingThigh'), injuredLimb: 'leg', legUp: 'shoe' },
   // The same look as `legs`: only the history tells them apart.
-  darkUrine: { ...look('mildPain', 'rest'), injuredLimb: 'leg' },
-  nose: look('unwell', 'rest'),
-  lips: look('mildPain', 'rest'),
+  darkUrine: { ...look('mildPain', 'rubbingThigh'), injuredLimb: 'leg', legUp: 'shoe' },
+  nose: { ...look('mildPain', 'tissueAtNose'), holds: 'bloodyTissue' },
+  lips: { ...look('mildPain', 'rest'), faceSign: 'blisters' },
   loose: look('unwell', 'holdingBelly'),
-  shin: { ...look('mildPain', 'rest'), injuredLimb: 'leg' },
+  shin: { ...look('mildPain', 'handOnShin'), injuredLimb: 'leg', legUp: 'shoe' },
   burning: look('mildPain', 'holdingBelly'),
-  stinging: look('mildPain', 'rest'),
-  cough: look('unwell', 'rest'),
+  // Embarrassed, and says so.
+  stinging: look('mildPain', 'rubbingHands'),
+  cough: look('mildPain', 'coughing'),
   bloody: look('unwell', 'holdingBelly', 'mildPain'),
-  hives: { ...look('mildPain', 'scratching'), rash: true },
-  migraine: look('strongPain', 'slumped', 'mildPain'),
-  mumble: look('strongPain', 'slumped', 'mildPain'),
-  shoulder: look('strongPain', 'holdingWrist', 'mildPain'),
-  stairs: { ...look('mildPain', 'rest'), injuredLimb: 'leg' },
-  lens: look('strongPain', 'rest', 'mildPain'),
+  hives: { ...look('mildPain', 'scratching'), rash: 'arms' },
+  migraine: look('lightHurts', 'shieldingEyes', 'mildPain'),
+  mumble: look('strongPain', 'handOnThroat', 'mildPain'),
+  shoulder: { ...look('strongPain', 'holdingShoulder', 'mildPain'), injuredLimb: 'rightArm' },
+  stairs: { ...look('mildPain', 'handOnKnee'), injuredLimb: 'leg', legUp: 'shoe' },
+  lens: { ...look('strongPain', 'coveringRightEye', 'mildPain'), faceSign: 'redRightEye' },
   ribs: look('mildPain', 'handOnChest'),
-  ringing: look('unwell', 'rest'),
-  legsNumb: look('strongPain', 'leaningOnKnees', 'mildPain'),
+  ringing: look('unwell', 'handOnEar'),
+  legsNumb: look('strongPain', 'handOnBack', 'mildPain'),
   // The same look as `ankle`: only the history and the examination tell them apart.
-  twisted: { ...look('mildPain', 'rest'), injuredLimb: 'leg' },
+  twisted: { ...look('mildPain', 'handOnShin'), injuredLimb: 'leg', legUp: 'sock' },
 };
 
 export function appearanceOf(caseId: string): PatientAppearance {

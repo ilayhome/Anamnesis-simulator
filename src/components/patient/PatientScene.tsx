@@ -5,7 +5,9 @@ import Animated, {
   useAnimatedProps,
   useAnimatedStyle,
   useSharedValue,
+  withDelay,
   withRepeat,
+  withSequence,
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
@@ -21,6 +23,7 @@ import { ShirtFront } from './Clothes';
 import { expressions, type Expression } from './expressions';
 import { Face, HairBehind, skinOf } from './PatientHead';
 import { poses, type Pose } from './poses';
+import type { PoseId } from './poses';
 import { useLoop, usePatientMotion } from './usePatientMotion';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -37,7 +40,7 @@ export const SCENE_RATIO = HEIGHT / WIDTH;
  * arms have pictures no larger than they need. Each is [x, y, width, height].
  */
 const HEAD_AREA = [178, -6, 124, 124] as const;
-const ARMS_AREA = [126, 0, 236, HEIGHT] as const;
+const ARMS_AREA = [126, 0, 268, HEIGHT] as const;
 const HEAD_POSITION = 'translate(182 -2) scale(0.58)';
 /** The dim wall, also shown beside the scene on wide screens. */
 export const WALL = '#3A5A6C';
@@ -54,10 +57,15 @@ interface Props {
   height: number;
 }
 
-/** The patient on a chair, as the medic sees them from the other side of the desk. Shows posture and given treatments, never a finding. */
+/** The patient on a chair, as the medic sees them from the other side of the desk. Shows posture, what anyone would see at once, and given treatments; never a finding. */
 export function PatientScene({ appearance, condition, talking, given, height }: Props) {
   const expression: Expression = expressions[appearance.expression[condition]];
-  const pose: Pose = poses[appearance.pose[condition]];
+  const has = (treatment: TreatmentId) => given.includes(treatment);
+  const splinted = has('treat.immobilization');
+  const poseId: PoseId = appearance.pose[condition];
+  // The one injury that a medic supports with a sling is that of the shoulder.
+  const sling = splinted && appearance.pose.stable === 'holdingShoulder';
+  const pose: Pose = poses[sling ? 'inSling' : poseId];
   const skin = skinOf(appearance, expression);
   const motion = usePatientMotion(expression, { talking });
   const { breath, speech } = motion;
@@ -65,15 +73,17 @@ export function PatientScene({ appearance, condition, talking, given, height }: 
   const scale = height / HEIGHT;
 
   const tilt = useLoop(false, () => withRepeat(withTiming(1, { duration: 3700, easing: Easing.inOut(Easing.sin) }), -1, true));
+  const tiltBy = pose.dizzy ? 11 : 3;
+  const cough = useLoop(!pose.cough, () => withRepeat(withSequence(withDelay(1900, jolt(1)), jolt(0), jolt(1), jolt(0), jolt(0.7), jolt(0)), -1));
   const drop = useSharedValue(pose.headDrop ?? 0);
   useEffect(() => drop.set(withTiming(pose.headDrop ?? 0, { duration: 600 })), [drop, pose]);
   const headStyle = useAnimatedStyle(() => ({
     transform: [
-      { translateY: ((1 - breath.get()) * depth * 0.4 + drop.get() + speech.get() * 1.2) * scale },
-      { rotate: `${(tilt.get() - 0.5) * 3}deg` },
+      { translateY: ((1 - breath.get()) * depth * 0.4 + drop.get() + speech.get() * 1.2 + cough.get() * 6) * scale },
+      { rotate: `${(tilt.get() - 0.5) * tiltBy}deg` },
     ],
   }));
-  const bodyStyle = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - breath.get()) * depth * 0.6 * scale }] }));
+  const bodyStyle = useAnimatedStyle(() => ({ transform: [{ translateY: ((1 - breath.get()) * depth * 0.6 + cough.get() * 3) * scale }] }));
 
   const sway = useLoop(
     pose.sway === undefined,
@@ -83,7 +93,6 @@ export function PatientScene({ appearance, condition, talking, given, height }: 
   const swayOf = (arm: 'left' | 'right') =>
     pose.sway && (pose.sway.arm === arm || pose.sway.arm === 'both') ? pose.sway.by : ([0, 0] as const);
 
-  const has = (treatment: TreatmentId) => given.includes(treatment);
   const layer = { width: WIDTH * scale, height, viewBox: `0 0 ${WIDTH} ${HEIGHT}` };
   const area = ([x, y, width, height]: typeof HEAD_AREA | typeof ARMS_AREA) => ({
     width: width * scale,
@@ -93,7 +102,24 @@ export function PatientScene({ appearance, condition, talking, given, height }: 
   });
   /** A little to the side, so the computer does not hide an arm. */
   const beside = [StyleSheet.absoluteFill, { transform: [{ translateX: ASIDE * scale }] }];
-  const arm = { sway, skin, shirt: appearance.shirt, rash: appearance.rash };
+  const arm = { sway, skin, shirt: appearance.shirt, rash: appearance.rash === 'arms' || appearance.rash === 'all', sores: appearance.rash === 'hands' };
+  const { holds, injuredLimb, wound } = appearance;
+  const dressed = has('treat.woundCare');
+  const leftArm = (
+    <Arm
+      {...arm}
+      shoulder={[196, 106]}
+      pose={pose.left}
+      by={swayOf('left')}
+      splint={splinted && injuredLimb === 'rightArm' && !sling}
+      wound={wound}
+      dressed={dressed && (wound !== undefined || arm.sores)}
+      holds={holds === 'tooth' ? undefined : holds}
+    />
+  );
+  const rightArm = (
+    <Arm {...arm} shoulder={[284, 106]} pose={pose.right} by={swayOf('right')} splint={splinted && injuredLimb === undefined} dressed={dressed && arm.sores} holds={holds === 'tooth' ? holds : undefined} />
+  );
   return (
     <View style={{ width: layer.width, height }}>
       <Svg {...layer}>
@@ -115,6 +141,8 @@ export function PatientScene({ appearance, condition, talking, given, height }: 
           </G>
         </Svg>
       </Animated.View>
+
+      {pose.behind === 'right' && <Svg {...area(ARMS_AREA)}>{rightArm}</Svg>}
 
       <Animated.View style={[StyleSheet.absoluteFill, bodyStyle]}>
         <Svg {...layer}>
@@ -140,6 +168,7 @@ export function PatientScene({ appearance, condition, talking, given, height }: 
         </Svg>
       </Animated.View>
 
+      {appearance.legUp && <Svg {...layer} style={StyleSheet.absoluteFill}><RaisedLeg trousers={appearance.trousers} shoe={appearance.legUp === 'shoe'} splint={splinted} /></Svg>}
       </View>
 
       <Svg {...layer} style={StyleSheet.absoluteFill}>
@@ -149,8 +178,9 @@ export function PatientScene({ appearance, condition, talking, given, height }: 
       {/* The arms rest on the desk. */}
       <View style={beside}>
         <Svg {...area(ARMS_AREA)}>
-          <Arm {...arm} shoulder={[196, 106]} pose={pose.left} by={swayOf('left')} />
-          <Arm {...arm} shoulder={[284, 106]} pose={pose.right} by={swayOf('right')} splint={has('treat.immobilization') && appearance.injuredLimb !== 'leg'} />
+          {leftArm}
+          {pose.behind !== 'right' && rightArm}
+          {sling && <Path d="M218 84L176 152q28 14 74-4l8-64-10 2-8 42-34 4 20-46z" fill="#F4F7F9" fillOpacity={0.95} {...inked} strokeWidth={2.5} />}
           {has('treat.intravenousAccess') && <Drip />}
           {talking && <SpeechBubble speech={speech} />}
         </Svg>
@@ -167,10 +197,16 @@ interface ArmProps {
   skin: string;
   shirt: string;
   rash?: boolean;
+  /** Sores on the back of the hand. */
+  sores?: boolean;
+  wound?: PatientAppearance['wound'];
+  /** The wound or the sores are covered. */
+  dressed?: boolean;
+  holds?: PatientAppearance['holds'];
   splint?: boolean;
 }
 
-function Arm({ shoulder: [sx, sy], pose, by: [dx, dy], sway, skin, shirt, rash, splint }: ArmProps) {
+function Arm({ shoulder: [sx, sy], pose, by: [dx, dy], sway, skin, shirt, rash, sores, wound, dressed, holds, splint }: ArmProps) {
   // Four numbers in one value, so a change of posture moves the whole arm together.
   const joints = useSharedValue([...pose.elbow, ...pose.hand]);
   useEffect(() => {
@@ -204,6 +240,17 @@ function Arm({ shoulder: [sx, sy], pose, by: [dx, dy], sway, skin, shirt, rash, 
   const spots = useAnimatedProps(part(0.25, 0.8));
   const board = useAnimatedProps(part(0.25, 1));
   const straps = useAnimatedProps(part(0.35, 0.95));
+  const cut = useAnimatedProps(part(0.5, 0.82));
+  const bandage = useAnimatedProps(part(wound === 'cut' ? 0.4 : 0.7, wound === 'cut' ? 0.92 : 1));
+  /** A drawing that moves with the hand. */
+  const atHand = (shape: (x: number, y: number) => string) => () => {
+    'worklet';
+    return { d: shape(joints.get()[2] + dx * sway.get(), joints.get()[3] + dy * sway.get()) };
+  };
+  const spotsOnHand = useAnimatedProps(atHand(handSpots));
+  const tissue = useAnimatedProps(atHand(tissueShape));
+  const stain = useAnimatedProps(atHand(stainShape));
+  const tooth = useAnimatedProps(atHand(toothShape));
 
   return (
     <>
@@ -217,11 +264,72 @@ function Arm({ shoulder: [sx, sy], pose, by: [dx, dy], sway, skin, shirt, rash, 
       <AnimatedLine x1={sx} y1={sy} stroke={tone(shirt, -0.08)} strokeWidth={26} strokeLinecap="round" animatedProps={upper} />
       <AnimatedLine x1={sx - 4} y1={sy - 5} stroke={tone(shirt, 0.2)} strokeOpacity={0.5} strokeWidth={8} strokeLinecap="round" animatedProps={sheen} />
       {rash && <AnimatedLine stroke="#D9534A" strokeWidth={5} strokeLinecap="round" strokeDasharray="0.1 9" animatedProps={spots} />}
+      {wound === 'cut' && <AnimatedLine stroke="#B3202A" strokeWidth={4} strokeLinecap="round" animatedProps={cut} />}
+      {wound === 'scald' && <AnimatedCircle r={10} fill="#E0523F" opacity={0.75} animatedProps={hand} />}
+      {wound === 'scald' && <AnimatedPath {...detail} stroke="#FFE6D2" strokeWidth={5} animatedProps={spotsOnHand} />}
+      {sores && <AnimatedPath {...detail} stroke="#C8402F" strokeWidth={5} animatedProps={spotsOnHand} />}
+      {dressed && <AnimatedLine stroke={INK} strokeWidth={22} animatedProps={bandage} />}
+      {dressed && wound !== 'cut' && <AnimatedCircle r={11.5} fill="#FFFFFF" stroke={INK} strokeWidth={2.5} animatedProps={hand} />}
+      {dressed && <AnimatedLine stroke="#FFFFFF" strokeWidth={18} animatedProps={bandage} />}
+      {(holds === 'tissue' || holds === 'bloodyTissue') && <AnimatedPath fill="#FFFFFF" {...inked} strokeWidth={2} animatedProps={tissue} />}
+      {holds === 'bloodyTissue' && <AnimatedPath fill="#C22A31" animatedProps={stain} />}
+      {holds === 'tooth' && <AnimatedPath fill="#FFFFFF" {...inked} strokeWidth={2} animatedProps={tooth} />}
       {splint && (
         <>
           <AnimatedLine stroke={INK} strokeWidth={26} animatedProps={board} />
           <AnimatedLine stroke={clinic.wood} strokeWidth={20} animatedProps={board} />
           <AnimatedLine stroke="#FFFFFF" strokeWidth={21} strokeDasharray="6 10" animatedProps={straps} />
+        </>
+      )}
+    </>
+  );
+}
+
+/** One push of a cough. */
+const jolt = (to: number) => {
+  'worklet';
+  return withTiming(to, { duration: 110 });
+};
+
+const handSpots = (x: number, y: number) => {
+  'worklet';
+  return `M${x - 4} ${y - 4}h.1M${x + 4} ${y - 2}h.1M${x - 1} ${y + 4}h.1`;
+};
+const tissueShape = (x: number, y: number) => {
+  'worklet';
+  return `M${x - 9} ${y - 2}l-3-11 8 3 5-6 5 6 8-3-2 12 3 9-10 2-10-1z`;
+};
+const stainShape = (x: number, y: number) => {
+  'worklet';
+  return `M${x - 4} ${y - 6}q6-5 10 1 2 7-5 8-8-1-5-9z`;
+};
+const toothShape = (x: number, y: number) => {
+  'worklet';
+  return `M${x - 6} ${y - 8}q6-5 12 0 2 5-1 9l-1 7-3-5-2 0-3 5-1-7q-3-4-1-9z`;
+};
+
+/** On a stool beside the desk. Nothing on it shows what is wrong. */
+function RaisedLeg({ trousers, shoe, splint }: { trousers: string; shoe: boolean; splint: boolean }) {
+  const LEG = 'M286 166L322 142 362 142';
+  return (
+    <>
+      <Path d="M350 160v30M384 160v30" {...inked} strokeWidth={5} />
+      <Rect x={338} y={153} width={58} height={9} rx={4} fill="#4A90B8" {...inked} strokeWidth={2.5} />
+      <Path
+        d={shoe ? 'M360 130L364 153H386Q391 153 391 147L395 112Q393 102 383 104L376 126Q374 131 368 130Z' : 'M360 133L364 152H382Q387 152 388 146L391 114Q389 105 381 107L375 127Q373 133 367 133Z'}
+        fill={shoe ? '#4B3626' : '#D9DEE2'}
+        {...inked}
+        strokeWidth={2.5}
+      />
+      {shoe && <Path d="M391 147L395 112" {...inked} strokeWidth={5} />}
+      <Path d={LEG} {...inked} stroke={tone(trousers, -0.7)} strokeWidth={22 + INK_EDGE} fill="none" />
+      <Path d={LEG} {...inked} stroke={trousers} strokeWidth={22} fill="none" />
+      <Path d="M316 134q8-4 14 0" {...detail} stroke={tone(trousers, -0.5)} strokeWidth={2} />
+      {splint && (
+        <>
+          <Path d="M328 148H384" stroke={INK} strokeWidth={12} />
+          <Path d="M330 148H382" stroke={clinic.wood} strokeWidth={8} />
+          <Path d="M338 130v24M354 130v24M370 130v24" stroke="#FFFFFF" strokeWidth={6} />
         </>
       )}
     </>

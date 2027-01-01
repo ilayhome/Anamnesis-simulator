@@ -23,7 +23,7 @@ export const caseDrawings: Record<string, CaseDrawings> = {
   'breathlessness-01': { findings: { 'exam.throat': 'throatPink' }, doctor: { 'doctor.lungAuscultation': 'wheeze' }, diagnosis: 'asthma', insideIn: 'exam.general' },
   'chest-pain-01': { findings: { 'exam.skin': 'paleSweaty' }, diagnosis: 'blockedHeart', insideIn: 'exam.peripheralPulses' },
   'dizziness-01': {
-    findings: { 'exam.skin': { stable: 'hotSkin', worse: 'hotSkin' }, 'exam.throat': 'throatDry', 'exam.consciousness': { stable: 'confused', worse: 'confused' } },
+    findings: { 'exam.skin': { stable: 'hotSkin', worse: 'hotSkin' }, 'exam.throat': 'throatDry', 'exam.urineDipstick': 'urineDark', 'exam.consciousness': { stable: 'confused', worse: 'confused' } },
     diagnosis: 'overheated', insideIn: 'exam.skin',
   },
   'itching-01': {

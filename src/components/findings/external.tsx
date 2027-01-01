@@ -881,5 +881,6 @@ export const externalFindings = {
   neckStiff: StiffNeck,
   confused: Confused,
   urineBrown: urine('#6B3A1E', ['#2E6B4F', NEGATIVE, NEGATIVE, NEGATIVE, NEGATIVE]),
+  urineDark: urine('#C98A2B', [NEGATIVE, NEGATIVE, NEGATIVE, NEGATIVE, NEGATIVE]),
   urineInfected: urine('#EFD76A', [NEGATIVE, '#8C5AA8', '#E68AA8', NEGATIVE, NEGATIVE]),
 } satisfies Record<string, FindingScene>;
