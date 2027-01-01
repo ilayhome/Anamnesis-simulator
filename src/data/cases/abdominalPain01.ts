@@ -73,6 +73,9 @@ export const abdominalPain01: MedicalCase = {
       familyHistory: 'אין משהו מיוחד במשפחה שאני יודע עליו.',
       diagnosisGuess: 'אני לא יודע מה זה, בשביל זה באתי להיבדק.',
       substances: 'אני לא מעשן. שותה בירה לפעמים בסוף שבוע.',
+      physicalActivity: 'לא, זה היה יום רגיל ולא התאמצתי.',
+      sleepHours: 'מעט. התעוררתי מהכאב כמה פעמים בלילה.',
+      suspiciousFood: 'לא ששמתי לב. לא אכלתי משהו מיוחד.',
     },
     progressAnswers: {
       worse: 'יותר גרוע. הכאב חזק יותר ואני מרגיש חם.',

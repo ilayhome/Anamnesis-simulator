@@ -1,4 +1,4 @@
-import { freeQuestions, unrelatedQuestions, unseenQuestions } from '../__fixtures__/questions';
+import { beforeVisitQuestions, freeQuestions, unrelatedQuestions, unseenQuestions } from '../__fixtures__/questions';
 import { treatmentGroups, treatmentIds } from '@/engine/managementActions';
 import { abdominalPain01 } from '@/data/cases/abdominalPain01';
 import { matchTopics } from '@/engine/matchTopics';
@@ -24,7 +24,7 @@ describe('matchTopics', () => {
     ['הכאב מחמיר כשאתה מתכופף?', ['aggravating']],
     ['הכאב מעיר אותך משינה?', ['wakes']],
     ['הברך נפוחה?', ['swelling']],
-    ['החלפת נעליים?', ['triggers']],
+    ['החלפת נעליים?', ['newGear']],
     ['שלום, מה הביא אותך אלינו?', ['chiefComplaint']],
     ['מתי התחיל הכאב?', ['onset']],
     ['איפה כואב לך?', ['location']],
@@ -40,7 +40,7 @@ describe('matchTopics', () => {
     ['יש צריבה במתן שתן?', ['urination']],
     ['קיבלת מכה בבטן?', ['injury']],
     ['יש לך קוצר נשימה?', ['chestBreathing']],
-    ['היית בחו"ל לאחרונה?', ['exposure']],
+    ['היית בחו"ל לאחרונה?', ['travel']],
     ['אכלת משהו היום?', ['appetite']],
     ['אתה מעשן?', ['substances']],
     ['מתי אכלת לאחרונה?', ['appetite']],
@@ -76,7 +76,7 @@ describe('matchTopics', () => {
     ['כמה הכאב חמור?', ['severity']],
     ['האם זה האירוע הראשון?', ['previousEpisodes']],
     ['זה קורה אחרי האוכל?', ['triggers']],
-    ['עשית פעילות גופנית?', ['triggers']],
+    ['עשית פעילות גופנית?', ['physicalActivity']],
     ['היה דם בהקאה?', ['bleeding']],
     ['ההקאה נראתה כמו קפה טחון?', ['nauseaVomiting', 'bleeding']],
     ['הייתה יציאה שחורה?', ['bleeding']],
@@ -109,7 +109,7 @@ describe('matchTopics', () => {
     ['את בהיריון?', ['pregnancy']],
     ['מתי היה המחזור האחרון?', ['pregnancy']],
     ['יש לך אסטמה?', ['medicalHistory']],
-    ['היית ליד חתולים?', ['triggers']],
+    ['היית ליד חתולים?', ['animals']],
     ['יש נפיחות בפנים?', ['generalSymptoms']],
     ['זה התקף חרדה?', ['diagnosisGuess']],
     ['חסר לך אוויר?', ['chestBreathing']],
@@ -119,7 +119,7 @@ describe('matchTopics', () => {
     ['אתה מזריק אינסולין?', ['medications']],
     ['יש לך סוכרת?', ['medicalHistory']],
     ['הכאב עובר ליד שמאל?', ['radiation']],
-    ['אכלת אגוזים?', ['appetite', 'triggers']],
+    ['אכלת אגוזים?', ['triggers']],
     ['יש לך גירוד?', ['itch']],
     ['האם היו מקרים דומים לאחרונה', ['previousEpisodes']],
     ['היה לך משהו כזה לאחרונה?', ['previousEpisodes']],
@@ -214,7 +214,7 @@ describe('conversation', () => {
   };
 
   test('understands freely worded questions', () => {
-    const missed = [...freeQuestions, ...unseenQuestions].filter(([question, ...accepted]) => !accepted.includes(matchTopics(question)[0]));
+    const missed = [...freeQuestions, ...unseenQuestions, ...beforeVisitQuestions].filter(([question, ...accepted]) => !accepted.includes(matchTopics(question)[0]));
     expect(missed).toEqual([]);
   });
 

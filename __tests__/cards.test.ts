@@ -1,3 +1,5 @@
+import { beforeVisitQuestions } from '../__fixtures__/questions';
+
 import { createPatient, listCases, listPractice } from '@/data/caseRepository';
 import { complaintCards, painQuestions } from '@/data/complaintCards';
 import { treatments } from '@/engine/managementActions';
@@ -35,6 +37,29 @@ test('the same question gets an answer that fits the case', async () => {
   expect(await ask('lens', 'יש לך עדשות מגע?')).toMatch(/^כן/);
   expect(await ask('back', 'יש לך שליטה על סוגרים?')).toMatch(/מלאה/);
   expect(await ask('legsNumb', 'יש לך שליטה על סוגרים?')).toMatch(/ברח/);
+});
+
+test('what happened before the visit fits the rest of the story', async () => {
+  const ask = async (id: string, question: string) => (await createPatient(id)!.reply(question)).text;
+  expect(await ask('practice-throat-0', 'לקחת מדדים לפני שהגעת?')).toMatch(/38/);
+  expect(await ask('practice-back-0', 'לקחת מדדים לפני שהגעת?')).toMatch(/^לא/);
+  expect(await ask('practice-legs-0', 'בוצעה פעילות גופנית לפני?')).toMatch(/מסע/);
+  expect(await ask('practice-cold-0', 'בוצעה פעילות גופנית לפני?')).toMatch(/^לא/);
+  // Without an answer of its own, this falls back to what the patient took for the pain.
+  expect(await ask('practice-throat-0', 'לקחת טיפול תרופתי לפני?')).toMatch(/כדור אחד/);
+  expect(await ask('dizziness-01', 'לקחת טיפול תרופתי לפני?')).toMatch(/נזלת/);
+  expect(await ask('weakness-01', 'לקחת טיפול תרופתי לפני?')).toMatch(/ששכחתי/);
+  expect(await ask('practice-shin-0', 'נבדקת כבר לפני?')).toMatch(/חיכיתי/);
+});
+
+test('every patient has a finished answer to every question about what happened before', async () => {
+  for (const { id } of [...listCases(), ...listPractice()]) {
+    const patient = createPatient(id)!;
+    for (const [question] of beforeVisitQuestions) {
+      const { text, topics } = await patient.reply(question);
+      expect([id, question, topics.length > 0 && !/undefined|[{}]/.test(text)]).toEqual([id, question, true]);
+    }
+  }
 });
 
 test('a medicine the patient is allergic to harms, and another one helps', async () => {

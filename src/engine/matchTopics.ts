@@ -47,9 +47,12 @@ function buildPhrases(strength: 'strong' | 'weak'): Phrase[] {
 const strongPhrases = buildPhrases('strong');
 const weakPhrases = buildPhrases('weak');
 
+/** Verbs that also open questions about something else, e.g. "שתית קפה?" is about coffee and not about drinking enough. */
+const CARRIERS = new Set(tokenize('שתית שותה אכלת אוכל אוכלת לאכול נחשפת חשיפה'));
+
 function findTopics(words: string[], phrases: Phrase[], matches = wordMatches): TopicId[] {
   const used = new Array<boolean>(words.length).fill(false);
-  const found: { topic: TopicId; position: number }[] = [];
+  const found: { topic: TopicId; position: number; carrier: boolean }[] = [];
 
   // Longest phrases claim their words first, so specific questions beat generic ones.
   for (const { topic, words: phrase } of phrases) {
@@ -57,11 +60,12 @@ function findTopics(words: string[], phrases: Phrase[], matches = wordMatches): 
       const isMatch = phrase.every((keyword, i) => !used[start + i] && matches(words[start + i], keyword));
       if (!isMatch) continue;
       used.fill(true, start, start + phrase.length);
-      found.push({ topic, position: start });
+      found.push({ topic, position: start, carrier: phrase.length === 1 && CARRIERS.has(phrase[0]) });
     }
   }
 
-  return [...new Set(found.sort((a, b) => a.position - b.position).map(({ topic }) => topic))];
+  const subjects = found.filter(({ carrier }) => !carrier);
+  return [...new Set((subjects.length > 0 ? subjects : found).sort((a, b) => a.position - b.position).map(({ topic }) => topic))];
 }
 
 /** True if the text contains any of the phrases, allowing small typos. */

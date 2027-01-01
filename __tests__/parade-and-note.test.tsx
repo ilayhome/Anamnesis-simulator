@@ -60,7 +60,9 @@ test('a parade goes soldier by soldier, only when the player calls the next one,
     await fireEvent.press(screen.getByText(he.parade.receive));
     expect(screen).toHavePathname(`/simulation/${caseId}`);
     await finishCase(problem.diagnosis.diagnosisTerm.names[0]);
-    expect(await screen.findByText(problem.diagnosis.expectedDiagnosis)).toBeTruthy();
+    // The text may be worded for either gender, and the soldier is random.
+    const worded = ['$1', '$2'].map((form) => problem.diagnosis.expectedDiagnosis.replace(/\{([^|}]*)\|([^}]*)\}/g, form));
+    expect(await screen.findByText(new RegExp(`^(${worded.map((text) => text.replace(/[()]/g, '\\$&')).join('|')})$`))).toBeTruthy();
     expect(screen.queryByText(he.debriefing.playAgain)).toBeNull();
     expect(screen).toHavePathname(`/simulation/${caseId}`);
     await fireEvent.press(screen.getByText(he.parade.backToParade));

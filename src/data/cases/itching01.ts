@@ -75,6 +75,11 @@ export const itching01: MedicalCase = {
       familyHistory: 'לאמא שלי יש רגישות לדגים.',
       diagnosisGuess: 'אני לא יודעת, בבקשה תעזרו לי.',
       substances: 'אני לא מעשנת ולא שתיתי אלכוהול.',
+      physicalActivity: 'לא, הייתי במשרד.',
+      suspiciousFood: 'לא משהו מקולקל. רק עוגייה במשרד, ואמרו לי שהיו בה אגוזים.',
+      examinedBefore: 'לא, וגם על הגירוד שהיה לי פעם לא נבדקתי.',
+      stress: 'לפני זה היה יום רגיל. עכשיו אני מפחדת.',
+      dizzyStanding: 'כן, כשאני קמה מהר יש לי סחרחורת.',
     },
     progressAnswers: {
       worse: 'אני... לא מצליחה... לנשום...',

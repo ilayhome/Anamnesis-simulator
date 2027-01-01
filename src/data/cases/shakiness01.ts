@@ -73,6 +73,11 @@ export const shakiness01: MedicalCase = {
       familyHistory: 'לאחותי יש בעיה בבלוטת התריס.',
       diagnosisGuess: 'אני לא מצליח לחשוב על זה עכשיו.',
       substances: 'לא שתיתי אלכוהול ולא לקחתי סמים. אני לא מעשן.',
+      physicalActivity: 'כן, העברתי הבוקר שיעור ספורט ארוך.',
+      medicineBefore: 'רק אינסולין. הזרקתי בצהריים כרגיל.',
+      whichMedicine: 'אינסולין, כמו כל יום. חוץ מזה לא לקחתי כלום.',
+      firstAid: 'לא, לא ניסיתי כלום עדיין.',
+      dizzyStanding: 'כשאני עומד זה מרגיש גרוע יותר.',
     },
     progressAnswers: {
       worse: 'מה?... אני... עייף.',

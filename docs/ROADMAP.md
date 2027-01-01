@@ -36,6 +36,8 @@ Each phase ends with a stop for the owner's approval.
   measured or examined, specific advice in every case, and the inside of the body during the key examination.
 - [x] **Medic-level examinations:** the player does only what fits a medic, and the debriefing shows what a doctor
   would find. The division still needs confirmation against the full official scope of practice.
+- [x] **What happened before the visit:** 27 narrower questions, such as effort, readings taken, earlier
+  examinations and medicine, answered by every patient. DRAFT: the answers need medical review
 - [ ] **5. Backend:** Supabase, sign-in, hidden case data moved to the server
 - [ ] **6. AI patient:** server-side Claude API (paid; needs explicit approval)
 - [ ] **7. More game modes and store release** (needs explicit approval)

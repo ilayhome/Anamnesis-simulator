@@ -75,6 +75,9 @@ export const armPain01: MedicalCase = {
       familyHistory: 'אין משהו מיוחד במשפחה.',
       diagnosisGuess: 'אני לא יודעת. אני רק רואה שהיא נראית עקומה.',
       substances: 'אני לא מעשנת ולא שתיתי אלכוהול.',
+      physicalActivity: 'רק רכבתי על האופניים, ואז נפלתי.',
+      firstAid: 'לא, רק החזקתי את היד צמוד לגוף.',
+      dominantHand: 'יד ימין. נפצעתי ביד שמאל.',
     },
     progressAnswers: {
       worse: 'זה הרבה יותר כואב, והאצבעות מתחילות להירדם לי.',
