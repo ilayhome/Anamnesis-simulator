@@ -8,6 +8,12 @@ import { EMPTY_PROGRESS } from '@/engine/progress';
 import { he } from '@/i18n/he';
 import { playSound } from '@/services/feedback';
 
+/** One press only asks for another. */
+async function skipAnimation() {
+  await fireEvent.press(await screen.findByText(he.simulation.skipAnimation));
+  await fireEvent.press(screen.getByText(he.simulation.skipAgain));
+}
+
 beforeEach(async () => {
   await AsyncStorage.clear();
   jest.clearAllMocks();
@@ -44,7 +50,7 @@ test('measurements and findings appear only after the action, and survive switch
   expect(screen.queryByText('122/76')).toBeNull();
   await fireEvent.press(screen.getByLabelText(/^לחץ דם/));
   expect(screen.queryByText('122/76')).toBeNull();
-  await fireEvent.press(screen.getByText(he.simulation.skipAnimation));
+  await skipAnimation();
   expect(await screen.findByText('122/76')).toBeTruthy();
   expect(screen.queryByText('37.9')).toBeNull();
 
@@ -54,7 +60,7 @@ test('measurements and findings appear only after the action, and survive switch
   await fireEvent.press(screen.getAllByLabelText(he.simulation.region.head)[0]);
   await fireEvent.press(screen.getByText('אישונים'));
   expect(screen.queryByText(finding)).toBeNull();
-  await fireEvent.press(screen.getByText(he.simulation.skipAnimation));
+  await skipAnimation();
   expect(await screen.findByText(finding)).toBeTruthy();
 
   await fireEvent.press(screen.getByRole('tab', { name: he.simulation.vitals }));
@@ -103,7 +109,7 @@ test('the pulse oximeter shows and records both saturation and heart rate', asyn
   await fireEvent.press(screen.getByLabelText(/^סטורציה/));
   expect(await screen.findByLabelText(/^מודדים סטורציה/)).toBeTruthy();
   expect(screen.queryByLabelText(/^סטורציה: 91/)).toBeNull();
-  await fireEvent.press(screen.getByText(he.simulation.skipAnimation));
+  await skipAnimation();
   expect(await screen.findByLabelText(/^סטורציה: 91/)).toBeTruthy();
   expect(screen.getByLabelText(/^דופק: 112/)).toBeTruthy();
   expect(screen.queryByLabelText(/^לחץ דם: /)).toBeNull();
@@ -127,7 +133,7 @@ test('treatment given in time improves the patient, and vital signs can be measu
   await renderRouter('./src/app', { initialUrl: '/simulation/itching-01' });
   await fireEvent.press(await screen.findByRole('tab', { name: t.vitals }));
   await fireEvent.press(screen.getByLabelText(/^לחץ דם/));
-  await fireEvent.press(screen.getByText(t.skipAnimation));
+  await skipAnimation();
   expect(await screen.findByLabelText(/^לחץ דם: 92\/56/)).toBeTruthy();
 
   await fireEvent.press(screen.getByRole('tab', { name: t.treatment }));
@@ -142,7 +148,7 @@ test('treatment given in time improves the patient, and vital signs can be measu
   await fireEvent.press(screen.getByRole('tab', { name: t.vitals }));
   // The old reading stays until the player measures again.
   await fireEvent.press(screen.getByLabelText(/^לחץ דם: 92\/56/));
-  await fireEvent.press(screen.getByText(t.skipAnimation));
+  await skipAnimation();
   expect(await screen.findByLabelText(/^לחץ דם: 112\/70/)).toBeTruthy();
 });
 

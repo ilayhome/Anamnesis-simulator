@@ -5,7 +5,8 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ActionOverlay } from '@/components/ActionOverlay';
 import { BodyMap } from '@/components/bodyMap/BodyMap';
 import { examinationRegions, type BodySide, type RegionId } from '@/components/bodyMap/regions';
-import { examinationScenes, examinationTime } from '@/components/examination/scenes';
+import { examinationTime } from '@/components/examination/scenes';
+import { ExaminationScene } from '@/components/findings';
 import { PressableScale } from '@/components/motion/PressableScale';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { useActionRun } from '@/components/useActionRun';
@@ -18,26 +19,32 @@ import {
 } from '@/engine/clinicalActions';
 import { he } from '@/i18n/he';
 import { auscultationSound } from '@/presentation/auscultationSounds';
+import { findingOf } from '@/presentation/findings';
 import { appearanceOf } from '@/presentation/patientAppearance';
 import type { Session } from '@/state/SimulationProvider';
 import { colors, minTouchSize, radius, spacing, typography } from '@/theme';
-import type { PublicCase } from '@/types/medicalCase';
+import { duration } from '@/theme/motion';
+import type { Condition, PublicCase } from '@/types/medicalCase';
 
 const t = he.simulation;
 
 interface Props {
   patient: PublicCase;
+  /** Some findings change with it. */
+  condition: Condition;
   results: Session['examinations'];
   onExamine(examination: ExaminationId): void;
 }
 
-export function ExaminationPanel({ patient, results, onExamine }: Props) {
+export function ExaminationPanel({ patient, condition, results, onExamine }: Props) {
   const [view, setView] = useState<'map' | 'list'>('map');
   const [side, setSide] = useState<BodySide>('front');
   const [region, setRegion] = useState<RegionId>('general');
   const soundOf = (id: ExaminationId) => auscultationSound(patient.id, id);
-  const { active, start, stop } = useActionRun<ExaminationId>((id) => examinationTime(soundOf(id) !== undefined));
-  const Scene = active && examinationScenes[active];
+  const drawingOf = (id: ExaminationId) => findingOf(patient.id, id, condition);
+  const examineTime = (id: ExaminationId) => examinationTime(soundOf(id) !== undefined);
+  const totalTime = (id: ExaminationId) => examineTime(id) + (drawingOf(id) ? duration.finding : 0);
+  const { active, start, stop } = useActionRun<ExaminationId>(totalTime, (id) => drawingOf(id) !== undefined);
   const sound = active && soundOf(active);
 
   const offered = examinationsFor(patient.sex);
@@ -110,14 +117,23 @@ export function ExaminationPanel({ patient, results, onExamine }: Props) {
           ))
         )}
       </ScrollView>
-      {active && Scene && (
+      {active && (
         <ActionOverlay
           key={active}
           label={examinations[active].label}
-          time={examinationTime(sound !== undefined)}
+          time={totalTime(active)}
           sound={sound}
           note={sound ? t.soundNote : t.examinationNote}
-          render={(progress) => <Scene progress={progress} appearance={appearanceOf(patient.id)} />}
+          reveal={drawingOf(active) && results[active] ? { at: examineTime(active) / totalTime(active), text: results[active] } : undefined}
+          render={(progress) => (
+            <ExaminationScene
+              examination={active}
+              finding={drawingOf(active)}
+              split={examineTime(active) / totalTime(active)}
+              progress={progress}
+              appearance={appearanceOf(patient.id)}
+            />
+          )}
           onSkip={stop}
         />
       )}

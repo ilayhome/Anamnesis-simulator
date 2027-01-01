@@ -11,6 +11,12 @@ import { createVirtualPatient } from '@/engine/virtualPatient';
 import { restoreSessions } from '@/state/savedSessions';
 import { he } from '@/i18n/he';
 
+/** One press only asks for another. */
+async function skipAnimation() {
+  await fireEvent.press(await screen.findByText(he.simulation.skipAnimation));
+  await fireEvent.press(screen.getByText(he.simulation.skipAgain));
+}
+
 const t = he.simulation;
 const open = (caseId: string) => renderRouter('./src/app', { initialUrl: `/simulation/${caseId}` });
 const readSaved = async (key: string) => JSON.parse((await AsyncStorage.getItem(key)) ?? 'null');
@@ -47,7 +53,7 @@ test('a started case continues after the app closes, and is removed once finishe
   await ask('את אלרגית למשהו?');
   await fireEvent.press(screen.getByRole('tab', { name: t.vitals }));
   await fireEvent.press(screen.getByLabelText(/^לחץ דם/));
-  await fireEvent.press(screen.getByText(t.skipAnimation));
+  await skipAnimation();
   const saved = await AsyncStorage.getItem('sessions.v1');
   expect(saved).toContain('itching-01');
   expect(saved).not.toContain('אנפילקסיס');

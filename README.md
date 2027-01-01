@@ -41,6 +41,7 @@ React Native, Expo SDK 58, TypeScript, Expo Router. No backend, accounts, paid s
 | `src/components/patient/`, `src/presentation/` | Patient drawings (`PatientScene` is the pane at the top), poses, expressions and the look of each case |
 | `src/components/drawing/comic.ts` | The drawing style (outlines, tones, clinic colors) shared by every drawing; `Shading.tsx` adds soft gradients |
 | `src/components/examination/` | One animation per examination; it shows the technique, never the finding |
+| `src/components/findings/` | Animated close-ups of findings (after the examination) and of the inside of the body (debriefing only); `src/presentation/findings.ts` says which case uses which |
 | `src/components/medicine/`, `src/data/medicines.ts` | The medicine table, our own package drawings, and general information on each item |
 | `src/data/complaintCards.ts` | Study cards; a test checks that every patient can answer every question on them |
 | `src/components/treatment/` | One animation per treatment; the same whether or not it suits the patient |

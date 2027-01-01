@@ -30,13 +30,16 @@ Each phase ends with a stop for the owner's approval.
   Voice input would need a native module, so a new APK.
 - [x] **Study cards and medicine table:** 24 narrower questions that every patient answers, 12 new problems,
   study cards for 14 complaints, and an animated table with only the medicines that a medic may give, an emergency drawer and supplies.
+- [x] **Seeing the case:** animated close-ups of what an examination found, an illustration of every diagnosis
+  in the debriefing, and two presses to skip an animation.
 - [ ] **5. Backend:** Supabase, sign-in, hidden case data moved to the server
 - [ ] **6. AI patient:** server-side Claude API (paid; needs explicit approval)
 - [ ] **7. More game modes and store release** (needs explicit approval)
 
 ## Open items
 
-- Medical review of all eight cases, 44 common problems, 14 study cards, the medicine information and the 47 urgency situations (`scripts/medical-review.js` writes the document), including scoring, penalties, condition changes and their
+- Medical review of all eight cases, 44 common problems, 14 study cards, the medicine information, the 47 urgency situations and the drawings of findings
+  and diagnoses (`scripts/medical-review.js` writes the document), including scoring, penalties, condition changes and their
   timing, body sounds,
   accepted names (`medicalTerms.ts`) and
   scope of practice (`managementActions.ts`), including which medicines a medic may hand out.

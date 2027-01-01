@@ -185,7 +185,7 @@ function auscultation(Body: typeof Chest, points: readonly (readonly [number, nu
 }
 
 /** Both eyes up close, without pupils. */
-function OpenEyes({ appearance }: Pick<SceneProps, 'appearance'>) {
+export function OpenEyes({ appearance }: Pick<SceneProps, 'appearance'>) {
   return (
     <>
       <Rect width={200} height={200} fill={appearance.skin} />
@@ -379,8 +379,8 @@ const Lungs = auscultation(Chest, [[70, 66], [130, 66], [70, 116], [130, 116]]);
 const Bowel = auscultation(Belly, [[72, 92], [128, 136]]);
 
 /**
- * Shows how each examination is done. It plays the same way in every case, so
- * it never hints at the finding, which appears only afterwards.
+ * Shows how each examination is done. It plays the same way in every case, and
+ * the drawing of the finding comes only after it.
  */
 export const examinationScenes: Record<ExaminationId, Scene> = {
   'exam.general': General,

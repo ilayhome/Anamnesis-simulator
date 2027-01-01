@@ -8,6 +8,7 @@ import { Burst } from '@/components/motion/Burst';
 import { CountUp } from '@/components/motion/CountUp';
 import { FadeInItem } from '@/components/motion/FadeInItem';
 import { ProgressBar } from '@/components/motion/ProgressBar';
+import { DiagnosisIllustration } from '@/components/simulation/DiagnosisIllustration';
 import { RewardCard } from '@/components/progress/RewardCard';
 import { FREE_EXTRAS } from '@/engine/report';
 import type { Debriefing } from '@/engine/scoring';
@@ -98,6 +99,7 @@ export function DebriefingPanel({ patient, debriefing: d, reward, timedOut, revi
       <Card title={t.expectedDiagnosis}>
         <Text style={typography.body}>{d.diagnosis}</Text>
         <Text style={typography.caption}>{t.alsoCalled(d.diagnosisNames)}</Text>
+        <DiagnosisIllustration caseId={patient.id} />
       </Card>
 
       <List

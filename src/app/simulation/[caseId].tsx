@@ -181,6 +181,7 @@ function Simulation({ patient }: { patient: PublicCase }) {
           {section === 'examination' && (
             <ExaminationPanel
               patient={patient}
+              condition={session.status.condition}
               results={session.examinations}
               onExamine={(examination) => actions.examine(id, examination)}
             />

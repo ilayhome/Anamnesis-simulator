@@ -11,6 +11,12 @@ import { playSound } from '@/services/feedback';
 import { duration } from '@/theme/motion';
 import { problemLooks, soldierLooks } from '@/presentation/patientAppearance';
 
+/** One press only asks for another. */
+async function skipAnimation() {
+  await fireEvent.press(await screen.findByText(he.simulation.skipAnimation));
+  await fireEvent.press(screen.getByText(he.simulation.skipAgain));
+}
+
 const t = he.simulation;
 const readSaved = async (key: string) => JSON.parse((await AsyncStorage.getItem(key)) ?? 'null');
 
@@ -130,7 +136,7 @@ test('only measurements with a device beep', async () => {
   for (const label of [/^דופק/, /^קצב נשימה/]) {
     await fireEvent.press(screen.getByLabelText(label));
     await wait();
-    if (screen.queryByText(t.skipAnimation)) await fireEvent.press(screen.getByText(t.skipAnimation));
+    if (screen.queryByText(t.skipAnimation)) await skipAnimation();
   }
   expect(beeps()).toBe(before);
   await fireEvent.press(screen.getByLabelText(/^חום/));
@@ -146,7 +152,7 @@ test('treatments are shown one after another', async () => {
   await fireEvent.press(screen.getByText(t.giveTreatments));
   for (const id of chosen) {
     expect(await screen.findByLabelText(`${treatments[id]}. ${t.skipAnimation}`)).toBeTruthy();
-    await fireEvent.press(screen.getByText(t.skipAnimation));
+    await skipAnimation();
   }
   expect(screen.queryByText(t.skipAnimation)).toBeNull();
 });
@@ -155,7 +161,7 @@ test('the note receives only what was discovered, is saved, and is shown in the 
   const game = await renderRouter('./src/app', { initialUrl: '/simulation/itching-01' });
   await fireEvent.press(await screen.findByRole('tab', { name: t.vitals }));
   await fireEvent.press(screen.getByLabelText(/^לחץ דם/));
-  await fireEvent.press(screen.getByText(t.skipAnimation));
+  await skipAnimation();
   await fireEvent.press(screen.getByRole('tab', { name: t.treatment }));
   await fireEvent.press(screen.getByText(t.document));
   expect(screen).toHavePathname('/note/itching-01');
@@ -168,7 +174,7 @@ test('the note receives only what was discovered, is saved, and is shown in the 
   expect(screen.getByLabelText(he.note.addTo(sections.assessment))).toBeDisabled();
   await fireEvent.changeText(screen.getByLabelText(sections.plan), 'פינוי דחוף');
   await fireEvent.press(screen.getByText(he.note.sign));
-  await fireEvent.press(await screen.findByText(t.skipAnimation));
+  await skipAnimation();
   expect(screen).toHavePathname('/simulation/itching-01');
   expect((await readSaved('sessions.v1')).sessions['itching-01'].note).toEqual({ findings: written, plan: 'פינוי דחוף' });
   await game.unmount();

@@ -4,9 +4,10 @@ import { useReducedMotion } from 'react-native-reanimated';
 /**
  * Plays the animation of one action at a time; several actions follow each
  * other. The action itself is recorded immediately; the caller only hides its
- * result while `active`.
+ * result while `active`. With reduced motion only what is `worthSeeing` is
+ * shown, as a still picture.
  */
-export function useActionRun<Id extends string>(timeFor: (id: Id) => number) {
+export function useActionRun<Id extends string>(timeFor: (id: Id) => number, worthSeeing: (id: Id) => boolean = () => false) {
   const [queue, setQueue] = useState<Id[]>([]);
   const active: Id | undefined = queue[0];
   const reducedMotion = useReducedMotion();
@@ -20,7 +21,7 @@ export function useActionRun<Id extends string>(timeFor: (id: Id) => number) {
   }, [active, time, stop]);
 
   const start = (...ids: Id[]) => {
-    if (!reducedMotion) setQueue(ids);
+    setQueue(reducedMotion ? ids.filter(worthSeeing) : ids);
   };
   return { active, start, stop };
 }

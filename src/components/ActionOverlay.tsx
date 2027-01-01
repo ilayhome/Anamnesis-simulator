@@ -19,7 +19,7 @@ import { duration } from '@/theme/motion';
 
 /** Drawings are up to this high; the text below them needs the rest. */
 const DRAWING_HEIGHT = 236;
-const TEXT_HEIGHT = 120;
+const TEXT_HEIGHT = 170;
 
 interface Props {
   label: string;
@@ -30,13 +30,18 @@ interface Props {
   /** A short beep and vibration at this part of the animation. */
   beepAt?: number;
   note?: string;
+  /** What was found, shown once the drawing reaches it. */
+  reveal?: { at: number; text: string };
   /** Draws the action; `progress` runs from 0 to 1. */
   render(progress: SharedValue<number>): ReactNode;
   onSkip(): void;
 }
 
-/** Covers the panel while a measurement or an examination is performed. A press anywhere skips it. */
-export function ActionOverlay({ label, time, sound, beepAt, note, render, onSkip }: Props) {
+/** How long the first press waits for the second one. */
+const SKIP_WINDOW_MS = 2000;
+
+/** Covers the panel while a measurement or an examination is performed. Two presses skip it, so it is not missed by accident. */
+export function ActionOverlay({ label, time, sound, beepAt, note, reveal, render, onSkip }: Props) {
   const progress = useSharedValue(0);
   useEffect(() => {
     progress.set(withTiming(1, { duration: time, easing: Easing.linear }));
@@ -57,6 +62,22 @@ export function ActionOverlay({ label, time, sound, beepAt, note, render, onSkip
     return () => clearTimeout(timer);
   }, [beepAt, time, play, vibrate]);
 
+  const [pressed, setPressed] = useState(false);
+  useEffect(() => {
+    if (!pressed) return;
+    const timer = setTimeout(() => setPressed(false), SKIP_WINDOW_MS);
+    return () => clearTimeout(timer);
+  }, [pressed]);
+  const skipLabel = pressed ? he.simulation.skipAgain : he.simulation.skipAnimation;
+
+  const revealTime = reveal && time * reveal.at;
+  const [revealed, setRevealed] = useState(false);
+  useEffect(() => {
+    if (revealTime === undefined) return;
+    const timer = setTimeout(() => setRevealed(true), revealTime);
+    return () => clearTimeout(timer);
+  }, [revealTime]);
+
   // Short screens get a smaller drawing instead of a cut one.
   const [scale, setScale] = useState(1);
   const barStyle = useAnimatedStyle(() => ({ width: `${progress.get() * 100}%` }));
@@ -68,9 +89,9 @@ export function ActionOverlay({ label, time, sound, beepAt, note, render, onSkip
     >
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${label}. ${he.simulation.skipAnimation}`}
+        accessibilityLabel={`${label}. ${revealed && reveal ? `${reveal.text} ` : ''}${skipLabel}`}
         accessibilityLiveRegion="polite"
-        onPress={onSkip}
+        onPress={pressed ? onSkip : () => setPressed(true)}
         onLayout={({ nativeEvent }) =>
           setScale(Math.min(1, Math.max(0.4, (nativeEvent.layout.height - TEXT_HEIGHT) / DRAWING_HEIGHT)))
         }
@@ -83,8 +104,12 @@ export function ActionOverlay({ label, time, sound, beepAt, note, render, onSkip
         <View style={styles.track}>
           <Animated.View style={[styles.bar, barStyle]} />
         </View>
-        {note && <Text style={[typography.caption, styles.centered]}>{note}</Text>}
-        <Text style={[typography.caption, styles.centered]}>{he.simulation.skipAnimation}</Text>
+        {revealed && reveal ? (
+          <Text style={[typography.body, styles.centered, styles.found]}>{reveal.text}</Text>
+        ) : (
+          note && <Text style={[typography.caption, styles.centered]}>{note}</Text>
+        )}
+        <Text style={[typography.caption, styles.centered, pressed && styles.found]}>{skipLabel}</Text>
       </Pressable>
     </Animated.View>
   );
@@ -95,6 +120,7 @@ const styles = StyleSheet.create({
   button: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
   drawing: { justifyContent: 'center' },
   centered: { textAlign: 'center' },
+  found: { color: colors.accent, fontWeight: '700', paddingHorizontal: spacing.md },
   track: { width: 140, height: 4, overflow: 'hidden', borderRadius: radius.pill, backgroundColor: colors.border },
   bar: { height: 4, backgroundColor: colors.accent },
 });

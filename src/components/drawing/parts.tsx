@@ -13,7 +13,7 @@ import type { PatientAppearance } from '@/presentation/patientAppearance';
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 /** Every examination is drawn in a 200 x 200 box, shown at this size. */
-const SIZE = 236;
+export const SIZE = 236;
 const SCALE = SIZE / 200;
 
 export const GLOVE = '#6FC8E8';
