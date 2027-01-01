@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ConfirmCard } from '@/components/ConfirmCard';
 import { Header } from '@/components/Header';
 import { MenuButton } from '@/components/MenuButton';
 import { Screen } from '@/components/Screen';
+import { matchTopics } from '@/engine/matchTopics';
 import { he } from '@/i18n/he';
 import { shareText } from '@/services/share';
 import { usePlayer } from '@/state/PlayerProvider';
@@ -13,7 +14,9 @@ import { colors, radius, spacing, typography } from '@/theme';
 const t = he.unclear;
 
 export default function UnclearQuestions() {
-  const { unclearQuestions, clearUnclear } = usePlayer();
+  const { unclearQuestions: recorded, clearUnclear } = usePlayer();
+  // An update may have taught the patients some of them since.
+  const unclearQuestions = useMemo(() => recorded.filter((question) => matchTopics(question).length === 0), [recorded]);
   const [confirming, setConfirming] = useState(false);
   const isEmpty = unclearQuestions.length === 0;
 

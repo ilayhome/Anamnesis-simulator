@@ -864,6 +864,7 @@ const foot: Problem = {
   difficulty: 'intermediate',
   openingComplaint: 'יש לי שלפוחית מהמסע, והיא נראית רע.',
   answers: {
+    rashLook: 'השלפוחית פתוחה ויוצא ממנה נוזל עכור. מסביב אדום ונפוח.',
     duringExertion: 'כן, כל דריכה או הליכה כואבות יותר.',
     atRest: 'כן, גם במנוחה העקב פועם.',
     swelling: 'כן, מסביב לשלפוחית אדום ונפוח.',

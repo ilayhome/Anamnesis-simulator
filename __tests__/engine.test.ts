@@ -1,4 +1,4 @@
-import { beforeVisitQuestions, exertionAndRestQuestions, formQuestions, freeQuestions, slangAndTypos, unrelatedQuestions, unseenQuestions } from '../__fixtures__/questions';
+import { beforeVisitQuestions, exertionAndRestQuestions, formQuestions, freeQuestions, reportedQuestions, slangAndTypos, unrelatedQuestions, unseenQuestions } from '../__fixtures__/questions';
 import { treatmentGroups, treatmentIds } from '@/engine/managementActions';
 import { abdominalPain01 } from '@/data/cases/abdominalPain01';
 import { matchTopics } from '@/engine/matchTopics';
@@ -222,6 +222,14 @@ describe('conversation', () => {
   test('tells effort, rest, what helps and what was done before apart', () => {
     const wrong = exertionAndRestQuestions.map(([question, ...expected]) => [question, expected, matchTopics(question)]).filter(([, expected, found]) => `${expected}` !== `${found}`);
     expect(wrong).toEqual([]);
+  });
+
+  test('understands what a player reported as not understood', async () => {
+    const wrong = reportedQuestions.map(([question, ...accepted]) => [question, accepted, matchTopics(question)] as const).filter(([, accepted, found]) => found.length !== 1 || !accepted.includes(found[0]));
+    expect(wrong).toEqual([]);
+    // "To the sides?" goes on about what was just discussed.
+    const replies = await ask('העורף קשה?', 'לצדדים', 'הכאב עובר למקום אחר?', 'לצדדים?');
+    expect(replies.map(({ topics }) => topics)).toEqual([['neckStiffness'], ['neckStiffness'], ['radiation'], ['radiation']]);
   });
 
   test('understands slang, abbreviations and typing mistakes', () => {

@@ -99,6 +99,7 @@ const nail: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'הבוהן שלי ברגל כואבת בתוך הנעל.',
   answers: {
+    rashLook: 'אין פצע פתוח. הצד של הבוהן אדום וקצת נפוח.',
     duringExertion: 'כן, בהליכה ובריצה, כשהנעל לוחצת על הבוהן.',
     atRest: 'קצת לחץ. בלי נעל כמעט לא כואב.',
     swelling: 'כן, הצד של הבוהן קצת נפוח ואדום.',
@@ -293,6 +294,7 @@ const scald: Problem = {
   difficulty: 'intermediate',
   openingComplaint: 'נשפך לי סיר רותח על היד!',
   answers: {
+    rashLook: 'אדום ונפוח, עם שלפוחיות סגורות.',
     duringExertion: 'לא, זה לא קשור למאמץ. נשפכו עליי מים רותחים.',
     atRest: 'כן, גם במנוחה זה שורף בלי הפסקה.',
     swelling: 'כן, אדום ונפוח, עם שלפוחיות.',
@@ -479,6 +481,7 @@ const cut: Problem = {
   difficulty: 'beginner',
   openingComplaint: 'נחתכתי מגדר חלודה. אפשר פלסטר?',
   answers: {
+    rashLook: 'העור שם אדום, וזה כבר לא מדמם.',
     duringExertion: 'לא, זה לא קשור למאמץ. נשרטתי בזמן ניקיונות.',
     atRest: 'כן, גם במנוחה זה שורף קצת.',
     foreignBody: 'לא נראה לי שנשאר משהו בפנים.',

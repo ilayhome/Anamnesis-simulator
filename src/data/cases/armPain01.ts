@@ -19,6 +19,7 @@ export const armPain01: MedicalCase = {
   },
   hidden: {
     answers: {
+      rashLook: 'רק שפשוף קטן בכף היד. הוא כבר לא מדמם.',
       greeting: 'שלום, איזה מזל שהגעת.',
       name: 'קוראים לי דנה.',
       fullName: 'קוראים לי דנה רוזן.',

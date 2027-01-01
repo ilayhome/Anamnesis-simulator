@@ -146,6 +146,13 @@ test('questions that were not understood are listed and shared only on request',
   expect(screen.getByText(he.unclear.empty)).toBeTruthy();
 });
 
+test('questions that an update taught the patients leave the list', async () => {
+  await AsyncStorage.setItem('unclearQuestions.v1', JSON.stringify(['מה מזג האוויר?', 'איך הפצעים נראים']));
+  await renderRouter('./src/app', { initialUrl: '/questions' });
+  expect(await screen.findByText('מה מזג האוויר?')).toBeTruthy();
+  expect(screen.queryByText('איך הפצעים נראים')).toBeNull();
+});
+
 test('the guide leads a new player, and can be closed', async () => {
   await open('itching-01');
   expect(await screen.findByText(he.tutorial.steps.ask)).toBeTruthy();

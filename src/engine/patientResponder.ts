@@ -70,6 +70,9 @@ const FOLLOW_UPS: readonly (readonly [words: string, topic: TopicId])[] = [
 ];
 /** These ask for more about whatever was just discussed. */
 const ABOUT_THE_SAME = ['כמה', 'כמה פעמים', 'איזה', 'איזו', 'אילו', 'איזה סוג', 'איזה צבע', 'באיזה צבע', 'למשל', 'תפרט', 'תפרטי', 'ספר עוד', 'ספרי עוד', 'תרחיב', 'תרחיבי', 'בטוח', 'בטוחה', 'כלומר'];
+/** "To the sides?" goes on about a movement or about where it hurts. */
+const SIDES = new Set(['לצדדים', 'לצדדים גם', 'גם לצדדים', 'בצדדים', 'לצד השני', 'ולצדדים'].map((words) => tokenize(words).join(' ')));
+const SIDED: readonly TopicId[] = ['neckStiffness', 'movement', 'radiation', 'location'];
 /** After these, "when?" asks about them and not about the start of the complaint. */
 const DATED: readonly TopicId[] = ['previousEpisodes', 'surgeries', 'medications', 'painkillers', 'nauseaVomiting', 'bowel', 'urination', 'bleeding', 'fever', 'exposure', 'hydration', 'substances', 'allergies', 'medicalHistory', 'injury'];
 const WHEN = new Set(['מתי', 'כמה פעמים', 'לפני כמה זמן', 'מתי זה היה', 'מתי לאחרונה', 'מתי בפעם האחרונה', 'מתי לקחת'].map((words) => tokenize(words).join(' ')));
@@ -93,6 +96,7 @@ function followUpOf(question: string, previous: TopicId | undefined): TopicId | 
   const plain = key(normalizeQuestion(question));
   for (const words of [asked, asked.replace(/^ו/, ''), plain, plain.replace(/^ו/, '')]) {
     if (previous && DATED.includes(previous) && WHEN.has(words)) return previous;
+    if (previous && SIDED.includes(previous) && SIDES.has(words)) return previous;
     const topic = followUps.get(words);
     if (topic) return topic;
     if (previous && aboutTheSame.has(words)) return words === howMuch && !COUNTED.includes(previous) ? 'severity' : previous;

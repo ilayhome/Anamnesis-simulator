@@ -504,6 +504,7 @@ const tooth: Problem = {
   difficulty: 'intermediate',
   openingComplaint: 'קיבלתי מרפק בפה, ועכשיו השן שלי ביד.',
   answers: {
+    rashLook: 'השפה קצת נפוחה, והחניכיים מדממות.',
     duringExertion: 'זה קרה במשחק, ממכה של מרפק. מאמץ עצמו לא משנה את הכאב.',
     atRest: 'כן, גם במנוחה זה כואב כל הזמן.',
     swelling: 'כן, השפה קצת נפוחה.',
