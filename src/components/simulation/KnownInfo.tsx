@@ -20,10 +20,10 @@ const items: { topic: TopicId; label: string; icon: ComponentProps<typeof Ionico
 export function KnownInfo({ messages }: { messages: readonly Message[] }) {
   const [open, setOpen] = useState(false);
   const shortScreen = useWindowDimensions().height < SHORT_SCREEN;
-  const answers = items.map((item) => ({
-    ...item,
-    answer: messages.findLast(({ author, topics }) => author === 'patient' && topics.includes(item.topic))?.text,
-  }));
+  const answers = items.map((item) => {
+    const said = messages.findLast(({ author, topics, repeated }) => author === 'patient' && !repeated && topics.includes(item.topic));
+    return { ...item, answer: said?.parts?.[item.topic] ?? said?.text };
+  });
   return (
     <View style={styles.card}>
       <PressableScale

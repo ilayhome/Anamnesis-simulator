@@ -7,13 +7,13 @@ import type { PublicCase } from '@/types/medicalCase';
 
 const t = he.note;
 
-/** Pairs each question with its answer. A repeated answer appears once, under the latest question. */
+/** Pairs each question with its answer. What the patient only repeated is left out. */
 export function understoodAnswers({ messages }: Session) {
   const byAnswer = new Map<string, { id: number; question: string; answer: string; topics: TopicId[] }>();
   let question = '';
-  for (const { id, author, text, topics } of messages) {
+  for (const { id, author, text, topics, repeated } of messages) {
     if (author === 'player') question = text;
-    else if (topics.length > 0) byAnswer.set(text, { id, question, answer: text, topics });
+    else if (topics.length > 0 && !repeated) byAnswer.set(text, { id, question, answer: text, topics });
   }
   return [...byAnswer.values()];
 }

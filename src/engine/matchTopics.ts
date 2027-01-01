@@ -7,7 +7,7 @@ import { tokenize } from './tokenize';
 import { keywordsOf, topicIds, type TopicId } from './topics';
 
 /** Matches a word exactly or after up to two attached Hebrew prefixes, e.g. "והתרופות". */
-function wordMatches(word: string, keyword: string): boolean {
+export function wordMatches(word: string, keyword: string): boolean {
   if (word === keyword) return true;
   if (keyword.length < 3 || !word.endsWith(keyword)) return false;
   return /^[ושהבלמכ]{1,2}$/.test(word.slice(0, word.length - keyword.length));
@@ -115,17 +115,32 @@ const CLEAR_WITH_NEW_WORD = 0.6;
 const POSSIBLE = 0.3;
 
 /** Where one message goes on to another question, e.g. "מתי זה התחיל ואיפה כואב?". */
-const NEXT_QUESTION = /[?!.,;\n]+|\s+(?=ו(?:מתי|איפה|כמה|האם|מה|איך|יש|למה|איזה|איזו)(?:\s|$))/;
+const NEXT_QUESTION = /[?!.,;\n]+|\s+(?=ו(?:מתי|ממתי|גם|אתה|לאן|איפה|כמה|האם|מה|איך|יש|למה|איזה|איזו)(?:\s|$))/;
+
+/** "I didn't ask about the fever, I asked about the pain": only what comes after the correction counts. */
+const CORRECTION = /^\s*(?:לא,?\s+)?לא (?:שאלתי|התכוונתי|דיברתי) .+?(?:,?\s+(?:אלא|שאלתי|התכוונתי|דיברתי)|,)\s+(.+)$/;
+const QUESTION_START = /^ו?(?:מתי|ממתי|איפה|כמה|האם|מה|איך|יש|למה|איזה|איזו|מי|לאן)(?:\s|$)/;
 
 /** Returns the topics a message asks about, in the order they appear. */
-export function matchTopics(message: string): TopicId[] {
-  const parts = cleanMessage(message).split(NEXT_QUESTION).filter((part) => tokenize(part).length > 0);
+export const matchTopics = (message: string): TopicId[] => readQuestions(message).topics;
+
+/** The separate questions of a message. */
+export const splitQuestions = (message: string) =>
+  (cleanMessage(message).match(CORRECTION)?.[1] ?? cleanMessage(message)).split(NEXT_QUESTION).filter((part) => tokenize(part).length > 0);
+
+/** `unclear` is a question that was not understood although others in the message were. */
+export function readQuestions(message: string): { topics: TopicId[]; unclear?: string } {
+  const parts = splitQuestions(message);
   const isGreeting = (topics: TopicId[]) => topics.length === 1 && topics[0] === 'greeting';
   const all = parts.map(matchQuestion);
   // "Hello, what happened?" asks only what happened.
   const matched = all.some((topics) => !isGreeting(topics)) ? all.filter((topics) => !isGreeting(topics)) : all;
   // A part that means nothing alone may still matter, so then the message is read as one question.
-  return matched.every(({ length }) => length > 0) ? [...new Set(matched.flat())] : matchQuestion(message);
+  const understood = [...new Set(matched.flat())];
+  if (matched.every(({ length }) => length > 0)) return { topics: understood };
+  const whole = matchQuestion(parts.join(' '));
+  if (understood.length < 2 || whole.length > understood.length) return { topics: whole };
+  return { topics: understood, unclear: parts.find((part, i) => all[i].length === 0 && QUESTION_START.test(part.trim()))?.trim() };
 }
 
 function matchQuestion(asked: string): TopicId[] {

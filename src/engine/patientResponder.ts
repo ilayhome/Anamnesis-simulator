@@ -1,4 +1,4 @@
-import { matchTopics, possibleTopic } from './matchTopics';
+import { possibleTopic, readQuestions } from './matchTopics';
 import { normalizeQuestion } from './normalizeQuestion';
 import { questionExamples } from './questionExamples';
 import { tokenize } from './tokenize';
@@ -8,6 +8,10 @@ export interface PatientReply {
   text: string;
   /** Topics revealed by this reply; recorded for scoring. */
   topics: TopicId[];
+  /** Everything in it was already said. */
+  repeated?: boolean;
+  /** What was said about each topic, if there were several. */
+  parts?: Partial<Record<TopicId, string>>;
 }
 
 /**
@@ -18,8 +22,9 @@ export interface PatientResponder {
   reply(question: string): Promise<PatientReply>;
 }
 
-/** A patient answers a couple of things at once, not a whole checklist. */
-const MAX_TOPICS_PER_REPLY = 2;
+/** A patient answers a few things at once, not a whole checklist, and then offers to go on. */
+const MAX_TOPICS_PER_REPLY = 4;
+const REPEATED = 'כמו שאמרתי קודם:';
 
 const UNCLEAR_REPLIES = [
   'לא כל כך הבנתי, אפשר לשאול אחרת?',
@@ -49,9 +54,22 @@ const FOLLOW_UPS: readonly (readonly [words: string, topic: TopicId])[] = [
   ['חברים שלך', 'exposure'],
   ['מה עוד', 'otherComplaints'],
   ['משהו נוסף', 'otherComplaints'],
+  ['עוד משהו', 'otherComplaints'],
+  ['וחוץ מזה', 'otherComplaints'],
+  ['חוץ מזה', 'otherComplaints'],
+  ['ומה עוד', 'otherComplaints'],
+  ['לאן', 'radiation'],
+  ['כל הזמן', 'constancy'],
+  ['תמיד', 'constancy'],
+  ['ועכשיו', 'progress'],
+  ['במשפחה שלך', 'familyHistory'],
+  ['ובבית', 'exposure'],
 ];
 /** These ask for more about whatever was just discussed. */
 const ABOUT_THE_SAME = ['כמה', 'כמה פעמים', 'איזה', 'איזו', 'אילו', 'איזה סוג', 'איזה צבע', 'באיזה צבע', 'למשל', 'תפרט', 'תפרטי', 'ספר עוד', 'ספרי עוד', 'תרחיב', 'תרחיבי', 'בטוח', 'בטוחה', 'כלומר'];
+/** After these, "when?" asks about them and not about the start of the complaint. */
+const DATED: readonly TopicId[] = ['previousEpisodes', 'surgeries', 'medications', 'painkillers', 'nauseaVomiting', 'bowel', 'urination', 'bleeding', 'fever', 'exposure', 'hydration', 'substances', 'allergies', 'medicalHistory', 'injury'];
+const WHEN = new Set(['מתי', 'כמה פעמים', 'לפני כמה זמן', 'מתי זה היה', 'מתי לאחרונה', 'מתי בפעם האחרונה', 'מתי לקחת'].map((words) => tokenize(words).join(' ')));
 /** After these, "how much?" asks about an amount. After anything else it asks how strong the pain is. */
 const COUNTED: readonly TopicId[] = ['nauseaVomiting', 'bowel', 'urination', 'hydration', 'substances', 'bleeding', 'appetite', 'weightLoss', 'fever', 'medications', 'painkillers', 'previousEpisodes', 'exposure'];
 const YES = ['כן', 'נכון', 'בדיוק', 'כן בדיוק', 'כן נכון', 'כן התכוונתי', 'כן לזה התכוונתי', 'יאפ', 'אכן'];
@@ -64,12 +82,14 @@ const aboutTheSame = keys(ABOUT_THE_SAME);
 const howMuch = key('כמה');
 const yes = keys(YES);
 const no = keys(NO);
+const goOn = keys([...YES, 'כן תמשיך', 'כן תמשיכי', 'תמשיך', 'תמשיכי', 'להמשיך', 'בבקשה', 'כן בבקשה', 'יאללה', 'קדימה']);
 
 /** The topic of a short question that depends on the one before. */
 function followUpOf(question: string, previous: TopicId | undefined): TopicId | undefined {
   const asked = key(question);
   const plain = key(normalizeQuestion(question));
   for (const words of [asked, asked.replace(/^ו/, ''), plain, plain.replace(/^ו/, '')]) {
+    if (previous && DATED.includes(previous) && WHEN.has(words)) return previous;
     const topic = followUps.get(words);
     if (topic) return topic;
     if (previous && aboutTheSame.has(words)) return words === howMuch && !COUNTED.includes(previous) ? 'severity' : previous;
@@ -84,24 +104,38 @@ export function createLocalResponder(answerFor: (topic: TopicId) => string): Pat
   /** What the patient just asked the player to confirm. */
   let suggested: TopicId | undefined;
 
-  const answer = (matched: TopicId[]): PatientReply => {
+  /** Questions of a long message that were not answered yet. */
+  let waiting: TopicId[] = [];
+  const said = new Set<string>();
+
+  const answer = (matched: TopicId[], unclear?: string): PatientReply => {
     const answered = matched.slice(0, MAX_TOPICS_PER_REPLY);
+    waiting = matched.slice(MAX_TOPICS_PER_REPLY);
     previous = answered.at(-1);
-    const parts = answered.map(answerFor);
-    if (matched.length > answered.length) parts.push('רגע, זה הרבה שאלות בבת אחת. מה עוד שאלת?');
-    return { text: parts.join(' '), topics: answered };
+    // Two questions may have the same answer.
+    const parts = [...new Set(answered.map(answerFor))];
+    const repeated = parts.every((part) => said.has(part));
+    parts.forEach((part) => said.add(part));
+    if (repeated) parts.unshift(REPEATED);
+    if (waiting.length > 0) parts.push('רגע, זה הרבה שאלות בבת אחת. להמשיך לשאר?');
+    else if (unclear) parts.push(`לא הבנתי את השאלה ״${unclear}״.`);
+    return { text: parts.join(' '), topics: answered, ...(repeated && { repeated }), ...(answered.length > 1 && { parts: Object.fromEntries(answered.map((topic) => [topic, answerFor(topic)])) }) };
   };
 
   return {
     async reply(question) {
       const confirmed = suggested;
       suggested = undefined;
+      const left = waiting;
+      waiting = [];
+      if (left.length > 0 && goOn.has(key(question))) return answer(left);
+      if (left.length > 0 && no.has(key(question))) return { text: 'בסדר.', topics: [] };
       if (confirmed && yes.has(key(question))) return answer([confirmed]);
       if (confirmed && no.has(key(question))) return { text: 'אז אפשר לשאול במילים אחרות?', topics: [] };
 
       const followUp = followUpOf(question, previous);
-      const matched = followUp ? [followUp] : matchTopics(question);
-      if (matched.length > 0) return answer(matched);
+      const { topics, unclear } = followUp ? { topics: [followUp] } : readQuestions(question);
+      if (topics.length > 0) return answer(topics, unclear);
 
       // The guess comes only from the player's own words, so it gives nothing away.
       suggested = possibleTopic(question);

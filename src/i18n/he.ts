@@ -1,3 +1,5 @@
+import { vitals, type VitalId } from '@/engine/clinicalActions';
+
 /** All user-facing interface text. Add a sibling file per language later. */
 export const he = {
   appName: 'סימולטור אנמנזה',
@@ -59,7 +61,7 @@ export const he = {
     inputPlaceholder: 'שאלה למטופל...',
     sex: { male: 'גבר', female: 'אישה' },
     send: 'שליחת השאלה',
-    empty: 'אפשר להתחיל בהצגה עצמית ובשאלה פתוחה.',
+    empty: 'אפשר להתחיל בהצגה עצמית ובשאלה פתוחה. אפשר גם לבדוק מכאן, למשל: ״אני מודד לך חום״.',
     restart: 'התחלה מחדש',
     restartQuestion: 'למחוק את השיחה ואת תוצאות הבדיקות ולהתחיל מחדש?',
     confirm: 'כן, למחוק',
@@ -135,6 +137,10 @@ export const he = {
       partial: 'הכיוון נכון, אפשר לדייק',
       correct: 'האבחנה נכונה! עכשיו בוחרים טיפול והפניה.',
     },
+    measuredInChat: (readings: Partial<Record<VitalId, string>>) =>
+      (Object.keys(readings) as VitalId[]).map((id) => `${vitals[id].label}: ${readings[id]} ${vitals[id].unit}`).join(' · '),
+    doctorOnlyInChat: 'את הבדיקה הזאת עושה הרופא. הבדיקות של החובש נמצאות בלשונית ״בדיקה״.',
+    unspecifiedInChat: 'מה לבדוק? אפשר לכתוב למשל ״אני מודד לך לחץ דם״ או ״אני מסתכל לך על הגרון״.',
     guessInChat: 'בשיחה אי אפשר לאשר אבחנה. להגשה, עוברים ללשונית ״אבחנה״.',
     toTreatment: 'מעבר לטיפול',
     alternativesTitle: 'אבחנות מבדלות (לא חובה)',

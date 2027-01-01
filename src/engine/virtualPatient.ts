@@ -108,7 +108,8 @@ export function createVirtualPatient(profile: HiddenProfile): VirtualPatient {
       // Asking for a detail also covers its wider topic.
       const covered = answer.topics.flatMap((topic) => [topic, ...(detailOf(topic) ? [detailOf(topic)!.parent] : [])]);
       const reply = { ...answer, topics: [...new Set(covered)] };
-      if (reply.topics.length > 0) advance(ACTION_MINUTES.question);
+      // A long message takes longer: a minute for every two subjects.
+      advance(Math.ceil(answer.topics.length / 2) * ACTION_MINUTES.question);
       reply.topics.forEach((topic) => performed.add(topic));
       return reply;
     },

@@ -199,3 +199,16 @@ test('saved records and settings are loaded, and can be changed', async () => {
   expect(JSON.parse((await AsyncStorage.getItem('progress.v1')) ?? '')).toEqual(EMPTY_PROGRESS);
 });
 
+
+test('a measurement written in the chat is done there, and nothing else is revealed', async () => {
+  await renderRouter('./src/app', { initialUrl: '/simulation/abdominal-pain-01' });
+  await fireEvent.changeText(screen.getByPlaceholderText(he.simulation.inputPlaceholder), 'אני מודד לך לחץ דם. איפה כואב? יש לך אלרגיות?');
+  await fireEvent.press(screen.getByLabelText(he.simulation.send));
+  expect(await screen.findByText(/^לחץ דם: 122\/76/)).toBeTruthy();
+  expect(await screen.findByText(new RegExp(`^${answer}.*פניצילין`))).toBeTruthy();
+  // The known information shows only the part about allergies.
+  expect(screen.getByText(/^אלרגיות: .*פניצילין/)).not.toHaveTextContent(new RegExp(answer));
+  await fireEvent.press(screen.getByRole('tab', { name: he.simulation.vitals }));
+  expect(screen.getByText('122/76')).toBeTruthy();
+  expect(screen.queryByText('37.9')).toBeNull();
+});

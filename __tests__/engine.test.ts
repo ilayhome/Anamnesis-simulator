@@ -138,9 +138,9 @@ describe('local responder', () => {
     expect(reply).toEqual({ text: answers.location, topics: ['location'] });
   });
 
-  test('reveals at most two topics per question', async () => {
-    const reply = await createLocalResponder((topic) => answers[topic] ?? '').reply('יש חום, בחילה, שלשול או אלרגיות?');
-    expect(reply.topics).toEqual(['fever', 'nauseaVomiting']);
+  test('reveals at most four topics per question', async () => {
+    const reply = await createLocalResponder((topic) => answers[topic] ?? '').reply('יש חום, בחילה, שלשול, שיעול או אלרגיות?');
+    expect(reply.topics).toEqual(['fever', 'nauseaVomiting', 'bowel', 'cough']);
     expect(reply.text).not.toContain(answers.allergies);
   });
 
@@ -170,7 +170,7 @@ describe('answers after measuring', () => {
     const patient = createVirtualPatient(abdominalPain01.hidden);
     expect((await patient.reply('יש לך חום?')).text).toBe(answers.fever);
     await patient.measure('vital.heartRate');
-    expect((await patient.reply('יש לך חום?')).text).toBe(answers.fever);
+    expect((await patient.reply('יש לך חום?')).text).toContain(answers.fever);
     await patient.measure('vital.temperature');
     expect((await patient.reply('יש לך חום?')).text).toContain('37.9');
   });

@@ -2,11 +2,13 @@ import { createContext, useCallback, useContext, useEffect, useLayoutEffect, use
 
 import { createPatient, getCase, newParade } from '@/data/caseRepository';
 import { runAction, type Argument, type LoggedMethod, type Result } from '@/engine/actionLog';
-import type { ExaminationId, VitalId } from '@/engine/clinicalActions';
+import { readMessage } from '@/engine/chatActions';
+import { examinations, vitals, type ExaminationId, type VitalId } from '@/engine/clinicalActions';
 import type { TrainingLevel } from '@/engine/managementActions';
 import type { OutbreakReport } from '@/engine/parade';
 import { reportFacts } from '@/presentation/doctorReport';
-import type { PatientStatus, VirtualPatient } from '@/engine/virtualPatient';
+import { he } from '@/i18n/he';
+import type { PatientStatus, Readings, VirtualPatient } from '@/engine/virtualPatient';
 
 import { usePlayer, type Reward } from './PlayerProvider';
 import { restoreSessions, saveSessions, type Restored } from './savedSessions';
@@ -16,6 +18,13 @@ export type { GameMode, Message, Notice, Parade, Plan, Session, VisitNote } from
 
 /** Real time allowed for a whole case in timed mode. */
 export const TIMED_MODE_SECONDS = 6 * 60;
+
+const isVital = (id: VitalId | ExaminationId): id is VitalId => id in vitals;
+const measuredChange = (session: Session, readings: Readings, { minutes }: PatientStatus): Partial<Session> => ({
+  vitals: { ...session.vitals, ...readings },
+  measuredAt: { ...session.measuredAt, ...Object.fromEntries(Object.keys(readings).map((id) => [id, minutes])) },
+  vitalHistory: [...session.vitalHistory, { minute: minutes, readings }],
+});
 
 /** Leaving a screen or closing the app does not lose a started case. */
 function useSimulationState(restored: Restored) {
@@ -120,19 +129,34 @@ function useSimulationState(restored: Restored) {
         const questionId = nextId.current++;
         const replyId = nextId.current++;
         update(caseId, (session) => withMessage(session, { author: 'player', text, topics: [], minute: session.status.minutes }, questionId));
-        const reply = await act(caseId, 'reply', text, (session, result, { minutes }) =>
+        const { actions: requested, question: asked, doctorOnly, unspecified } = readMessage(text);
+        const addResult = (session: Session, result: string, minute: number) =>
+          withMessage(session, { author: 'result', text: result, topics: [], minute }, nextId.current++);
+        for (const id of requested) {
+          if (isVital(id)) {
+            await act(caseId, 'measure', id, (session, readings, status) => ({
+              ...measuredChange(session, readings, status),
+              ...addResult(session, he.simulation.measuredInChat(readings), status.minutes),
+            }));
+          } else {
+            await act(caseId, 'examine', id, (session, finding, { minutes }) => ({
+              examinations: { ...session.examinations, [id]: finding },
+              ...addResult(session, `${examinations[id].label}: ${finding}`, minutes),
+            }));
+          }
+        }
+        if (doctorOnly) update(caseId, (session) => addResult(session, he.simulation.doctorOnlyInChat, session.status.minutes));
+        if (unspecified) update(caseId, (session) => addResult(session, he.simulation.unspecifiedInChat, session.status.minutes));
+        if (!asked) return;
+        const reply = await act(caseId, 'reply', asked, (session, result, { minutes }) =>
           withMessage(session, { author: 'patient', ...result, minute: minutes }, replyId),
         );
         // Single words such as "no" teach nothing about what patients fail to understand.
-        if (reply?.topics.length === 0 && /\s/.test(text)) recordUnclear(text);
+        if (reply?.topics.length === 0 && /\s/.test(asked)) recordUnclear(asked);
       },
 
       measure: (caseId: string, vital: VitalId) =>
-        act(caseId, 'measure', vital, (session, readings, { minutes }) => ({
-          vitals: { ...session.vitals, ...readings },
-          measuredAt: { ...session.measuredAt, ...Object.fromEntries(Object.keys(readings).map((id) => [id, minutes])) },
-          vitalHistory: [...session.vitalHistory, { minute: minutes, readings }],
-        })),
+        act(caseId, 'measure', vital, measuredChange),
 
       examine: (caseId: string, examination: ExaminationId) =>
         act(caseId, 'examine', examination, (session, finding) => ({

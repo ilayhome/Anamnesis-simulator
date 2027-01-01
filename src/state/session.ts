@@ -38,9 +38,14 @@ export interface Parade {
 
 export interface Message {
   id: number;
-  author: 'player' | 'patient';
+  /** `result` is what an action from the chat found. */
+  author: 'player' | 'patient' | 'result';
   text: string;
   topics: TopicId[];
+  /** The patient already said all of it. */
+  repeated?: boolean;
+  /** What was said about each topic, if there were several. */
+  parts?: Partial<Record<TopicId, string>>;
   /** Simulated minute. Missing in conversations saved by older versions. */
   minute?: number;
 }

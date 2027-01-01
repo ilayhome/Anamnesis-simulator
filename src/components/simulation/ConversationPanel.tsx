@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Fragment, memo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { FadeIn, LayoutAnimationConfig } from 'react-native-reanimated';
@@ -57,7 +58,7 @@ export function ConversationPanel({ patient, messages, guide, compact, onAsk }: 
             {messages.length === 0 && <Text style={[typography.caption, styles.hint]}>{t.empty}</Text>}
             {messages.map(({ id, author, text, topics, minute }) => (
               <Fragment key={id}>
-                <Bubble caseId={patient.id} author={author} name={patient.patientName} text={text} minute={minute} />
+                {author === 'result' ? <ResultLine text={text} /> : <Bubble caseId={patient.id} author={author} name={patient.patientName} text={text} minute={minute} />}
                 {topics.includes('diagnosisGuess') && (
                   <Text style={[typography.caption, styles.hint]}>{t.guessInChat}</Text>
                 )}
@@ -88,7 +89,18 @@ export function ConversationPanel({ patient, messages, guide, compact, onAsk }: 
   );
 }
 
-interface BubbleProps extends Pick<Message, 'author' | 'text' | 'minute'> {
+/** What was found by measuring or examining from the chat. Nobody says it. */
+const ResultLine = memo(function ResultLine({ text }: { text: string }) {
+  return (
+    <Animated.View entering={FadeIn.duration(duration.normal)} accessible style={styles.result}>
+      <Ionicons name="pulse" size={18} color={colors.accent} />
+      <Text style={[typography.body, styles.resultText]}>{text}</Text>
+    </Animated.View>
+  );
+});
+
+interface BubbleProps extends Pick<Message, 'text' | 'minute'> {
+  author: 'player' | 'patient';
   caseId: string;
   name: string;
 }
@@ -129,6 +141,8 @@ const styles = StyleSheet.create({
   time: { ...typography.caption, fontSize: 12, lineHeight: 16 },
   playerTime: { color: colors.onAccent },
   hint: { marginVertical: spacing.sm, textAlign: 'center' },
+  result: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.sm, borderRadius: radius.md, borderWidth: 1, borderColor: colors.accent },
+  resultText: { flex: 1 },
   bubble: { flexShrink: 1, maxWidth: '85%', paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.md },
   patientBubble: { borderTopStartRadius: 4, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceRaised },
   playerBubble: { borderTopEndRadius: 4, backgroundColor: colors.accent },
